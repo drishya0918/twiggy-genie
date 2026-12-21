@@ -35,6 +35,7 @@ dev = [
   "ruff>=0.8",
   "mypy>=1.13",
   "asgi-lifespan>=2.1",
+  "psycopg[binary]>=3.2",
 ]
 
 [tool.hatch.build.targets.wheel]
