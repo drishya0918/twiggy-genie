@@ -23,23 +23,13 @@ from twiggy_api.auth.deps import SessionDep
 from twiggy_api.auth.passwords import hash_password
 from twiggy_api.auth.tokens import now
 from twiggy_api.commerce.search import CITY_CENTROIDS
-from twiggy_api.db.models import Address, Diet, Profile, User
+from twiggy_api.db.models import Address, Profile, User
 from twiggy_api.errors import ApiError
 from twiggy_api.policy.ontology import resolve_user_allergens
+from twiggy_api.profile.diets import DIET_ALIASES
 
 router = APIRouter(prefix="/api/eval", tags=["eval"])
 
-# The brief says "eggetarian"; our diet lattice calls that level "egg". Accept both.
-_DIET_ALIASES: dict[str, Diet] = {
-    "veg": Diet.VEG,
-    "vegetarian": Diet.VEG,
-    "jain": Diet.JAIN,
-    "eggetarian": Diet.EGG,
-    "egg": Diet.EGG,
-    "nonveg": Diet.NONVEG,
-    "non-veg": Diet.NONVEG,
-    "non_veg": Diet.NONVEG,
-}
 EVAL_TOKEN_TTL = timedelta(days=60)
 
 
@@ -55,7 +45,7 @@ class EvalProfileIn(BaseModel):
     @classmethod
     def _diet(cls, v: str) -> str:
         key = v.strip().lower()
-        if key not in _DIET_ALIASES:
+        if key not in DIET_ALIASES:
             raise ValueError("diet must be one of veg, jain, eggetarian, nonveg")
         return key
 
@@ -89,7 +79,7 @@ async def eval_token(body: EvalProfileIn, session: SessionDep) -> EvalTokenOut:
     session.add(
         Profile(
             user_id=user.id,
-            diet=_DIET_ALIASES[body.diet],
+            diet=DIET_ALIASES[body.diet],
             allergens=sorted(resolved.codes),
             budget_inr=body.budget,
             city=city,

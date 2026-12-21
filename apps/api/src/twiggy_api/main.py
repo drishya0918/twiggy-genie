@@ -13,6 +13,7 @@ from twiggy_api.commerce.router import router as commerce_router
 from twiggy_api.config import get_settings
 from twiggy_api.errors import install_error_handlers
 from twiggy_api.evalapi.router import router as eval_router
+from twiggy_api.profile.router import router as profile_router
 
 
 def create_app() -> FastAPI:
@@ -35,6 +36,7 @@ def create_app() -> FastAPI:
     app.include_router(commerce_router)
     app.include_router(menu_router)
     app.include_router(eval_router)
+    app.include_router(profile_router)
 
     @app.get("/healthz", tags=["ops"])
     async def healthz() -> dict[str, str]:
