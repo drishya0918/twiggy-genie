@@ -57,6 +57,17 @@ def main() -> None:
     up = render_python_code(ops.UpgradeOps(ops=[*creates, *index_ops]), render_as_batch=False)
     # inner types of postgresql.ARRAY are rendered without the "sa." prefix
     up = re.sub(r"postgresql\.ARRAY\((?!sa\.)(\w+\()", r"postgresql.ARRAY(sa.\1", up)
+    # a Postgres enum shared by several columns must only be created once
+    seen: set[str] = set()
+
+    def _once(m: re.Match[str]) -> str:
+        name = m.group(2)
+        if name in seen:
+            return f"postgresql.ENUM(name='{name}', create_type=False)"
+        seen.add(name)
+        return m.group(0)
+
+    up = re.sub(r"sa\.Enum\((.*?)name='(\w+)'\)", _once, up)
     drops = [f'    op.drop_table("{t}")' for t in reversed(tables)]
     enum_names = sorted(
         {c.type.name for t in tables for c in meta.tables[t].columns if isinstance(c.type, Enum)}

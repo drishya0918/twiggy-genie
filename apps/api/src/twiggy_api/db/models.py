@@ -22,9 +22,10 @@ from sqlalchemy import (
     String,
     Text,
     Time,
+    UniqueConstraint,
     func,
 )
-from sqlalchemy.dialects.postgresql import ARRAY, UUID
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from twiggy_api.db.base import Base
@@ -32,9 +33,16 @@ from twiggy_api.db.base import Base
 __all__ = [
     "Address",
     "Base",
+    "Cart",
+    "CartEvent",
+    "CartItem",
+    "CartStatus",
     "Diet",
     "Dish",
     "OpeningHours",
+    "Order",
+    "OrderEvent",
+    "OrderStatus",
     "Profile",
     "Restaurant",
     "User",
@@ -65,6 +73,21 @@ class VegType(enum.StrEnum):
     VEG = "veg"
     EGG = "egg"
     NONVEG = "nonveg"
+
+
+class CartStatus(enum.StrEnum):
+    ACTIVE = "active"
+    ORDERED = "ordered"
+    ABANDONED = "abandoned"
+
+
+class OrderStatus(enum.StrEnum):
+    PLACED = "PLACED"
+    ACCEPTED = "ACCEPTED"
+    PREPARING = "PREPARING"
+    OUT_FOR_DELIVERY = "OUT_FOR_DELIVERY"
+    DELIVERED = "DELIVERED"
+    CANCELLED = "CANCELLED"
 
 
 def _enum(e: type[enum.StrEnum], name: str) -> Enum:
@@ -221,3 +244,141 @@ class Dish(Base):
     rating: Mapped[float] = mapped_column(Float, nullable=False)
 
     restaurant: Mapped[Restaurant] = relationship(back_populates="dishes")
+
+
+# ---------------------------------------------------------------- carts (event-sourced)
+
+
+class Cart(Base):
+    """Current cart state is a projection of `cart_events`; `version` is the last event seq.
+    Exactly one active cart per user, and a cart holds dishes from one restaurant."""
+
+    __tablename__ = "carts"
+    __table_args__ = (
+        Index(
+            "uq_carts_one_active_per_user",
+            "user_id",
+            unique=True,
+            postgresql_where="status = 'active'",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    restaurant_id: Mapped[str | None] = mapped_column(ForeignKey("restaurants.id"))
+    status: Mapped[CartStatus] = mapped_column(
+        _enum(CartStatus, "cart_status"), default=CartStatus.ACTIVE, nullable=False
+    )
+    version: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    created_at: Mapped[datetime] = _created_at()
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+    items: Mapped[list[CartItem]] = relationship(
+        back_populates="cart", cascade="all, delete-orphan", order_by="CartItem.position"
+    )
+    events: Mapped[list[CartEvent]] = relationship(
+        back_populates="cart", cascade="all, delete-orphan", order_by="CartEvent.seq"
+    )
+
+
+class CartItem(Base):
+    __tablename__ = "cart_items"
+    __table_args__ = (
+        UniqueConstraint("cart_id", "dish_id", name="uq_cart_items_cart_dish"),
+        CheckConstraint("quantity BETWEEN 1 AND 20", name="quantity_range"),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    cart_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("carts.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    dish_id: Mapped[str] = mapped_column(ForeignKey("dishes.id"), nullable=False)
+    quantity: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    unit_price_inr: Mapped[int] = mapped_column(Integer, nullable=False)
+    position: Mapped[int] = mapped_column(SmallInteger, default=0, nullable=False)
+
+    cart: Mapped[Cart] = relationship(back_populates="items")
+    dish: Mapped[Dish] = relationship()
+
+
+class CartEvent(Base):
+    """Append-only. `type` is e.g. item_added / quantity_set / item_removed / cleared / undone;
+    `payload` holds the before/after needed to replay or undo."""
+
+    __tablename__ = "cart_events"
+    __table_args__ = (UniqueConstraint("cart_id", "seq", name="uq_cart_events_cart_seq"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    cart_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("carts.id", ondelete="CASCADE"), nullable=False
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    seq: Mapped[int] = mapped_column(Integer, nullable=False)
+    type: Mapped[str] = mapped_column(String(32), nullable=False)
+    payload: Mapped[dict[str, object]] = mapped_column(JSONB, default=dict, nullable=False)
+    actor: Mapped[str] = mapped_column(String(32), default="user", nullable=False)
+    created_at: Mapped[datetime] = _created_at()
+
+    cart: Mapped[Cart] = relationship(back_populates="events")
+
+
+# ---------------------------------------------------------------- orders
+
+
+class Order(Base):
+    """An immutable snapshot of a confirmed cart. Amounts are integer paise.
+    `confirmation_nonce` is UNIQUE, so a confirmation token can be redeemed exactly once
+    even under concurrent requests."""
+
+    __tablename__ = "orders"
+    __table_args__ = (
+        CheckConstraint("total_paise >= 0", name="total_non_negative"),
+        Index("ix_orders_user_created", "user_id", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    restaurant_id: Mapped[str] = mapped_column(ForeignKey("restaurants.id"), nullable=False)
+    cart_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("carts.id", ondelete="SET NULL"))
+    cart_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    confirmation_nonce: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    status: Mapped[OrderStatus] = mapped_column(
+        _enum(OrderStatus, "order_status"), default=OrderStatus.PLACED, nullable=False
+    )
+    items: Mapped[list[dict[str, object]]] = mapped_column(JSONB, nullable=False)
+    subtotal_paise: Mapped[int] = mapped_column(Integer, nullable=False)
+    fees_paise: Mapped[int] = mapped_column(Integer, nullable=False)
+    taxes_paise: Mapped[int] = mapped_column(Integer, nullable=False)
+    total_paise: Mapped[int] = mapped_column(Integer, nullable=False)
+    delivery_line: Mapped[str] = mapped_column(Text, nullable=False)
+    delivery_lat: Mapped[float] = mapped_column(Float, nullable=False)
+    delivery_lng: Mapped[float] = mapped_column(Float, nullable=False)
+    eta_p50_minutes: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    eta_p90_minutes: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    created_at: Mapped[datetime] = _created_at()
+
+    events: Mapped[list[OrderEvent]] = relationship(
+        back_populates="order", cascade="all, delete-orphan", order_by="OrderEvent.id"
+    )
+
+
+class OrderEvent(Base):
+    __tablename__ = "order_events"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    order_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("orders.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    status: Mapped[OrderStatus] = mapped_column(_enum(OrderStatus, "order_status"), nullable=False)
+    note: Mapped[str | None] = mapped_column(Text)
+    at: Mapped[datetime] = _created_at()
+
+    order: Mapped[Order] = relationship(back_populates="events")
