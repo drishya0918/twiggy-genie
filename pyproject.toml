@@ -23,6 +23,7 @@ dependencies = [
   "httpx>=0.28",
   "mcp>=1.6",
   "sse-starlette>=2.1",
+  "tzdata>=2024.1",
 ]
 
 [project.optional-dependencies]
