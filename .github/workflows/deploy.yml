@@ -3,6 +3,7 @@ name: Deploy API
 on:
   push:
     branches: [main]
+    tags: ["deploy-*", "v*"]   # tag a commit to deploy it before it reaches main
   workflow_dispatch:
 
 concurrency:
