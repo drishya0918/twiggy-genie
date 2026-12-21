@@ -38,6 +38,7 @@ __all__ = [
     "CartEvent",
     "CartItem",
     "CartStatus",
+    "Confirmation",
     "Diet",
     "Dish",
     "OpeningHours",
@@ -378,6 +379,31 @@ class CartEvent(Base):
     created_at: Mapped[datetime] = _created_at()
 
     cart: Mapped[Cart] = relationship(back_populates="events")
+
+
+# ---------------------------------------------------------------- confirmations
+
+
+class Confirmation(Base):
+    """Server-side record of every confirmation issued by preview_order. `nonce` is the
+    primary key; redemption sets `used_at` under a row lock, and `orders.confirmation_nonce`
+    is UNIQUE as a second, independent guarantee against double placement."""
+
+    __tablename__ = "confirmations"
+
+    nonce: Mapped[str] = mapped_column(String(32), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    cart_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("carts.id", ondelete="CASCADE"), nullable=False
+    )
+    cart_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    total_paise: Mapped[int] = mapped_column(Integer, nullable=False)
+    high_value: Mapped[bool] = mapped_column(nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = _created_at()
 
 
 # ---------------------------------------------------------------- orders
