@@ -64,7 +64,7 @@ jobs:
           }}
           endpoint = {"containerName": "api", "containerPort": 8000, "healthCheck": {
               "path": "/healthz", "intervalSeconds": 15, "timeoutSeconds": 5,
-              "healthyThreshold": 2, "unhealthyThreshold": 3, "successCodes": "200"}}
+              "healthyThreshold": 2, "unhealthyThreshold": 10, "successCodes": "200"}}
           json.dump(containers, open("containers.json", "w"))
           json.dump(endpoint, open("endpoint.json", "w"))
           PY
@@ -82,7 +82,7 @@ jobs:
               --query 'containerServices[0].nextDeployment.state' --output text)
             echo "current=$state next=$next"
             if [ "$next" = "None" ] && [ "$state" = "ACTIVE" ]; then break; fi
-            if [ "$next" = "FAILED" ]; then
+            if [ "$next" = "FAILED" ] || { [ "$next" = "None" ] && [ "$state" != "ACTIVE" ]; }; then
               aws lightsail get-container-log --service-name "$SERVICE" --container-name api \
                 --query 'logEvents[-40:].message' --output text || true
               exit 1
