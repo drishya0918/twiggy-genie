@@ -1,0 +1,47 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+coverage.xml
+htmlcov/
+dist/
+build/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+playwright-report/
+test-results/
+
+# Data: only the pinned v1 dataset is tracked; everything else (exports, local DBs) is ignored
+data/*
+!data/twiggy_genie_v1/
+.pgdata/
+
+# Eval artifacts and caches
+packages/evals/runs/
+packages/evals/.cache/
+
+# Agent worktrees and editors
+.worktrees/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
