@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from twiggy_api import __version__
 from twiggy_api.auth.router import router as auth_router
 from twiggy_api.auth.tokens_router import router as tokens_router
+from twiggy_api.cart.router import router as cart_router
 from twiggy_api.commerce.menu import router as menu_router
 from twiggy_api.commerce.router import router as commerce_router
 from twiggy_api.config import get_settings
@@ -33,6 +34,7 @@ def create_app() -> FastAPI:
     install_error_handlers(app)
     app.include_router(auth_router)
     app.include_router(tokens_router)
+    app.include_router(cart_router)
     app.include_router(commerce_router)
     app.include_router(menu_router)
     app.include_router(eval_router)
