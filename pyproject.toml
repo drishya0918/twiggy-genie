@@ -1,0 +1,85 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "twiggy"
+version = "0.1.0"
+description = "Twiggy Genie: safe AI food ordering — policy kernel, MCP server, LangGraph agent"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "pydantic>=2.9",
+  "pydantic-settings>=2.6",
+  "email-validator>=2.2",
+  "sqlalchemy[asyncio]>=2.0.36",
+  "asyncpg>=0.30",
+  "alembic>=1.14",
+  "argon2-cffi>=23.1",
+  "pyjwt>=2.10",
+  "httpx>=0.28",
+  "mcp>=1.6",
+  "sse-starlette>=2.1",
+]
+
+[project.optional-dependencies]
+agent = ["langgraph>=0.2", "ortools>=9.11", "openai>=1.55"]
+dev = [
+  "pytest>=8.3",
+  "pytest-asyncio>=0.24",
+  "pytest-cov>=6.0",
+  "hypothesis>=6.118",
+  "ruff>=0.8",
+  "mypy>=1.13",
+  "asgi-lifespan>=2.1",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = [
+  "apps/api/src/twiggy_api",
+  "apps/agent/src/genie",
+  "packages/evals/src/twiggy_evals",
+]
+
+# ---------- ruff ----------
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["apps/api/src", "apps/agent/src", "packages/evals/src"]
+extend-exclude = ["apps/web", "apps/api/migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S", "ASYNC", "N", "C4", "PT", "RET"]
+ignore = ["S101"]  # asserts are fine in tests
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S105", "S106", "S311"]
+
+# ---------- mypy ----------
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = ["apps/api/src", "apps/agent/src", "packages/evals/src"]
+packages = ["twiggy_api", "genie", "twiggy_evals"]
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["asyncpg.*", "ortools.*", "langgraph.*", "hypothesis.*"]
+ignore_missing_imports = true
+
+# ---------- pytest ----------
+[tool.pytest.ini_options]
+testpaths = ["apps/api/tests", "apps/agent/tests", "packages/evals/tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+addopts = "-ra --strict-markers"
+markers = ["db: needs a Postgres database (TEST_DATABASE_URL)"]
+
+[tool.coverage.run]
+source = ["twiggy_api", "genie", "twiggy_evals"]
+branch = true
