@@ -86,7 +86,7 @@ def upgrade() -> None:
         ),
         sa.CheckConstraint("prep_minutes > 0", name=op.f("ck_dishes_prep_positive")),
         sa.CheckConstraint("price_inr > 0", name=op.f("ck_dishes_price_positive")),
-        sa.CheckConstraint("spice_level BETWEEN 1 AND 5", name=op.f("ck_dishes_spice_range")),
+        sa.CheckConstraint("spice_level BETWEEN 0 AND 5", name=op.f("ck_dishes_spice_range")),
         sa.ForeignKeyConstraint(
             ["restaurant_id"],
             ["restaurants.id"],

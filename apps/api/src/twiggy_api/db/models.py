@@ -264,7 +264,7 @@ class OpeningHours(Base):
 class Dish(Base):
     __tablename__ = "dishes"
     __table_args__ = (
-        CheckConstraint("spice_level BETWEEN 1 AND 5", name="spice_range"),
+        CheckConstraint("spice_level BETWEEN 0 AND 5", name="spice_range"),
         CheckConstraint("price_inr > 0", name="price_positive"),
         CheckConstraint("prep_minutes > 0", name="prep_positive"),
         CheckConstraint("NOT (jain_friendly AND veg_type <> 'veg')", name="jain_implies_veg"),
