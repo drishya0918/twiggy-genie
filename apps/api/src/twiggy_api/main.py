@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from twiggy_api import __version__
 from twiggy_api.auth.router import router as auth_router
 from twiggy_api.auth.tokens_router import router as tokens_router
+from twiggy_api.commerce.router import router as commerce_router
 from twiggy_api.config import get_settings
 from twiggy_api.errors import install_error_handlers
 
@@ -29,6 +30,7 @@ def create_app() -> FastAPI:
     install_error_handlers(app)
     app.include_router(auth_router)
     app.include_router(tokens_router)
+    app.include_router(commerce_router)
 
     @app.get("/healthz", tags=["ops"])
     async def healthz() -> dict[str, str]:

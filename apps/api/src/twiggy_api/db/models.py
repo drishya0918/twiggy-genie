@@ -268,6 +268,12 @@ class Dish(Base):
         CheckConstraint("price_inr > 0", name="price_positive"),
         CheckConstraint("prep_minutes > 0", name="prep_positive"),
         CheckConstraint("NOT (jain_friendly AND veg_type <> 'veg')", name="jain_implies_veg"),
+        Index(
+            "ix_dishes_name_trgm",
+            "name",
+            postgresql_using="gin",
+            postgresql_ops={"name": "gin_trgm_ops"},
+        ),
     )
 
     id: Mapped[str] = mapped_column(String(8), primary_key=True)
