@@ -74,3 +74,12 @@ async def client(db: async_sessionmaker[AsyncSession]) -> AsyncIterator[AsyncCli
     app.dependency_overrides[get_session] = _session
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
         yield c
+
+
+@pytest_asyncio.fixture
+async def seeded(db: async_sessionmaker[AsyncSession]) -> None:
+    """Catalogue loaded from the pinned dataset (idempotent upsert, so cheap to repeat)."""
+    from twiggy_api.seed.loader import DEFAULT_DATA_DIR, load_dataset, seed
+
+    async with db.begin() as session:
+        await seed(session, load_dataset(DEFAULT_DATA_DIR))

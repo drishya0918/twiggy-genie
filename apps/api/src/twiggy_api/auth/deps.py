@@ -38,3 +38,14 @@ async def current_user(request: Request, session: SessionDep) -> User:
 
 
 CurrentUser = Annotated[User, Depends(current_user)]
+
+
+async def optional_user(request: Request, session: SessionDep) -> User | None:
+    """Like `current_user` but anonymous requests are allowed. A *bad* token is still 401:
+    silently downgrading to anonymous would hide auth bugs from MCP clients."""
+    if not request.headers.get("authorization"):
+        return None
+    return await current_user(request, session)
+
+
+OptionalUser = Annotated[User | None, Depends(optional_user)]
