@@ -44,10 +44,14 @@ async def test_failed_transaction_does_not_burn_the_confirmation(
     db: async_sessionmaker[AsyncSession],
 ) -> None:
     user, token = await _setup(db)
-    with pytest.raises(RuntimeError):
+
+    async def redeem_then_fail() -> None:
         async with db.begin() as s:
             await redeem(s, token, user_id=user.id, current_cart_hash="h" * 64, now=NOW)
             raise RuntimeError("order insert failed")  # rolls the redemption back
+
+    with pytest.raises(RuntimeError):
+        await redeem_then_fail()
     async with db.begin() as s:
         await redeem(s, token, user_id=user.id, current_cart_hash="h" * 64, now=NOW)
 
@@ -75,8 +79,13 @@ async def test_high_value_flag_and_expiry(db: async_sessionmaker[AsyncSession]) 
     user, token = await _setup(db, total=250_000)  # ₹2,500 > ₹2,000 threshold
     async with db.begin() as s:
         with pytest.raises(ApiError) as e:
-            await redeem(s, token, user_id=user.id, current_cart_hash="h" * 64,
-                         now=NOW + timedelta(minutes=6))
+            await redeem(
+                s,
+                token,
+                user_id=user.id,
+                current_cart_hash="h" * 64,
+                now=NOW + timedelta(minutes=6),
+            )
     assert e.value.code == "CONFIRMATION_EXPIRED"
     async with db.begin() as s:
         claims = await redeem(s, token, user_id=user.id, current_cart_hash="h" * 64, now=NOW)
