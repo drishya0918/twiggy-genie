@@ -57,6 +57,7 @@ def main() -> None:
     up = render_python_code(ops.UpgradeOps(ops=[*creates, *index_ops]), render_as_batch=False)
     # inner types of postgresql.ARRAY are rendered without the "sa." prefix
     up = re.sub(r"postgresql\.ARRAY\((?!sa\.)(\w+\()", r"postgresql.ARRAY(sa.\1", up)
+    up = up.replace("astext_type=Text()", "astext_type=sa.Text()")
     # a Postgres enum shared by several columns must only be created once
     seen: set[str] = set()
 
