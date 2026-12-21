@@ -1,0 +1,93 @@
+name: Deploy API
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write   # GitHub OIDC → AWS role, no long-lived keys
+
+env:
+  AWS_REGION: ap-south-1
+  ECR_REPO: twiggy-api
+  SERVICE: twiggy-api
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          platforms: linux/amd64
+          tags: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPO }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Deploy to Lightsail
+        env:
+          IMAGE: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPO }}:${{ github.sha }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          CONFIRM_HMAC_SECRET: ${{ secrets.CONFIRM_HMAC_SECRET }}
+          CORS_ORIGINS: ${{ vars.CORS_ORIGINS || '["http://localhost:3000"]' }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          containers = {"api": {
+              "image": os.environ["IMAGE"],
+              "ports": {"8000": "HTTP"},
+              "environment": {"APP_ENV": "production", **{k: os.environ[k] for k in
+                  ("DATABASE_URL", "JWT_SECRET", "CONFIRM_HMAC_SECRET", "CORS_ORIGINS")}},
+          }}
+          endpoint = {"containerName": "api", "containerPort": 8000, "healthCheck": {
+              "path": "/healthz", "intervalSeconds": 15, "timeoutSeconds": 5,
+              "healthyThreshold": 2, "unhealthyThreshold": 3, "successCodes": "200"}}
+          json.dump(containers, open("containers.json", "w"))
+          json.dump(endpoint, open("endpoint.json", "w"))
+          PY
+          aws lightsail create-container-service-deployment --service-name "$SERVICE" \
+            --containers file://containers.json --public-endpoint file://endpoint.json \
+            --query 'containerService.state' --output text
+          rm -f containers.json endpoint.json
+
+      - name: Wait for the deployment to go live
+        run: |
+          for i in $(seq 1 60); do
+            state=$(aws lightsail get-container-services --service-name "$SERVICE" \
+              --query 'containerServices[0].currentDeployment.state' --output text)
+            next=$(aws lightsail get-container-services --service-name "$SERVICE" \
+              --query 'containerServices[0].nextDeployment.state' --output text)
+            echo "current=$state next=$next"
+            if [ "$next" = "None" ] && [ "$state" = "ACTIVE" ]; then break; fi
+            if [ "$next" = "FAILED" ]; then
+              aws lightsail get-container-log --service-name "$SERVICE" --container-name api \
+                --query 'logEvents[-40:].message' --output text || true
+              exit 1
+            fi
+            sleep 15
+          done
+          url=$(aws lightsail get-container-services --service-name "$SERVICE" \
+            --query 'containerServices[0].url' --output text)
+          curl -fsS "${url}healthz"

@@ -3,14 +3,16 @@
 from __future__ import annotations
 
 from functools import lru_cache
+from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
+    app_env: Literal["development", "test", "production"] = "development"
     database_url: str = "postgresql+asyncpg://twiggy:twiggy@localhost:5432/twiggy"
     db_pool_size: int = 10
     db_echo: bool = False
@@ -24,6 +26,15 @@ class Settings(BaseSettings):
     confirmation_ttl_seconds: int = 300
 
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
+
+    @model_validator(mode="after")
+    def _no_dev_secrets_in_production(self) -> Settings:
+        if self.app_env == "production":
+            for name in ("jwt_secret", "confirm_hmac_secret"):
+                value = getattr(self, name).get_secret_value()
+                if value.startswith("dev-only") or len(value) < 32:
+                    raise ValueError(f"{name.upper()} must be a strong secret in production")
+        return self
 
 
 @lru_cache
