@@ -32,6 +32,7 @@ from twiggy_api.db.base import Base
 
 __all__ = [
     "Address",
+    "ApiToken",
     "Base",
     "Cart",
     "CartEvent",
@@ -44,6 +45,7 @@ __all__ = [
     "OrderEvent",
     "OrderStatus",
     "Profile",
+    "RefreshToken",
     "Restaurant",
     "User",
     "VegType",
@@ -158,6 +160,50 @@ class Address(Base):
     created_at: Mapped[datetime] = _created_at()
 
     user: Mapped[User] = relationship(back_populates="addresses")
+
+
+# ---------------------------------------------------------------- credentials
+
+
+class RefreshToken(Base):
+    """Opaque refresh tokens, stored as SHA-256. Rotation keeps a `family_id`; presenting a
+    token that was already rotated (`used_at` set) revokes the whole family — the classic
+    signal that a refresh token was stolen and replayed."""
+
+    __tablename__ = "refresh_tokens"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    family_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), index=True, nullable=False)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = _created_at()
+
+
+class ApiToken(Base):
+    """Per-user bearer tokens for MCP clients. Only the SHA-256 of the secret is stored;
+    `prefix` (first characters) lets the user recognize a token without revealing it."""
+
+    __tablename__ = "api_tokens"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    name: Mapped[str] = mapped_column(String(80), nullable=False)
+    prefix: Mapped[str] = mapped_column(String(16), nullable=False)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    scopes: Mapped[list[str]] = mapped_column(
+        ARRAY(String(32)), default=list, server_default="{}", nullable=False
+    )
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = _created_at()
 
 
 # ---------------------------------------------------------------- catalogue
