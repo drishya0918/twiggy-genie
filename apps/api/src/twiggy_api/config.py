@@ -25,6 +25,10 @@ class Settings(BaseSettings):
     high_value_threshold_inr: int = 2000
     confirmation_ttl_seconds: int = 300
 
+    # Simulated minutes per real minute: at 10, a 30-minute delivery takes 3 minutes.
+    sim_speed: float = Field(default=10.0, gt=0)
+
+    public_url: str = "http://localhost:8000"
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
 
     @model_validator(mode="after")

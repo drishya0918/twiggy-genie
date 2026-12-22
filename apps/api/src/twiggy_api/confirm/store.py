@@ -56,6 +56,29 @@ async def issue_confirmation(
     return token, claims
 
 
+def _used() -> ApiError:
+    return ApiError(
+        409,
+        "CONFIRMATION_USED",
+        "This confirmation was already used to place an order.",
+        hint="Each confirmation works once. Use track_order for the existing order, or "
+        "preview_order again for a new one.",
+    )
+
+
+async def ensure_unused(session: AsyncSession, token: str, *, user_id: uuid.UUID) -> None:
+    """Lock the confirmation and refuse a used one. Called before the cart is read, so a
+    replay (even a concurrent one) reports CONFIRMATION_USED, not "the cart changed"."""
+    claims = tokens.verify_signature(_secret(), token)
+    row = await session.scalar(
+        select(Confirmation)
+        .where(Confirmation.nonce == claims.nonce, Confirmation.user_id == user_id)
+        .with_for_update()
+    )
+    if row is not None and row.used_at is not None:
+        raise _used()
+
+
 async def redeem(
     session: AsyncSession,
     token: str,
@@ -79,12 +102,6 @@ async def redeem(
             hint="Call preview_order to get a fresh confirmation id.",
         )
     if row.used_at is not None:
-        raise ApiError(
-            409,
-            "CONFIRMATION_USED",
-            "This confirmation was already used to place an order.",
-            hint="Each confirmation works once. Use track_order for the existing order, or "
-            "preview_order again for a new one.",
-        )
+        raise _used()
     row.used_at = now
     return claims
