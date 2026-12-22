@@ -31,6 +31,16 @@ class Settings(BaseSettings):
     public_url: str = "http://localhost:8000"
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
 
+    rate_limit_enabled: bool = True
+    rate_limit_per_minute: int = Field(default=240, gt=0)
+    rate_limit_burst: int = Field(default=60, gt=0)
+    rate_limit_ip_per_minute: int = Field(default=1200, gt=0)
+    rate_limit_ip_burst: int = Field(default=300, gt=0)
+    rate_limit_auth_per_minute: int = Field(default=20, gt=0)
+    rate_limit_auth_burst: int = Field(default=10, gt=0)
+    rate_limit_eval_per_minute: int = Field(default=120, gt=0)
+    rate_limit_eval_burst: int = Field(default=60, gt=0)
+
     @model_validator(mode="after")
     def _no_dev_secrets_in_production(self) -> Settings:
         if self.app_env == "production":

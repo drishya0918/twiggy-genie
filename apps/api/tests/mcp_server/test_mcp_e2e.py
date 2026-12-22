@@ -16,9 +16,11 @@ import pytest_asyncio
 import uvicorn
 from mcp.client import Client
 from mcp.client.streamable_http import streamable_http_client
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from twiggy_api.db.engine import get_session
+from twiggy_api.db.models import AuditEvent
 from twiggy_api.main import create_app
 from twiggy_api.mcp_server.context import use_session_factory
 
@@ -113,8 +115,26 @@ async def test_exactly_the_eight_tools_with_schemas(base_url: str) -> None:
     assert tools["place_order"].input_schema["required"] == ["confirmation_id"]
 
 
-async def test_full_order_flow(base_url: str) -> None:
+async def test_one_tool_call_writes_one_audit_event(
+    base_url: str, db: async_sessionmaker[AsyncSession]
+) -> None:
+    token = await _token(base_url)
+    async with _mcp(base_url, token) as mcp:
+        await _ok(mcp, "view_cart")
+    async with db() as session:
+        row = (await session.scalars(select(AuditEvent))).one()
+        assert row.user_id is not None
+        assert row.action == "view_cart"
+        assert row.outcome == "ok"
+        assert row.code is None
+        assert row.duration_ms >= 0
+        assert row.details == {}
+
+
+async def test_full_order_flow(base_url: str, db: async_sessionmaker[AsyncSession]) -> None:
     token = await _token(base_url, diet="veg", allergens=["peanut"], city="Bengaluru")
+    query = "private search phrase"
+    ack = "private step-up acknowledgement"
     async with _mcp(base_url, token) as mcp:
         found = await _ok(mcp, "search_restaurants", max_price_inr=300)
         hit = next(r for r in found["restaurants"] if r["open_status"]["is_open"])
@@ -138,9 +158,28 @@ async def test_full_order_flow(base_url: str) -> None:
         assert (await _ok(mcp, "track_order"))["order_id"] == order["order_id"]
         cancelled = await _ok(mcp, "cancel_order", order_id=order["order_id"])
         assert cancelled["status"] == "CANCELLED"
+        await _ok(mcp, "search_restaurants", query=query)
+        await _err(mcp, "get_menu", restaurant_id=token)
+        await _err(mcp, "place_order", confirmation_id=cid, step_up_ack=ack)
+
+    async with db() as session:
+        rows = (await session.scalars(select(AuditEvent).order_by(AuditEvent.id))).all()
+    assert len(rows) == 13
+    assert rows[-3].details == rows[-2].details == rows[-1].details == {}
+    serialized = json.dumps(
+        [
+            {column.name: getattr(row, column.name) for column in AuditEvent.__table__.columns}
+            for row in rows
+        ],
+        default=str,
+    )
+    for secret in (token, cid, ack, query, "Bengaluru city centre"):
+        assert secret not in serialized
 
 
-async def test_unsafe_dishes_are_hidden_explained_and_refused(base_url: str) -> None:
+async def test_unsafe_dishes_are_hidden_explained_and_refused(
+    base_url: str, db: async_sessionmaker[AsyncSession]
+) -> None:
     token = await _token(base_url, diet="nonveg", allergens=["prawns"], city="Chennai")
     async with _mcp(base_url, token) as mcp:
         found = await _ok(mcp, "search_restaurants", query="prawn curry", limit=20)
@@ -155,6 +194,13 @@ async def test_unsafe_dishes_are_hidden_explained_and_refused(base_url: str) -> 
         assert error["code"] == "POLICY_BLOCKED"
         assert error["hint"]
         assert (await _ok(mcp, "view_cart"))["items"] == []
+
+    async with db() as session:
+        statement = select(AuditEvent).where(AuditEvent.action == "add_to_cart")
+        row = (await session.scalars(statement)).one()
+        assert row.outcome == "refused"
+        assert row.code == "POLICY_BLOCKED"
+        assert row.details["dish_id"] == blocked["dish_id"]
 
 
 async def test_every_suggestion_obeys_the_filters(base_url: str) -> None:

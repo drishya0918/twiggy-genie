@@ -19,6 +19,7 @@ from twiggy_api.config import get_settings
 from twiggy_api.errors import install_error_handlers
 from twiggy_api.evalapi.router import router as eval_router
 from twiggy_api.mcp_server.server import build_mcp, build_mcp_app
+from twiggy_api.ops.ratelimit import RateLimitMiddleware
 from twiggy_api.orders.router import router as orders_router
 from twiggy_api.profile.router import router as profile_router
 
@@ -39,12 +40,15 @@ def create_app() -> FastAPI:
         version=__version__,
         description="The model proposes, the server disposes.",
     )
+    if settings.rate_limit_enabled:
+        app.add_middleware(RateLimitMiddleware, settings=settings)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_credentials=False,
         allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
         allow_headers=["authorization", "content-type", "mcp-session-id", "mcp-protocol-version"],
+        expose_headers=["Retry-After"],
     )
     install_error_handlers(app)
     app.include_router(auth_router)

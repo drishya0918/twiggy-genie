@@ -98,7 +98,7 @@ Totals over ₹2,000, or over the user's budget, return `STEP_UP_REQUIRED` until
 | Event-sourced cart with undo | ✅ Available | `/api/cart` |
 | Orders, tracking simulator, cancellation | ✅ Available | `/api/orders` |
 | MCP server with 8 tools | ✅ Available | `/mcp` |
-| Rate limits and audit log | 🚧 Day 2 | |
+| Rate limits and audit log | ✅ Available | `twiggy_api.ops` |
 | Genie agent | ⏳ Planned | `apps/agent/` |
 | Web app | ⏳ Planned | `apps/web/` |
 | Evals | ⏳ Planned | `packages/evals/` |
