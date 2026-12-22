@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.routing import Route
 
 from twiggy_api import __version__
 from twiggy_api.auth.router import router as auth_router
@@ -14,12 +18,23 @@ from twiggy_api.commerce.router import router as commerce_router
 from twiggy_api.config import get_settings
 from twiggy_api.errors import install_error_handlers
 from twiggy_api.evalapi.router import router as eval_router
+from twiggy_api.mcp_server.server import build_mcp, build_mcp_app
+from twiggy_api.orders.router import router as orders_router
 from twiggy_api.profile.router import router as profile_router
 
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    mcp = build_mcp()
+    mcp_app = build_mcp_app(mcp)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        async with mcp.session_manager.run():
+            yield
+
     app = FastAPI(
+        lifespan=lifespan,
         title="Twiggy Commerce API",
         version=__version__,
         description="The model proposes, the server disposes.",
@@ -38,12 +53,15 @@ def create_app() -> FastAPI:
     app.include_router(commerce_router)
     app.include_router(menu_router)
     app.include_router(eval_router)
+    app.include_router(orders_router)
     app.include_router(profile_router)
 
     @app.get("/healthz", tags=["ops"])
     async def healthz() -> dict[str, str]:
         return {"status": "ok", "version": __version__}
 
+    # A Route (not a Mount) so /mcp matches exactly and REST 404/405 behaviour is untouched.
+    app.router.routes.append(Route("/mcp", endpoint=mcp_app))
     return app
 
 
