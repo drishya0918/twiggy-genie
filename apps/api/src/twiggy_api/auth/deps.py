@@ -14,7 +14,10 @@ from twiggy_api.db.engine import get_session
 from twiggy_api.db.models import User
 from twiggy_api.errors import unauthorized
 
-SessionDep = Annotated[AsyncSession, Depends(get_session)]
+# scope="function" commits BEFORE the response is sent. FastAPI's default runs the commit
+# after it, so a client could use a new token or order before it exists, or be told that a
+# write succeeded when its commit then failed.
+SessionDep = Annotated[AsyncSession, Depends(get_session, scope="function")]
 
 
 def bearer_token(request: Request) -> str:
