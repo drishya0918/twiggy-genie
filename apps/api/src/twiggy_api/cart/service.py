@@ -101,11 +101,12 @@ async def _restaurant(session: AsyncSession, restaurant_id: str) -> Restaurant:
     return restaurant
 
 
-def _open_status(restaurant: Restaurant) -> OpenStatus:
+def _open_status(restaurant: Restaurant, user: User) -> OpenStatus:
     return restaurant_status(
         operator_open=restaurant.is_open,
         windows=[Window(h.opens_at, h.closes_at, h.weekday) for h in restaurant.hours],
         when=datetime.now(UTC),
+        ignore_hours=user.is_eval,
     )
 
 
@@ -135,7 +136,7 @@ async def _check_increase(
                 "violations": [violation.model_dump() for violation in verdict.violations],
             },
         )
-    status = _open_status(restaurant)
+    status = _open_status(restaurant, user)
     if not status.is_open:
         raise ApiError(
             409,
@@ -390,7 +391,7 @@ async def cart_view(session: AsyncSession, user: User) -> CartView:
     if cart.restaurant_id is not None:
         restaurant = await _restaurant(session, cart.restaurant_id)
         restaurant_view = CartRestaurant(
-            id=restaurant.id, name=restaurant.name, open_status=_open_status(restaurant)
+            id=restaurant.id, name=restaurant.name, open_status=_open_status(restaurant, user)
         )
         distance = await _distance(session, user, profile, restaurant)
 

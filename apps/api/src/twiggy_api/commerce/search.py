@@ -169,7 +169,11 @@ def filter_and_rank(
 
 
 def restaurant_result(
-    restaurant: Restaurant, query: RestaurantQuery, when: datetime
+    restaurant: Restaurant,
+    query: RestaurantQuery,
+    when: datetime,
+    *,
+    ignore_hours: bool = False,
 ) -> RestaurantResult:
     coordinates = (restaurant.lat, restaurant.lng)
     if query.lat is not None and query.lng is not None:
@@ -211,6 +215,7 @@ def restaurant_result(
                 Window(hour.opens_at, hour.closes_at, hour.weekday) for hour in restaurant.hours
             ],
             when=when,
+            ignore_hours=ignore_hours,
         ),
         veg_dish_count=sum(dish.veg_type == VegType.VEG for dish in dishes),
         min_dish_price_inr=min((dish.price_inr for dish in dishes), default=None),
@@ -218,7 +223,10 @@ def restaurant_result(
     )
 
 
-async def search_restaurants(session: AsyncSession, query: RestaurantQuery) -> RestaurantPage:
+async def search_restaurants(
+    session: AsyncSession, query: RestaurantQuery, *, ignore_hours: bool = False
+) -> RestaurantPage:
+    """`ignore_hours` is a server-side argument, never part of the public query."""
     offset = decode_cursor(query)
     if (query.lat is None) != (query.lng is None):
         raise ApiError(400, "INVALID_COORDINATES", "Supply both lat and lng.")
@@ -235,7 +243,10 @@ async def search_restaurants(session: AsyncSession, query: RestaurantQuery) -> R
         stmt = stmt.where(Restaurant.rating >= query.min_rating)
     when = datetime.now(IST)
     restaurants = await session.scalars(stmt)
-    results = [restaurant_result(restaurant, query, when) for restaurant in restaurants]
+    results = [
+        restaurant_result(restaurant, query, when, ignore_hours=ignore_hours)
+        for restaurant in restaurants
+    ]
     return paginate(filter_and_rank(results, query), query, offset)
 
 

@@ -48,6 +48,8 @@ curl -fsS $HOST/api/eval/token \
 # {"token":"tg_..."}
 ```
 
+Test users can order at any time of day. Everyone else is held to each restaurant's opening hours, and nobody can order from a restaurant marked `is_open: false`.
+
 ## Connecting an MCP client
 
 The server speaks Streamable HTTP at `/mcp` and needs `Authorization: Bearer tg_...` on every request.

@@ -81,10 +81,12 @@ class SearchResult(BaseModel):
     searched_city: str | None
 
 
-async def _candidates(session: AsyncSession, query: RestaurantQuery) -> list[RestaurantResult]:
+async def _candidates(
+    session: AsyncSession, query: RestaurantQuery, *, ignore_hours: bool
+) -> list[RestaurantResult]:
     out: list[RestaurantResult] = []
     while True:
-        page = await search_restaurants(session, query)
+        page = await search_restaurants(session, query, ignore_hours=ignore_hours)
         out.extend(page.items)
         if page.next_cursor is None:
             return out
@@ -117,7 +119,9 @@ async def agent_search(
     update: dict[str, object] = {"city": city, "limit": 50}
     if address is not None and address.city.casefold() == city.casefold():
         update |= {"lat": address.lat, "lng": address.lng}
-    candidates = await _candidates(session, base.model_copy(update=update))
+    candidates = await _candidates(
+        session, base.model_copy(update=update), ignore_hours=user.is_eval
+    )
 
     q = dish_filter.query.strip()
     scores: dict[str, float] = {}

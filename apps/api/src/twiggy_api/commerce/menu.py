@@ -133,7 +133,10 @@ async def build_menu(
         cuisine=r.cuisine,
         rating=r.rating,
         open_status=restaurant_status(
-            operator_open=r.is_open, windows=windows, when=datetime.now(UTC)
+            operator_open=r.is_open,
+            windows=windows,
+            when=datetime.now(UTC),
+            ignore_hours=user is not None and user.is_eval,
         ),
         description=wrap(f"restaurant:{r.id}", r.description, r.injection_flags),
         profile_applied=profile is not None,
