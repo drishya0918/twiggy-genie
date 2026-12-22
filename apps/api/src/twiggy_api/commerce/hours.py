@@ -77,13 +77,20 @@ def is_open_at(windows: Sequence[Window], when: datetime) -> bool:
 
 
 def restaurant_status(
-    *, operator_open: bool, windows: Sequence[Window], when: datetime
+    *,
+    operator_open: bool,
+    windows: Sequence[Window],
+    when: datetime,
+    ignore_hours: bool = False,
 ) -> OpenStatus:
-    """Report availability and, when outside hours, the next opening in IST."""
+    """Report availability and, when outside hours, the next opening in IST.
+
+    `ignore_hours` is set only for test users from POST /api/eval/token, so automated tests
+    can order at any time of day. The operator's closed flag always wins."""
     local = _as_ist(when)
     if not operator_open:
         return OpenStatus(is_open=False, reason="closed_by_operator", next_opens_at=None)
-    if _is_open_local(windows, local):
+    if ignore_hours or _is_open_local(windows, local):
         return OpenStatus(is_open=True, reason="open", next_opens_at=None)
 
     deadline = local + timedelta(days=7)

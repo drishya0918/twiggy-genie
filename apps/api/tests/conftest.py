@@ -83,3 +83,13 @@ async def seeded(db: async_sessionmaker[AsyncSession]) -> None:
 
     async with db.begin() as session:
         await seed(session, load_dataset(DEFAULT_DATA_DIR))
+
+
+@pytest_asyncio.fixture
+async def always_open(db: async_sessionmaker[AsyncSession], seeded: None) -> None:
+    """Give every restaurant 24h hours so tests pass at any time of day. The operator's
+    is_open flag is untouched; the next `seeded` run restores the real hours."""
+    async with db.begin() as session:
+        await session.execute(
+            text("UPDATE opening_hours SET opens_at='00:00', closes_at='00:00', weekday=NULL")
+        )

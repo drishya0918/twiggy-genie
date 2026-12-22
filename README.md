@@ -8,6 +8,8 @@ An AI food-ordering agent for finding meals, building carts, and placing orders.
 Model proposes → retrieval check → add_to_cart check → place_order check → order
 ```
 
+**Live API:** <https://twiggy-api.xw4ssb6jt2abw.ap-south-1.cs.amazonlightsail.com> ([docs](https://twiggy-api.xw4ssb6jt2abw.ap-south-1.cs.amazonlightsail.com/docs)). MCP endpoint: `/mcp` on the same host.
+
 ## Quick start
 
 Use Python 3.12+ and Docker Compose. From the repo root, run these commands in a POSIX shell.
@@ -20,7 +22,7 @@ pip install -e ".[dev]"
 cp .env.example .env
 ```
 
-On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`. Set `JWT_SECRET` and `CONFIRM_HMAC_SECRET` in `.env` before starting the API. Set the example CORS value to a JSON list, such as `CORS_ORIGINS=["http://localhost:3000"]`.
+On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`. Set `JWT_SECRET` and `CONFIRM_HMAC_SECRET` in `.env` before starting the API.
 
 ```sh
 alembic upgrade head
@@ -36,16 +38,48 @@ TEST_DATABASE_URL=postgresql+asyncpg://twiggy:twiggy@localhost:5432/twiggy_test 
 
 ## Getting a test token
 
+`diet` is `veg`, `jain`, `eggetarian` or `nonveg`. Every call creates a fresh user.
+
 ```sh
-curl -fsS http://localhost:8000/api/eval/token \
-  -X POST \
+HOST=https://twiggy-api.xw4ssb6jt2abw.ap-south-1.cs.amazonlightsail.com
+curl -fsS $HOST/api/eval/token \
   -H 'Content-Type: application/json' \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+# {"token":"tg_..."}
 ```
 
-The endpoint returns `{"token":"tg_..."}`. Send it as `Authorization: Bearer tg_...` when calling `/mcp`, coming Day 2.
+Test users can order at any time of day. Everyone else is held to each restaurant's opening hours, and nobody can order from a restaurant marked `is_open: false`.
 
-The eight MCP tools are `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, and `cancel_order`.
+## Connecting an MCP client
+
+The server speaks Streamable HTTP at `/mcp` and needs `Authorization: Bearer tg_...` on every request.
+
+```json
+{
+  "mcpServers": {
+    "twiggy": {
+      "type": "http",
+      "url": "https://twiggy-api.xw4ssb6jt2abw.ap-south-1.cs.amazonlightsail.com/mcp",
+      "headers": { "Authorization": "Bearer tg_..." }
+    }
+  }
+}
+```
+
+| Tool | What it does |
+| --- | --- |
+| `search_restaurants` | Finds restaurants with dishes that are safe for the user, and explains blocked matches |
+| `get_menu` | Full menu with an allowed or blocked verdict per dish |
+| `add_to_cart` | Adds a dish, sets its quantity (0 removes it), or switches restaurant |
+| `view_cart` | Items, fees, taxes, total and budget status |
+| `preview_order` | Prices the cart and returns a `confirmation_id` valid for 5 minutes |
+| `place_order` | Needs that `confirmation_id`; works once, and only if nothing changed |
+| `track_order` | Status, timeline and remaining time |
+| `cancel_order` | Works until the kitchen starts preparing |
+
+Totals over ₹2,000, or over the user's budget, return `STEP_UP_REQUIRED` until `place_order` is called again with the exact amount in `step_up_ack`. Every error has a code and a hint that says how to recover.
+
+`python scripts/smoke_mcp.py $HOST` runs a full order against a live server.
 
 ## Feature status
 
@@ -61,9 +95,12 @@ The eight MCP tools are `search_restaurants`, `get_menu`, `add_to_cart`, `view_c
 | ETA P50/P90 | ✅ Available | `twiggy_api.commerce.eta` |
 | Opening hours in IST | ✅ Available | `twiggy_api.commerce.hours` |
 | Restaurant and dish search | ✅ Available | `twiggy_api.commerce.search` |
-| Policy kernel | 🚧 Coming Day 2 | `twiggy_api.policy` |
-| Confirmation tokens | ⏳ Coming Day 2 | `twiggy_api.confirm` |
-| MCP server | ⏳ Coming Day 2 | `/mcp` |
+| Policy kernel (diet, allergens, budget step-up) | ✅ Available | `twiggy_api.policy` |
+| Single-use confirmation tokens | ✅ Available | `twiggy_api.confirm` |
+| Event-sourced cart with undo | ✅ Available | `/api/cart` |
+| Orders, tracking simulator, cancellation | ✅ Available | `/api/orders` |
+| MCP server with 8 tools | ✅ Available | `/mcp` |
+| Rate limits and audit log | ✅ Available | `twiggy_api.ops` |
 | Genie agent | ⏳ Planned | `apps/agent/` |
 | Web app | ⏳ Planned | `apps/web/` |
 | Evals | ⏳ Planned | `packages/evals/` |

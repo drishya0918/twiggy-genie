@@ -29,4 +29,4 @@ echo "twiggy: seeding catalogue"
 python -m twiggy_api.seed
 echo "twiggy: starting api"
 exec uvicorn twiggy_api.main:app --host 0.0.0.0 --port 8000 \
-  --proxy-headers --forwarded-allow-ips='*' --timeout-keep-alive 75 --no-server-header
+  --proxy-headers --forwarded-allow-ips='10.0.0.0/8,172.16.0.0/12,192.168.0.0/16' --timeout-keep-alive 75 --no-server-header

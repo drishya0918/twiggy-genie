@@ -11,11 +11,13 @@ import uuid
 from datetime import datetime, time
 
 from sqlalchemy import (
+    BigInteger,
     CheckConstraint,
     DateTime,
     Enum,
     Float,
     ForeignKey,
+    Identity,
     Index,
     Integer,
     SmallInteger,
@@ -33,11 +35,13 @@ from twiggy_api.db.base import Base
 __all__ = [
     "Address",
     "ApiToken",
+    "AuditEvent",
     "Base",
     "Cart",
     "CartEvent",
     "CartItem",
     "CartStatus",
+    "Confirmation",
     "Diet",
     "Dish",
     "OpeningHours",
@@ -204,6 +208,23 @@ class ApiToken(Base):
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = _created_at()
+
+
+class AuditEvent(Base):
+    __tablename__ = "audit_events"
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), index=True
+    )
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
+    action: Mapped[str] = mapped_column(String(64))
+    outcome: Mapped[str] = mapped_column(String(16))
+    code: Mapped[str | None] = mapped_column(String(64))
+    duration_ms: Mapped[int] = mapped_column(Integer)
+    details: Mapped[dict[str, object]] = mapped_column(JSONB)
 
 
 # ---------------------------------------------------------------- catalogue
@@ -378,6 +399,31 @@ class CartEvent(Base):
     created_at: Mapped[datetime] = _created_at()
 
     cart: Mapped[Cart] = relationship(back_populates="events")
+
+
+# ---------------------------------------------------------------- confirmations
+
+
+class Confirmation(Base):
+    """Server-side record of every confirmation issued by preview_order. `nonce` is the
+    primary key; redemption sets `used_at` under a row lock, and `orders.confirmation_nonce`
+    is UNIQUE as a second, independent guarantee against double placement."""
+
+    __tablename__ = "confirmations"
+
+    nonce: Mapped[str] = mapped_column(String(32), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    cart_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("carts.id", ondelete="CASCADE"), nullable=False
+    )
+    cart_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    total_paise: Mapped[int] = mapped_column(Integer, nullable=False)
+    high_value: Mapped[bool] = mapped_column(nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = _created_at()
 
 
 # ---------------------------------------------------------------- orders

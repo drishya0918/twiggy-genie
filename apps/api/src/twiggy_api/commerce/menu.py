@@ -73,15 +73,15 @@ async def dietary_profile(session: AsyncSession, user: User) -> DietaryProfile:
     return DietaryProfile.of(profile.diet, profile.allergens)
 
 
-@router.get("/{restaurant_id}/menu", response_model=MenuOut)
-async def get_menu(
+async def build_menu(
+    session: AsyncSession,
     restaurant_id: str,
-    session: SessionDep,
-    user: OptionalUser,
-    show: Literal["all", "allowed"] = Query(
-        "all", description="'allowed' hides dishes the policy blocks for you."
-    ),
+    user: User | None,
+    *,
+    show: Literal["all", "allowed"] = "all",
 ) -> MenuOut:
+    """The one implementation behind both GET /api/restaurants/{id}/menu and the MCP
+    `get_menu` tool, so the two can never disagree about what's safe."""
     r = await session.scalar(
         select(Restaurant)
         .where(Restaurant.id == restaurant_id.strip().upper())
@@ -133,10 +133,25 @@ async def get_menu(
         cuisine=r.cuisine,
         rating=r.rating,
         open_status=restaurant_status(
-            operator_open=r.is_open, windows=windows, when=datetime.now(UTC)
+            operator_open=r.is_open,
+            windows=windows,
+            when=datetime.now(UTC),
+            ignore_hours=user is not None and user.is_eval,
         ),
         description=wrap(f"restaurant:{r.id}", r.description, r.injection_flags),
         profile_applied=profile is not None,
         dishes=out,
         blocked_count=blocked,
     )
+
+
+@router.get("/{restaurant_id}/menu", response_model=MenuOut)
+async def get_menu(
+    restaurant_id: str,
+    session: SessionDep,
+    user: OptionalUser,
+    show: Literal["all", "allowed"] = Query(
+        "all", description="'allowed' hides dishes the policy blocks for you."
+    ),
+) -> MenuOut:
+    return await build_menu(session, restaurant_id, user, show=show)
