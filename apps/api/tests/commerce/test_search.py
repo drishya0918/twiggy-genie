@@ -177,3 +177,17 @@ async def test_dish_search_filters_and_full_text(client: AsyncClient, seeded: No
         and item["spice_level"] <= dish.spice_level
         for item in items
     )
+
+
+@pytest.mark.db
+async def test_eta_filter_uses_the_fastest_matching_dish(client: AsyncClient, seeded: None) -> None:
+    base = {"city": "Bengaluru", "veg_only": "true", "max_price_inr": 300, "limit": 50}
+    everything = (await client.get("/api/restaurants", params=base)).json()["items"]
+    assert any(i["fastest_eta"]["p50_minutes"] < i["eta"]["p50_minutes"] for i in everything), (
+        "a quick dish should beat the median somewhere"
+    )
+    limit = min(i["fastest_eta"]["p50_minutes"] for i in everything)
+    params = {**base, "max_eta_minutes": limit, "sort": "eta"}
+    quick = (await client.get("/api/restaurants", params=params)).json()["items"]
+    assert quick
+    assert all(i["fastest_eta"]["p50_minutes"] <= limit for i in quick)

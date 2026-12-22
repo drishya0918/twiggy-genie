@@ -55,7 +55,10 @@ class RestaurantResult(BaseModel):
     rating: float
     price_band: int
     distance_km: float
-    eta: EtaEstimate
+    eta: EtaEstimate = Field(description="Typical: uses the restaurant's median prep time.")
+    fastest_eta: EtaEstimate | None = Field(
+        default=None, description="For the quickest dish that matches the veg and price filters."
+    )
     open_status: OpenStatus
     veg_dish_count: int
     min_dish_price_inr: int | None
@@ -120,6 +123,10 @@ def _relevance(result: RestaurantResult, q: str) -> int:
     return 4
 
 
+def _best_p50(result: RestaurantResult) -> int:
+    return (result.fastest_eta or result.eta).p50_minutes
+
+
 def filter_and_rank(
     results: Sequence[RestaurantResult], query: RestaurantQuery
 ) -> list[RestaurantResult]:
@@ -137,7 +144,7 @@ def filter_and_rank(
                 and result.min_dish_price_inr <= query.max_price_inr
             )
         )
-        and (query.max_eta_minutes is None or result.eta.p50_minutes <= query.max_eta_minutes)
+        and (query.max_eta_minutes is None or _best_p50(result) <= query.max_eta_minutes)
         and (not query.open_now or result.open_status.is_open)
     ]
 
@@ -147,7 +154,7 @@ def filter_and_rank(
             case "rating":
                 primary = -result.rating
             case "eta":
-                primary = result.eta.p50_minutes
+                primary = _best_p50(result)
             case "price":
                 primary = (
                     result.min_dish_price_inr
@@ -173,6 +180,21 @@ def restaurant_result(
     distance = haversine_km(*origin, *coordinates)
     dishes = restaurant.dishes
     prep = ceil(median(dish.prep_minutes for dish in dishes)) if dishes else 1
+    matching = [
+        dish.prep_minutes
+        for dish in dishes
+        if (not query.veg_only or dish.veg_type == VegType.VEG)
+        and (query.max_price_inr is None or dish.price_inr <= query.max_price_inr)
+    ]
+
+    def eta(prep_minutes: int) -> EtaEstimate:
+        return estimate_eta(
+            prep_minutes=prep_minutes,
+            distance_km=distance,
+            city=restaurant.city,
+            hour_ist=when.astimezone(IST).hour,
+        )
+
     return RestaurantResult(
         id=restaurant.id,
         name=restaurant.name,
@@ -181,12 +203,8 @@ def restaurant_result(
         rating=restaurant.rating,
         price_band=restaurant.price_band,
         distance_km=distance,
-        eta=estimate_eta(
-            prep_minutes=prep,
-            distance_km=distance,
-            city=restaurant.city,
-            hour_ist=when.astimezone(IST).hour,
-        ),
+        eta=eta(prep),
+        fastest_eta=eta(min(matching)) if matching else None,
         open_status=restaurant_status(
             operator_open=restaurant.is_open,
             windows=[
