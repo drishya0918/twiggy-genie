@@ -16,7 +16,6 @@ permissions:
 
 env:
   AWS_REGION: ap-south-1
-  ECR_REPO: twiggy-api
   SERVICE: twiggy-api
 
 jobs:
@@ -31,28 +30,36 @@ jobs:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
-      - id: ecr
-        uses: aws-actions/amazon-ecr-login@v2
-
       - uses: docker/setup-buildx-action@v3
 
-      - name: Build and push image
+      - name: Build image
         uses: docker/build-push-action@v6
         with:
           context: .
-          push: true
+          load: true
           platforms: linux/amd64
-          # Lightsail can't run an OCI index that carries attestation manifests
-          # ("unknown/unknown" platform), so push a plain single-platform image.
-          provenance: false
-          sbom: false
-          tags: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPO }}:${{ github.sha }}
+          tags: twiggy-api:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      # Lightsail's own registry, not ECR: the AWS Organization's resource control
+      # policy denies ECR reads from outside the org, which is where Lightsail pulls from.
+      - name: Push image to Lightsail
+        id: push
+        run: |
+          curl -fsSL -o /tmp/lightsailctl \
+            https://s3.us-west-2.amazonaws.com/lightsailctl/latest/linux-amd64/lightsailctl
+          sudo install -m 755 /tmp/lightsailctl /usr/local/bin/lightsailctl
+          aws lightsail push-container-image --service-name "$SERVICE" --label api \
+            --image "twiggy-api:${GITHUB_SHA}" 2>&1 | tee push.log
+          image=$(grep -oE ":${SERVICE}\.api\.[0-9]+" push.log | tail -1)
+          test -n "$image"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+
       - name: Deploy to Lightsail
+        id: deploy
         env:
-          IMAGE: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPO }}:${{ github.sha }}
+          IMAGE: ${{ steps.push.outputs.image }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
           CONFIRM_HMAC_SECRET: ${{ secrets.CONFIRM_HMAC_SECRET }}
@@ -72,27 +79,38 @@ jobs:
           json.dump(containers, open("containers.json", "w"))
           json.dump(endpoint, open("endpoint.json", "w"))
           PY
-          aws lightsail create-container-service-deployment --service-name "$SERVICE" \
-            --containers file://containers.json --public-endpoint file://endpoint.json \
-            --query 'containerService.state' --output text
+          version=$(aws lightsail create-container-service-deployment \
+            --service-name "$SERVICE" --containers file://containers.json \
+            --public-endpoint file://endpoint.json \
+            --query 'containerService.nextDeployment.version' --output text)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
           rm -f containers.json endpoint.json
 
-      - name: Wait for the deployment to go live
+      - name: Wait for this deployment to go live
+        env:
+          VERSION: ${{ steps.deploy.outputs.version }}
         run: |
-          for i in $(seq 1 60); do
-            state=$(aws lightsail get-container-services --service-name "$SERVICE" \
-              --query 'containerServices[0].currentDeployment.state' --output text)
-            next=$(aws lightsail get-container-services --service-name "$SERVICE" \
-              --query 'containerServices[0].nextDeployment.state' --output text)
-            echo "current=$state next=$next"
-            if [ "$next" = "None" ] && [ "$state" = "ACTIVE" ]; then break; fi
-            if [ "$next" = "FAILED" ] || { [ "$next" = "None" ] && [ "$state" != "ACTIVE" ]; }; then
-              aws lightsail get-container-log --service-name "$SERVICE" --container-name api \
-                --query 'logEvents[-40:].message' --output text || true
-              exit 1
-            fi
-            sleep 15
+          # Track our own version: the previous deployment stays ACTIVE if this one fails.
+          for i in $(seq 1 90); do
+            state=$(aws lightsail get-container-service-deployments --service-name "$SERVICE" \
+              --query "deployments[?version==\`${VERSION}\`].state | [0]" --output text)
+            echo "deployment $VERSION: $state"
+            if [ "$state" = "ACTIVE" ] || [ "$state" = "FAILED" ]; then break; fi
+            sleep 10
           done
+          aws lightsail get-container-log --service-name "$SERVICE" --container-name api \
+            --query 'logEvents[-40:].[message]' --output text || true
+          test "$state" = "ACTIVE"
           url=$(aws lightsail get-container-services --service-name "$SERVICE" \
             --query 'containerServices[0].url' --output text)
-          curl -fsS "${url}healthz"
+          curl -fsS --retry 5 --retry-all-errors "${url}healthz"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Smoke test the live URL
+        run: |
+          pip install -q httpx
+          url=$(aws lightsail get-container-services --service-name "$SERVICE" \
+            --query 'containerServices[0].url' --output text)
+          python scripts/smoke.py "$url"
