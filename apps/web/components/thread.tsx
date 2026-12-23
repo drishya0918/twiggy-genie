@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import Markdown from "react-markdown";
 import type { GenieTurn, Turn } from "@/lib/genie";
+import { Trace } from "./trace";
 
 export function Thread({ turns, onSend }: { turns: Turn[]; onSend: (text: string) => void }) {
   const end = useRef<HTMLDivElement>(null);
@@ -40,6 +41,7 @@ function Reply({
 }) {
   return (
     <div className="max-w-[62ch] space-y-4">
+      <Trace steps={turn.steps} done={turn.done} />
       {turn.text ? (
         <div className="space-y-3 text-[1.1rem] leading-relaxed [&_strong]:font-semibold">
           <Markdown allowedElements={["p", "strong", "em", "ul", "ol", "li", "br"]} unwrapDisallowed>
