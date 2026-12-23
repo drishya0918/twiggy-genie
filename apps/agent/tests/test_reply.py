@@ -1,0 +1,56 @@
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from typing import Any
+
+import pytest
+
+from genie.llm import ChatMessages, ModelUnavailableError
+from genie.reply import SYSTEM_PROMPT, fallback, grounded, write_reply
+
+
+class Scripted:
+    def __init__(self, text: str, *, fail: bool = False) -> None:
+        self.text, self.fail = text, fail
+
+    async def parse(self, *_: Any) -> dict[str, Any]:
+        return {}
+
+    async def stream(self, purpose: str, messages: ChatMessages) -> AsyncIterator[str]:
+        for i in range(0, len(self.text), 7):
+            yield self.text[i : i + 7]
+        if self.fail:
+            raise ModelUnavailableError("down")
+
+
+async def _say(text: str, facts: dict[str, Any], *, fail: bool = False) -> str:
+    return "".join([s async for s in write_reply(Scripted(text, fail=fail), facts, "hi", [])])
+
+
+async def test_an_invented_number_is_removed_and_a_real_one_stays() -> None:
+    said = await _say("It's ₹249 all in. You save ₹80 today! Enjoy.", {"total_inr": 249})
+    assert said == "It's ₹249 all in. Enjoy."
+
+
+@pytest.mark.parametrize(
+    "claim", ["Your order is placed.", "I've ordered it for you.", "It's on its way!"]
+)
+def test_a_false_claim_that_the_order_is_placed_is_blocked(claim: str) -> None:
+    assert not grounded(claim, {"cart": []}, "")
+    assert grounded(claim, {"order_placed": True}, "")
+
+
+async def test_the_confirmation_question_is_always_asked() -> None:
+    assert (await _say("A mild, light pick.", {"awaiting_yes": True})).endswith("place the order?")
+
+
+async def test_an_outage_falls_back_to_plain_words() -> None:
+    facts = {"blocked": [{"dish": "Prawn Curry", "why": "it contains shellfish."}]}
+    assert await _say("", facts, fail=True) == (
+        "Prawn Curry isn't safe for you: it contains shellfish."
+    )
+    assert fallback({})
+
+
+def test_the_prompt_ships_with_the_package() -> None:
+    assert "Only an explicit yes" in SYSTEM_PROMPT
