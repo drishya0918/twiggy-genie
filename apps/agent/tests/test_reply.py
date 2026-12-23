@@ -52,6 +52,14 @@ def test_the_number_in_a_restaurant_name_cannot_pass_for_a_price() -> None:
     assert grounded("Fruit Custard from Biryani Express 31 is ₹214.", facts, "")
 
 
+async def test_a_decimal_is_never_cut_in_half() -> None:
+    text = "It is well rated: 4.9 out of 5. Enjoy."
+    for start in range(1, 8):  # whatever the token boundaries are
+        llm = Scripted(" " * start + text)
+        said = "".join([s async for s in write_reply(llm, {"rating": 4.9, "of": 5}, "", [])])
+        assert said.strip() == text
+
+
 async def test_the_confirmation_question_is_always_asked() -> None:
     assert (await _say("A mild, light pick.", {"awaiting_yes": True})).endswith("place the order?")
 

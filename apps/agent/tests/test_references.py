@@ -27,6 +27,12 @@ def test_make_it_two_means_the_dish_touched_last() -> None:
     assert only.line == PANEER
 
 
+def test_a_leftover_spice_word_does_not_turn_make_it_two_into_a_swap() -> None:
+    request = _edit("set_quantity", "", 2)
+    request.spice_change = "more"
+    assert resolve_edit(request, _state(PANEER)) == CartEdit(action="set", line=PANEER, quantity=2)
+
+
 def test_it_is_a_question_when_two_dishes_could_be_meant() -> None:
     question = resolve_edit(_edit("set_quantity", "it", 2), _state(PANEER, RICE))
     assert isinstance(question, Question)

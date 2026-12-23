@@ -66,7 +66,10 @@ def resolve_edit(request: Request, state: ConversationState) -> CartEdit | Quest
     line = found[0]
     if request.edit_action == "remove":
         return CartEdit(action="remove", line=line)
-    if request.edit_action == "swap" or request.spice_change != "none":
+    # An explicit quantity wins: the model sometimes carries "spicy" over from before.
+    if request.edit_action == "swap" or (
+        request.edit_action == "none" and request.spice_change != "none"
+    ):
         return CartEdit(action="swap", line=line, quantity=line.quantity)
     quantity = request.spec.quantity or request.spec.party_size
     if quantity is None:

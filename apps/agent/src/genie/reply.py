@@ -19,7 +19,8 @@ from genie.state import Message
 PROMPT_VERSION = "system_v1"
 SYSTEM_PROMPT = (files("genie") / "prompts" / f"{PROMPT_VERSION}.md").read_text(encoding="utf-8")
 _NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
-_SENTENCE = re.compile(r"(.+?[.!?।](?:\s+|$)|.+?\n+)", re.S)
+# Needs the space after the full stop: "rated 4." may be the first half of "rated 4.9".
+_SENTENCE = re.compile(r"(.+?[.!?।]\s+|.+?\n+)", re.S)
 _CLAIM = re.compile(
     r"\b(order(ed)?|it)('s| is| has been| was)? (now )?(placed|confirmed)\b|"
     r"\bI('ve| have)? (placed|ordered|confirmed)\b",
