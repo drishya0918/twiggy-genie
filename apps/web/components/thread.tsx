@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import Markdown from "react-markdown";
 import type { GenieTurn, NoteTurn, Turn } from "@/lib/genie";
+import { Blocked, Options } from "./findings";
 import { StatusIcon } from "./status-icon";
 import { Trace } from "./trace";
 
@@ -56,6 +57,10 @@ function Reply({
         </div>
       ) : (
         !turn.done && <Thinking />
+      )}
+      {turn.blocked && <Blocked dishes={turn.blocked} />}
+      {turn.options && turn.done && (
+        <Options {...turn.options} disabled={!latest} onPick={onSend} />
       )}
       {turn.question && latest && turn.done && (
         <div className="flex flex-wrap gap-2.5">
