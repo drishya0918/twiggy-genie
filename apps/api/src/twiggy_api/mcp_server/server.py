@@ -87,6 +87,7 @@ def build_mcp() -> MCPServer:
         open_now: bool = False,
         sort: Literal["relevance", "rating", "eta", "price"] = "relevance",
         limit: Annotated[int, Field(ge=1, le=20)] = 8,
+        dishes_per_restaurant: Annotated[int, Field(ge=1, le=25)] = 3,
     ) -> SearchResult:
         """Find restaurants with dishes that are safe for this user. Each result has an ETA
         range, open status and suggested dishes that already respect the user's diet and
@@ -109,7 +110,14 @@ def build_mcp() -> MCPServer:
             veg_only=veg_only,
         )
         async with tool_session() as s:
-            return await agent_search(s, await caller(s), base, dish_filter, limit=limit)
+            return await agent_search(
+                s,
+                await caller(s),
+                base,
+                dish_filter,
+                limit=limit,
+                dishes_per_restaurant=dishes_per_restaurant,
+            )
 
     @mcp.tool(annotations=READ)
     @tool_errors

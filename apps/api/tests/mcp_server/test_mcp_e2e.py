@@ -244,3 +244,11 @@ async def test_two_users_do_not_share_state(base_url: str) -> None:
         )
         for tool in ("track_order", "cancel_order"):
             assert (await _err(mb, tool, order_id=order["order_id"]))["code"] == "ORDER_NOT_FOUND"
+
+
+async def test_search_can_return_more_dishes_per_restaurant(base_url: str) -> None:
+    async with _mcp(base_url, await _token(base_url, diet="nonveg", city="Pune")) as mcp:
+        few = await _ok(mcp, "search_restaurants")
+        many = await _ok(mcp, "search_restaurants", dishes_per_restaurant=25)
+    assert max(len(r["suggested_dishes"]) for r in few["restaurants"]) == 3
+    assert max(len(r["suggested_dishes"]) for r in many["restaurants"]) > 10
