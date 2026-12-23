@@ -1,5 +1,6 @@
 "use client";
 
+import { LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "@/lib/api";
@@ -28,7 +29,7 @@ export function Nav() {
               key={href}
               href={href}
               aria-current={path === href ? "page" : undefined}
-              className="rounded-full px-3 py-2 text-[0.95rem] text-haze transition-colors hover:text-cloud aria-[current]:font-semibold aria-[current]:text-cloud sm:px-4"
+              className="rounded-full px-2.5 py-2 text-[0.95rem] text-haze transition-colors hover:text-cloud aria-[current]:font-semibold aria-[current]:text-cloud sm:px-4"
             >
               {label}
             </Link>
@@ -39,13 +40,14 @@ export function Nav() {
         {inside ? (
           <button
             type="button"
-            className="py-2 text-[0.95rem] text-haze transition-colors hover:text-cloud"
+            className="grid min-h-11 min-w-11 place-items-center text-[0.95rem] text-haze transition-colors hover:text-cloud"
             onClick={() => {
               signOut();
               router.push("/");
             }}
           >
-            {session === "demo" ? "Leave demo" : "Sign out"}
+            <span className="max-sm:sr-only">{session === "demo" ? "Leave demo" : "Sign out"}</span>
+            <LogOut aria-hidden className="size-5 sm:hidden" />
           </button>
         ) : (
           <Link href="/start" className="btn btn-red min-h-11 px-6">

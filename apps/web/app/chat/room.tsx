@@ -1,8 +1,10 @@
 "use client";
 
+import { useEffect } from "react";
 import { Composer } from "@/components/composer";
 import { Nav } from "@/components/nav";
 import { Thread } from "@/components/thread";
+import { takeAsk } from "@/lib/dishes";
 import { useRequireSession } from "@/lib/session";
 import { useGenie } from "@/lib/use-genie";
 
@@ -16,6 +18,12 @@ const IDEAS = [
 export function Room() {
   const ready = useRequireSession();
   const { state, send, reset } = useGenie(ready);
+
+  // Someone who typed a craving on the front page shouldn't have to type it again.
+  useEffect(() => {
+    const ask = ready && takeAsk();
+    if (ask) void send(ask);
+  }, [ready, send]);
   return (
     <div className="flex h-dvh flex-col">
       <Nav />

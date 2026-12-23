@@ -113,3 +113,8 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
 }
+
+.hero-plate {
+  mix-blend-mode: lighten;
+  mask-image: radial-gradient(circle at 50% 50%, #000 58%, transparent 72%);
+}
