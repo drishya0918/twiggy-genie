@@ -19,6 +19,7 @@ from mcp.client import Client
 from mcp.client.streamable_http import streamable_http_client
 
 from genie.events import Event
+from genie.firewall import Firewall
 
 Emit = Callable[[Event], None]
 _ID = re.compile(r"^(?:[RD]\d{3,4}|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})$")
@@ -100,14 +101,18 @@ def _brief(tool: str, result: dict[str, Any]) -> dict[str, Any]:
 
 
 class Tools:
-    def __init__(self, call: RawCaller, emit: Emit) -> None:
+    def __init__(self, call: RawCaller, emit: Emit, firewall: Firewall | None = None) -> None:
         self._call = call
         self._emit = emit
+        self.firewall = firewall or Firewall(set(), "")
+        self._enforce = firewall is not None
         self.seen_ids: set[str] = set()
         self.count = 0
 
     async def __call__(self, tool: str, **args: Any) -> dict[str, Any]:
         args = {k: v for k, v in args.items() if v is not None}
+        if self._enforce:
+            self.firewall.check(tool, args)
         self.count += 1
         call_id = self.count
         shown = {k: ("hidden" if k in _HIDDEN_ARGS else v) for k, v in args.items()}
@@ -127,7 +132,9 @@ class Tools:
         except Exception:
             finish(False, code="UNAVAILABLE", message="The tool didn't respond.")
             raise
-        self.seen_ids |= collect_ids(result)
+        new_ids = collect_ids(result)
+        self.seen_ids |= new_ids
+        self.firewall.learn(new_ids)
         finish(True, result=_brief(tool, result))
         return dict(result)
 

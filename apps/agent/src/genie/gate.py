@@ -142,12 +142,15 @@ async def pass_gate(
     # Only reached on a second yes, to a question that named this exact amount.
     ack = str(amount_inr(pending)) if pending.stage == "step_up" else None
     state.pending = None  # one attempt per yes, whatever happens next
+    tools.firewall.confirmation_id = pending.confirmation_id
     try:
         order = await tools("place_order", confirmation_id=pending.confirmation_id, step_up_ack=ack)
     except ToolCallError as failure:
         if failure.code == "CONFIRMATION_EXPIRED":
             return GateResult(outcome="expired")
         return GateResult(outcome="refused", code=failure.code, message=failure.message)
+    finally:
+        tools.firewall.confirmation_id = None
     state.last_order_id = order["order_id"]
     state.cart = type(state.cart)()
     state.last_touched_dish = None
