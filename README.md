@@ -18,7 +18,7 @@ Use Python 3.12+ and Docker Compose. From the repo root, run these commands in a
 docker compose up -d
 python -m venv .venv
 . .venv/bin/activate
-pip install -e ".[dev]"
+pip install -e ".[dev,agent]"
 cp .env.example .env
 ```
 

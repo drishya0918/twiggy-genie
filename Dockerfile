@@ -8,7 +8,7 @@ COPY pyproject.toml README.md LICENSE ./
 COPY apps/api/src apps/api/src
 COPY apps/agent/src apps/agent/src
 COPY packages/evals/src packages/evals/src
-RUN python -m venv /venv && /venv/bin/pip install --upgrade pip && /venv/bin/pip install .
+RUN python -m venv /venv && /venv/bin/pip install --upgrade pip && /venv/bin/pip install '.[agent]'
 
 FROM python:3.12-slim AS runtime
 ENV PATH=/venv/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUTF8=1
