@@ -1,0 +1,65 @@
+import { expect, test } from "vitest";
+import { type Conversation, EMPTY, type GenieEvent, readEvents, reduce, rupees } from "./genie";
+
+const play = (state: Conversation, ...events: [string, object][]) =>
+  events.reduce(
+    (s, [type, data]) =>
+      reduce(s, { type: "event", event: { type, data: data as GenieEvent["data"] } }),
+    state,
+  );
+
+test("events survive any network split, including inside ₹", async () => {
+  const text =
+    'event: token\ndata: {"text": "It is ₹291. "}\n\n: keep-alive\n\nevent: turn_finished\ndata: {"tool_calls": 3}\n\n';
+  const bytes = new TextEncoder().encode(text);
+  for (const size of [1, 3, 7, 1000]) {
+    const body = new ReadableStream<Uint8Array>({
+      start(c) {
+        for (let i = 0; i < bytes.length; i += size) c.enqueue(bytes.slice(i, i + size));
+        c.close();
+      },
+    });
+    const seen = await Array.fromAsync(readEvents(body));
+    expect(seen).toEqual([
+      { type: "token", data: { text: "It is ₹291. " } },
+      { type: "turn_finished", data: { tool_calls: 3 } },
+    ]);
+  }
+});
+
+test("a turn builds up text and steps, then settles", () => {
+  const asked = reduce(EMPTY, { type: "ask", text: "biryani" });
+  expect(asked.busy).toBe(true);
+  const done = play(
+    asked,
+    ["tool_started", { id: 1, tool: "search_restaurants", args: {} }],
+    ["tool_finished", { id: 1, ok: true, duration_ms: 80 }],
+    ["token", { text: "Here " }],
+    ["token", { text: "you go." }],
+    ["turn_finished", { awaiting: null }],
+  );
+  expect(done.busy).toBe(false);
+  expect(done.turns.at(-1)).toMatchObject({
+    text: "Here you go.",
+    done: true,
+    steps: [{ id: 1, ok: true }],
+  });
+});
+
+test("a preview never outlives a change to the cart", () => {
+  const cart = { items: [{ dish_id: "D1" }] };
+  const ready = play(reduce(EMPTY, { type: "ask", text: "x" }), ["cart", cart], [
+    "preview",
+    { confirmation_id: "cf_1" },
+  ]);
+  expect(ready.preview?.confirmation_id).toBe("cf_1");
+  expect(play(ready, ["cart", cart]).preview).toBeNull();
+  expect(play(ready, ["order", { order_id: "o" }]).preview).toBeNull();
+  expect(play(ready, ["turn_finished", { awaiting: null }]).preview).toBeNull();
+  expect(play(ready, ["turn_finished", { awaiting: "step_up" }]).awaiting).toBe("step_up");
+});
+
+test("rupees use Indian grouping and drop empty paise", () => {
+  expect(rupees(12_345_600)).toBe("₹1,23,456");
+  expect(rupees(29_049)).toBe("₹290.49");
+});
