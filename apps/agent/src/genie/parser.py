@@ -4,6 +4,7 @@ and a bad field is dropped rather than trusted."""
 
 from __future__ import annotations
 
+import re
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field, ValidationError
@@ -177,5 +178,22 @@ def validate(raw: dict[str, Any]) -> Request:
     return request
 
 
+_COUNT_WORDS = {
+    "one": 1, "single": 1, "ek": 1, "two": 2, "double": 2, "couple": 2, "three": 3, "teen": 3,
+    "four": 4, "char": 4, "five": 5, "paanch": 5, "six": 6, "eight": 8, "ten": 10,
+}  # fmt: skip
+
+
+def count_in(text: str) -> int | None:
+    """The one small number in a message, if there is exactly one and it isn't money."""
+    words = re.findall(r"₹?\d+|[a-z]+", text.lower())
+    found = [int(w) if w.isdigit() else _COUNT_WORDS.get(w) for w in words if w[0] != "₹"]
+    counts = {n for n in found if n is not None}
+    return counts.pop() if len(counts) == 1 and max(counts) <= 20 and min(counts) >= 1 else None
+
+
 async def parse_turn(llm: LLM, state: ConversationState, text: str) -> Request:
-    return validate(await llm.parse("parse", _context(state, text), ParsedTurn))
+    request = validate(await llm.parse("parse", _context(state, text), ParsedTurn))
+    if request.edit_action in ("set_quantity", "add") and request.spec.quantity is None:
+        request.spec.quantity = count_in(text)  # the model sometimes leaves it out
+    return request

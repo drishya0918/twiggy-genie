@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 from genie.llm import strict_schema
-from genie.parser import ParsedTurn, _context, validate
+from genie.parser import ParsedTurn, _context, count_in, validate
 from genie.state import CartLine, CartSnapshot, ConversationState
 
 
@@ -39,6 +39,14 @@ def test_words_that_never_name_a_dish_are_dropped() -> None:
     assert validate(query).spec.dish_query == ""
     assert validate({"dish_query": "Veg Thali"}).spec.dish_query == "Thali"
     assert validate({"dish_query": "spicy chicken biryani"}).spec.dish_query == "chicken biryani"
+
+
+def test_a_count_the_model_left_out_is_read_from_the_message() -> None:
+    assert count_in("make it two") == 2
+    assert count_in("3 please") == 3
+    assert count_in("make it cheaper than ₹300") is None
+    assert count_in("two or three") is None
+    assert count_in("make it 500") is None
 
 
 def test_empty_answer_is_a_harmless_chat_turn() -> None:
