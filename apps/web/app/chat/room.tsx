@@ -6,6 +6,7 @@ import { ConfirmCard } from "@/components/confirm-card";
 import { Composer } from "@/components/composer";
 import { Nav } from "@/components/nav";
 import { Notice } from "@/components/notice";
+import { OrderCard } from "@/components/order-card";
 import { Thread } from "@/components/thread";
 import type { ApiError } from "@/lib/api";
 import { takeAsk } from "@/lib/dishes";
@@ -21,7 +22,7 @@ const IDEAS = [
 
 export function Room() {
   const ready = useRequireSession();
-  const { state, send, setQuantity, reset } = useGenie(ready);
+  const { state, dispatch, send, setQuantity, reset } = useGenie(ready);
   const [problem, setProblem] = useState<ApiError | null>(null);
 
   // Someone who typed a craving on the front page shouldn't have to type it again.
@@ -30,44 +31,50 @@ export function Room() {
     if (ask) void send(ask);
   }, [ready, send]);
   const review = () => send("Check my cart.", { review: true });
-  const side = state.cart && (
-    <>
-      <CartPanel
-        cart={state.cart}
-        disabled={state.busy}
-        onQuantity={(dish, quantity) => {
-          setProblem(null);
-          setQuantity(dish, quantity).catch(setProblem);
-        }}
-      >
-        {state.preview ? (
-          <ConfirmCard
-            key={state.preview.confirmation_id}
-            preview={state.preview}
-            stepUp={state.awaiting === "step_up"}
-            disabled={state.busy}
-            onYes={() => send("Yes, place it.", { confirm: state.preview?.confirmation_id })}
-            onNo={() => send("No, not now.")}
-            onReview={review}
-          />
-        ) : (
-          <button
-            type="button"
-            className="btn btn-red mt-6 w-full"
-            disabled={state.busy || state.cart.blocked_items.length > 0}
-            onClick={review}
-          >
-            Review order
-          </button>
-        )}
-      </CartPanel>
-      {problem && (
-        <div className="mt-4">
-          <Notice title={problem.message} detail={problem.hint} />
-        </div>
-      )}
-    </>
+  // A cart being built comes first; otherwise the order on its way.
+  const orderCard = !state.cart && state.order && (
+    <OrderCard order={state.order} onOrder={(order) => dispatch({ type: "order", order })} />
   );
+  const side =
+    orderCard ||
+    (state.cart && (
+      <>
+        <CartPanel
+          cart={state.cart}
+          disabled={state.busy}
+          onQuantity={(dish, quantity) => {
+            setProblem(null);
+            setQuantity(dish, quantity).catch(setProblem);
+          }}
+        >
+          {state.preview ? (
+            <ConfirmCard
+              key={state.preview.confirmation_id}
+              preview={state.preview}
+              stepUp={state.awaiting === "step_up"}
+              disabled={state.busy}
+              onYes={() => send("Yes, place it.", { confirm: state.preview?.confirmation_id })}
+              onNo={() => send("No, not now.")}
+              onReview={review}
+            />
+          ) : (
+            <button
+              type="button"
+              className="btn btn-red mt-6 w-full"
+              disabled={state.busy || state.cart.blocked_items.length > 0}
+              onClick={review}
+            >
+              Review order
+            </button>
+          )}
+        </CartPanel>
+        {problem && (
+          <div className="mt-4">
+            <Notice title={problem.message} detail={problem.hint} />
+          </div>
+        )}
+      </>
+    ));
 
   return (
     <div className="flex h-dvh flex-col">
