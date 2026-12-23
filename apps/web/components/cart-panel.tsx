@@ -20,7 +20,7 @@ export function CartPanel({
   return (
     <section
       aria-label="Your cart"
-      className="rise mt-24 rounded-[2rem] bg-gradient-to-b from-raised to-room px-6 pb-6 shadow-[0_30px_60px_-30px_#000]"
+      className="rise mt-24 flow-root rounded-[2rem] bg-gradient-to-b from-raised to-room px-6 pb-6 shadow-[0_30px_60px_-30px_#000]"
     >
       <div className="-mt-24 mb-5 flex justify-center">
         {plates.map((item, i) => (

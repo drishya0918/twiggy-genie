@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CartPanel } from "@/components/cart-panel";
+import { ConfirmCard } from "@/components/confirm-card";
 import { Composer } from "@/components/composer";
 import { Nav } from "@/components/nav";
 import { Notice } from "@/components/notice";
@@ -28,6 +29,7 @@ export function Room() {
     const ask = ready && takeAsk();
     if (ask) void send(ask);
   }, [ready, send]);
+  const review = () => send("Check my cart.", { review: true });
   const side = state.cart && (
     <>
       <CartPanel
@@ -38,12 +40,22 @@ export function Room() {
           setQuantity(dish, quantity).catch(setProblem);
         }}
       >
-        {!state.preview && (
+        {state.preview ? (
+          <ConfirmCard
+            key={state.preview.confirmation_id}
+            preview={state.preview}
+            stepUp={state.awaiting === "step_up"}
+            disabled={state.busy}
+            onYes={() => send("Yes, place it.", { confirm: state.preview?.confirmation_id })}
+            onNo={() => send("No, not now.")}
+            onReview={review}
+          />
+        ) : (
           <button
             type="button"
             className="btn btn-red mt-6 w-full"
-            disabled={state.busy}
-            onClick={() => send("Check my cart.", { review: true })}
+            disabled={state.busy || state.cart.blocked_items.length > 0}
+            onClick={review}
           >
             Review order
           </button>
