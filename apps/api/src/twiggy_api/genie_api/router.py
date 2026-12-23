@@ -80,10 +80,12 @@ class ChatIn(BaseModel):
     message: str = Field(default="", max_length=1000)
     # Set by the confirm button: the preview it was drawn on, never just "yes".
     confirm: str | None = Field(default=None, max_length=1024)
+    # Set after the user changed the cart by hand: preview it again, without a model.
+    review: bool = False
 
     @model_validator(mode="after")
     def _not_empty(self) -> ChatIn:
-        if not self.message.strip() and self.confirm is None:
+        if not self.message.strip() and self.confirm is None and not self.review:
             raise ValueError("message is empty")
         return self
 
@@ -116,7 +118,7 @@ async def chat(
     _busy.add(user.id)
     queue: asyncio.Queue[Event | None] = asyncio.Queue()
     bearer = bearer_token(request)
-    text = body.message.strip() or "Yes, place the order."
+    text = body.message.strip() or ("Check my cart." if body.review else "Yes, place the order.")
 
     async def turn() -> None:
         meter = ledger.Meter()
@@ -133,7 +135,9 @@ async def chat(
                     usual=usual,
                 )
                 try:
-                    async for event in run_turn(deps, state, text, confirm=body.confirm):
+                    async for event in run_turn(
+                        deps, state, text, confirm=body.confirm, review=body.review
+                    ):
                         queue.put_nowait(meter.observe(event))
                 finally:
                     await store.save(user.id, conversation_id, state)

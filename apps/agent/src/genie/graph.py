@@ -54,12 +54,20 @@ def _merge_constraints(old: ConstraintSpec, new: ConstraintSpec) -> ConstraintSp
 
 class Turn:
     def __init__(
-        self, deps: Deps, state: ConversationState, text: str, confirm: str | None, emit: Any
+        self,
+        deps: Deps,
+        state: ConversationState,
+        text: str,
+        confirm: str | None,
+        emit: Any,
+        *,
+        review: bool = False,
     ) -> None:
         self.deps = deps
         self.conv = state
         self.text = text
         self.confirm = confirm
+        self.review = review
         self.emit = emit
         self.tools = Tools(deps.call_tool, emit, Firewall(set(state.known_ids), text))
         self.genie = Genie(self.tools, state, emit, deps.taste)
@@ -70,6 +78,8 @@ class Turn:
     # ---------------------------------------------------------------- nodes
 
     async def intake(self, _: TurnState) -> TurnState:
+        if self.review:
+            return await self._review()
         pending = self.conv.pending
         if self.confirm is not None:
             # A button press counts only for the exact preview it was drawn on.
@@ -81,6 +91,16 @@ class Turn:
         if pending is not None and self.answer != "other":
             return {"route": "gate"}
         return {"route": "understand"}
+
+    async def _review(self) -> TurnState:
+        """The cart was changed by hand: price it again. Needs no model."""
+        await self.genie.refresh_cart()
+        facts = await self.genie.preview()
+        if "awaiting_yes" in facts:
+            reply = "Here's the new total. Shall I place the order?"
+        else:
+            reply = facts.get("problem") or "Your cart is empty now."
+        return {"route": "end", "reply": reply}
 
     async def gate(self, _: TurnState) -> TurnState:
         result = await pass_gate(self.answer, self.conv, self.tools, now=self.deps.now())
@@ -234,7 +254,9 @@ class Turn:
 
         g.add_edge(START, "intake")
         g.add_conditional_edges(
-            "intake", route, {"gate": "gate", "understand": "understand", "say": "respond"}
+            "intake",
+            route,
+            {"gate": "gate", "understand": "understand", "say": "respond", "end": END},
         )
         g.add_edge("gate", END)
         g.add_conditional_edges("understand", route, {"order": "order", "act": "act", "end": END})
@@ -268,11 +290,16 @@ class Turn:
 
 
 async def run_turn(
-    deps: Deps, state: ConversationState, text: str, *, confirm: str | None = None
+    deps: Deps,
+    state: ConversationState,
+    text: str,
+    *,
+    confirm: str | None = None,
+    review: bool = False,
 ) -> AsyncIterator[Event]:
     """Run one turn, yielding events as they happen. `state` is updated in place."""
     queue: asyncio.Queue[Event | None] = asyncio.Queue()
-    turn = Turn(deps, state, text, confirm, queue.put_nowait)
+    turn = Turn(deps, state, text, confirm, queue.put_nowait, review=review)
 
     async def work() -> None:
         try:

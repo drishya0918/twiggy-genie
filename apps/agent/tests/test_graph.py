@@ -75,6 +75,21 @@ async def test_order_then_edit_then_yes() -> None:
     assert len(chat.shop.orders) == 1
 
 
+async def test_a_cart_edited_by_hand_is_previewed_again_without_a_model() -> None:
+    chat = Chat(Shop(diet="veg"))
+    first = only(await chat.say("kadai paneer", dish_query="kadai paneer"), "preview")
+    dish = next(iter(chat.shop.cart))
+    chat.shop.cart[dish] = 3  # the buttons in the cart panel
+    calls = len(chat.llm.calls)
+    events = [e async for e in run_turn(chat.deps, chat.state, "Check my cart.", review=True)]
+    preview = only(events, "preview")
+    assert preview["items"][0]["quantity"] == 3
+    assert preview["confirmation_id"] != first["confirmation_id"]
+    assert len(chat.llm.calls) == calls
+    await chat.say("yes")
+    assert chat.shop.orders[0]["items"][0]["quantity"] == 3
+
+
 async def test_vague_requests_ask_once_then_act() -> None:
     chat = Chat(Shop())
     events = await chat.say("something nice")

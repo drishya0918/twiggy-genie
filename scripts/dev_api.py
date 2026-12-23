@@ -230,7 +230,9 @@ async def chat(request: Request) -> StreamingResponse:
 
     async def stream() -> AsyncIterator[str]:
         deps = Deps(llm, person.shop, Quarantine(llm))
-        async for event in run_turn(deps, person.state, text, confirm=body.get("confirm")):
+        async for event in run_turn(
+            deps, person.state, text, confirm=body.get("confirm"), review=body.get("review", False)
+        ):
             for key in ("placed_at", "timeline"):
                 if event.type == "order" and key in event.data:
                     event.data = event.data | {key: _plain(event.data[key])}
