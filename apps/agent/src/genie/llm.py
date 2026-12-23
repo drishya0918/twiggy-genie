@@ -37,19 +37,20 @@ class LLM(Protocol):
     def stream(self, purpose: str, messages: ChatMessages) -> AsyncIterator[str]: ...
 
 
+def connect(base_url: str, api_key: str, *, timeout: float = 12.0) -> AsyncOpenAI:
+    """One shared client per process, so connections are reused between turns."""
+    return AsyncOpenAI(base_url=base_url, api_key=api_key, timeout=timeout, max_retries=1)
+
+
 class OpenAICompatible:
     def __init__(
         self,
         *,
-        base_url: str,
-        api_key: str,
+        client: AsyncOpenAI,
         model: str,
         on_usage: Callable[[Usage], None] = lambda _: None,
-        timeout: float = 12.0,
     ) -> None:
-        self._client = AsyncOpenAI(
-            base_url=base_url, api_key=api_key, timeout=timeout, max_retries=1
-        )
+        self._client = client
         self._model = model
         self._on_usage = on_usage
 

@@ -31,6 +31,13 @@ class Settings(BaseSettings):
     public_url: str = "http://localhost:8000"
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
 
+    # Genie. An empty key turns the chat off; everything else keeps working.
+    llm_base_url: str = "https://openrouter.ai/api/v1"
+    llm_api_key: SecretStr = SecretStr("")
+    llm_model: str = "openai/gpt-oss-120b"
+    quarantine_model: str = "openai/gpt-oss-20b"
+    mcp_internal_url: str = "http://127.0.0.1:8000/mcp"
+
     rate_limit_enabled: bool = True
     rate_limit_per_minute: int = Field(default=240, gt=0)
     rate_limit_burst: int = Field(default=60, gt=0)

@@ -42,6 +42,7 @@ __all__ = [
     "CartItem",
     "CartStatus",
     "Confirmation",
+    "Conversation",
     "Diet",
     "Dish",
     "OpeningHours",
@@ -399,6 +400,26 @@ class CartEvent(Base):
     created_at: Mapped[datetime] = _created_at()
 
     cart: Mapped[Cart] = relationship(back_populates="events")
+
+
+# ---------------------------------------------------------------- Genie
+
+
+class Conversation(Base):
+    """Genie's memory of one chat, as JSON. In Postgres so a deploy never loses it."""
+
+    __tablename__ = "conversations"
+    __table_args__ = (Index("ix_conversations_user_updated", "user_id", "updated_at"),)
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    state: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False)
+    created_at: Mapped[datetime] = _created_at()
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
 
 
 # ---------------------------------------------------------------- confirmations
