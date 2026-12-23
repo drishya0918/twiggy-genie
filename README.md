@@ -8,6 +8,8 @@ An AI food-ordering agent for finding meals, building carts, and placing orders.
 Model proposes → retrieval check → add_to_cart check → place_order check → order
 ```
 
+**Live app:** <https://twiggy-genie-topaz-five.vercel.app>. Pick a demo seat to try it without signing up.
+
 **Live API:** <https://twiggy-api.xw4ssb6jt2abw.ap-south-1.cs.amazonlightsail.com> ([docs](https://twiggy-api.xw4ssb6jt2abw.ap-south-1.cs.amazonlightsail.com/docs)). MCP endpoint: `/mcp` on the same host.
 
 ## Quick start
@@ -104,7 +106,7 @@ Totals over ₹2,000, or over the user's budget, return `STEP_UP_REQUIRED` until
 | Genie agent (LangGraph, CP-SAT, confirmation gate, quarantine, firewall) | ✅ Available | `apps/agent/` |
 | Streaming chat, cost ledger and daily spending caps | ✅ Available | `/api/genie/chat` |
 | Live order tracking over SSE | ✅ Available | `/api/orders/{id}/stream` |
-| Web app | 🚧 Built, being published | `apps/web/` |
+| Web app | ✅ Available | `apps/web/` |
 | Evals | ⏳ Planned | `packages/evals/` |
 
 ## Repo layout
