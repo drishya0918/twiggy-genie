@@ -1,0 +1,251 @@
+"""A stand-in API for working on the web app without Postgres.
+
+    python scripts/dev_api.py        # http://localhost:8000, then NEXT_PUBLIC_API_URL=...
+
+The real agent, policy kernel and pricing over the in-memory shop from the agent tests, with
+the same routes and shapes as the real API. Set LLM_API_KEY in .env for real replies.
+Development only: anything is accepted as a password and nothing is stored.
+"""
+
+from __future__ import annotations
+
+import os
+import secrets
+import sys
+from collections.abc import AsyncIterator
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "apps" / "agent" / "tests"))
+
+import uvicorn  # noqa: E402
+from fastapi import FastAPI, HTTPException, Request  # noqa: E402
+from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
+from fastapi.responses import StreamingResponse  # noqa: E402
+from shop import Shop  # noqa: E402
+
+from genie.graph import Deps, run_turn  # noqa: E402
+from genie.llm import OpenAICompatible, connect  # noqa: E402
+from genie.quarantine import Quarantine  # noqa: E402
+from genie.state import ConversationState  # noqa: E402
+from twiggy_api.config import get_settings  # noqa: E402
+from twiggy_api.db.models import OrderStatus  # noqa: E402
+from twiggy_api.genie_api.ledger import Meter  # noqa: E402
+from twiggy_api.genie_api.router import frame  # noqa: E402
+from twiggy_api.orders.state import TRANSITIONS, due_transitions  # noqa: E402
+
+SPEED = float(os.environ.get("SIM_SPEED", "20"))
+
+
+class FullShop(Shop):
+    """Fills in the fields the UI reads that the agent itself doesn't need."""
+
+    def view_cart(self) -> dict[str, Any]:
+        cart = super().view_cart()
+        for item in cart["items"]:
+            d = self.dishes[item["dish_id"]]
+            verdict = self._decide(d)
+            item |= {
+                "unit_price_inr": d["price"],
+                "line_total_paise": d["price"] * item["quantity"] * 100,
+                "veg_type": d["veg_type"],
+                "allergens": self._dish(d)["allergens"],
+                "verdict": verdict,
+            }
+        blocked = [i["dish_id"] for i in cart["items"] if not i["verdict"]["allowed"]]
+        total = cart["pricing"]["total_paise"]
+        over = self.budget is not None and total > self.budget * 100
+        return cart | {"budget_inr": self.budget, "over_budget": over, "blocked_items": blocked}
+
+    def preview_order(self) -> dict[str, Any]:
+        preview = super().preview_order()
+        rid = self.dishes[next(iter(self.cart))]["restaurant_id"]
+        prep = max(self.dishes[d]["prep_minutes"] for d in self.cart)
+        p50 = self._eta(rid, prep)
+        return preview | {
+            "eta": {"p50_minutes": p50, "p90_minutes": round(p50 * 1.35)},
+            "restaurant_id": rid,
+            "restaurant_name": self.places[rid]["name"],
+            "deliver_to": {"line": f"{self.city} city centre", "city": self.city},
+        }
+
+    def place_order(self, confirmation_id: str, step_up_ack: str | None = None) -> dict[str, Any]:
+        order = super().place_order(confirmation_id, step_up_ack)
+        now = datetime.now(UTC)
+        order |= {
+            "placed_at": now,
+            "eta_p50_minutes": 30,
+            "eta_p90_minutes": 42,
+            "deliver_to": f"{self.city} city centre",
+            "timeline": [{"status": "PLACED", "at": now, "note": None}],
+            "total_display": f"₹{order['total_paise'] / 100:.2f}",
+        }
+        return self._now(order)
+
+    def _now(self, order: dict[str, Any]) -> dict[str, Any]:
+        now = datetime.now(UTC)
+        for status, at in due_transitions(
+            OrderStatus(order["status"]),
+            placed_at=order["placed_at"],
+            p50_minutes=30,
+            speed=SPEED,
+            now=now,
+        ):
+            order["status"] = status.value
+            order["timeline"].append({"status": status.value, "at": at, "note": None})
+        elapsed = (now - order["placed_at"]).total_seconds() / 60 * SPEED
+        order["minutes_remaining_p50"] = max(0, round(30 - elapsed))
+        order["minutes_remaining_p90"] = max(0, round(42 - elapsed))
+        moves = TRANSITIONS[OrderStatus(order["status"])]
+        order["can_cancel"] = OrderStatus.CANCELLED in moves
+        return order
+
+    def track_order(self, order_id: str | None = None) -> dict[str, Any]:
+        latest = super().track_order()
+        found = next((o for o in self.orders if o["order_id"] == order_id), latest)
+        return self._now(found)
+
+    def cancel_order(self, order_id: str) -> dict[str, Any]:
+        order = self.track_order(order_id)
+        if order["can_cancel"]:
+            order["status"] = "CANCELLED"
+            cancelled = {"status": "CANCELLED", "at": datetime.now(UTC), "note": None}
+            order["timeline"].append(cancelled)
+        return self._now(order)
+
+
+class Person:
+    def __init__(self, diet: str, allergens: list[str], city: str, budget: int | None) -> None:
+        self.shop = FullShop(city, "egg" if diet == "eggetarian" else diet, allergens, budget)
+        self.state = ConversationState()
+        self.line = f"{city} city centre"
+
+
+people: dict[str, Person] = {}
+app = FastAPI()
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+
+def who(request: Request) -> Person:
+    person = people.get(request.headers.get("authorization", "").removeprefix("Bearer "))
+    if person is None:
+        raise HTTPException(401)
+    return person
+
+
+def join(*args: Any) -> str:
+    token = secrets.token_hex(8)
+    people[token] = Person(*args)
+    return token
+
+
+@app.post("/api/eval/token")
+async def demo(body: dict[str, Any]) -> dict[str, str]:
+    return {"token": join(body["diet"], body["allergens"], body["city"], body.get("budget"))}
+
+
+@app.post("/api/auth/signup")
+@app.post("/api/auth/login")
+async def account() -> dict[str, str]:
+    return {"access_token": join("nonveg", [], "Bengaluru", None), "refresh_token": "dev"}
+
+
+@app.get("/api/profile")
+@app.patch("/api/profile")
+@app.post("/api/profile/addresses")
+async def profile(request: Request) -> dict[str, Any]:
+    p = who(request)
+    if request.method != "GET":
+        body = await request.json()
+        p.line = body.get("line", p.line)
+        if request.method == "PATCH":
+            args = (body["diet"], body["allergens"], body["city"], body["budget_inr"])
+            line, cart = p.line, p.shop.cart
+            p.__init__(*args)  # type: ignore[misc]
+            p.line, p.shop.cart = line, cart
+    s = p.shop
+    address = {"id": "1", "label": "Home", "line": p.line, "city": s.city, "is_default": True}
+    return {
+        "diet": s.profile.diet.value,
+        "allergens": sorted(s.profile.allergens),
+        "budget_inr": s.budget,
+        "city": s.city,
+        "addresses": [address],
+        "default_address": address,
+    }
+
+
+@app.get("/api/cart")
+async def cart(request: Request) -> dict[str, Any]:
+    return who(request).shop.view_cart()
+
+
+@app.patch("/api/cart/items/{dish_id}")
+async def set_quantity(request: Request, dish_id: str) -> dict[str, Any]:
+    quantity = (await request.json())["quantity"]
+    return who(request).shop.add_to_cart(dish_id, quantity, "set")
+
+
+@app.post("/api/orders/preview")
+async def preview(request: Request) -> dict[str, Any]:
+    return who(request).shop.preview_order()
+
+
+@app.get("/api/orders")
+async def orders(request: Request) -> list[dict[str, Any]]:
+    shop = who(request).shop
+    return [shop._now(o) for o in reversed(shop.orders)]
+
+
+@app.get("/api/orders/{order_id}")
+async def order(request: Request, order_id: str) -> dict[str, Any]:
+    return who(request).shop.track_order(order_id)
+
+
+@app.post("/api/orders/{order_id}/cancel")
+async def cancel(request: Request, order_id: str) -> dict[str, Any]:
+    return who(request).shop.cancel_order(order_id)
+
+
+@app.get("/api/genie/conversation")
+@app.delete("/api/genie/conversation")
+async def conversation(request: Request) -> dict[str, Any]:
+    person = who(request)
+    if request.method == "DELETE":
+        person.state = ConversationState()
+    return {"messages": [m.model_dump() for m in person.state.messages]}
+
+
+@app.post("/api/genie/chat")
+async def chat(request: Request) -> StreamingResponse:
+    person = who(request)
+    body = await request.json()
+    s = get_settings()
+    client = connect(s.llm_base_url, s.llm_api_key.get_secret_value())
+    meter = Meter()
+    llm = OpenAICompatible(client=client, model=s.llm_model, on_usage=meter.add)
+    text = body.get("message") or "Yes, place the order."
+
+    async def stream() -> AsyncIterator[str]:
+        deps = Deps(llm, person.shop, Quarantine(llm))
+        async for event in run_turn(deps, person.state, text, confirm=body.get("confirm")):
+            for key in ("placed_at", "timeline"):
+                if event.type == "order" and key in event.data:
+                    event.data = event.data | {key: _plain(event.data[key])}
+            yield frame(meter.observe(event))
+
+    return StreamingResponse(stream(), media_type="text/event-stream")
+
+
+def _plain(value: Any) -> Any:
+    if isinstance(value, datetime):
+        return value.isoformat()
+    if isinstance(value, list):
+        return [{k: _plain(v) for k, v in row.items()} for row in value]
+    return value
+
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="127.0.0.1", port=8000)
