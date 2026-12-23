@@ -32,6 +32,25 @@ _ON_ITS_WAY = re.compile(r"\b(on (its|the) way|out for delivery|being delivered)
 _NUMBERED_NAME = re.compile(r"(?:[A-Z][a-z]+ )+\d+")
 
 
+_HINDI = re.compile(
+    r"[\u0900-\u097f]|\b(hai|hain|kuch|chahiye|karo|kar|kya|mujhe|mera|meri|nahi|nahin|aur|ke|"
+    r"ka|ki|ko|se|bhai|yaar|khana|bhej|dikhao|accha|theek|sasta|meetha|teekha|andar|wala|wali)\b",
+    re.I,
+)
+
+
+def language(text: str) -> str:
+    """Decided by code: asked to choose, the model answered plain English in Hinglish."""
+    if re.search(r"[\u0900-\u097f]", text):
+        return "simple Hindi, in Devanagari"
+    return "simple Hinglish, in Latin letters" if len(_HINDI.findall(text)) >= 2 else "English"
+
+
+def _plain(text: str) -> str:
+    """Models like invisible spaces ("Chaat House\u202f49") that hide a name from the guard."""
+    return re.sub(r"[\u00a0\u2007\u2009\u200a\u202f]", " ", text).replace("\u2011", "-")
+
+
 def _numbers(text: str) -> set[float]:
     return {float(n.replace(",", "")) for n in _NUMBER.findall(text)}
 
@@ -54,6 +73,7 @@ def build_messages(facts: dict[str, Any], user_text: str, history: list[Message]
     recent = "\n".join(f"{m.role}: {m.content[:200]}" for m in history[-4:])
     body = (
         f"FACTS:\n{json.dumps(facts, ensure_ascii=False)}\n\n"
+        f"Reply in {language(user_text)}.\n\n"
         f"Recent messages:\n{recent or '(none)'}\n\nUser's message: {user_text[:600]}"
     )
     return [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": body}]
@@ -67,7 +87,7 @@ async def write_reply(
     buffer = ""
     try:
         async for token in llm.stream("reply", build_messages(facts, user_text, history)):
-            buffer += token
+            buffer += _plain(token)
             while match := _SENTENCE.match(buffer):
                 sentence, buffer = match.group(1), buffer[match.end() :]
                 if grounded(sentence, facts, user_text):

@@ -69,7 +69,8 @@ kind:
 - chat: greetings, thanks, or anything else.
 
 Fields:
-- dish_query: the dish words in English menu spelling ("murgh biryani" is "chicken biryani").
+- dish_query: every word of the dish name in English menu spelling ("murgh biryani" is
+  "chicken biryani"; "mysore masala dosa" keeps "mysore").
   Not cuisines, prices or adjectives. "" if no dish is named.
 - cuisine: only if they name that kind of food. "dessert" or "something sweet" is Desserts.
 - restaurant: a restaurant name they gave, e.g. "Spice House 7".

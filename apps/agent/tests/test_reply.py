@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 
 from genie.llm import ChatMessages, ModelUnavailableError
-from genie.reply import SYSTEM_PROMPT, fallback, grounded, write_reply
+from genie.reply import SYSTEM_PROMPT, fallback, grounded, language, write_reply
 
 
 class Scripted:
@@ -60,6 +60,12 @@ async def test_a_decimal_is_never_cut_in_half() -> None:
         assert said.strip() == text
 
 
+async def test_invisible_spaces_do_not_hide_a_restaurant_name() -> None:
+    facts = {"restaurant": "Chaat House 49"}
+    said = await _say("Dosa from Chaat House\u202f49 is mild.", facts)
+    assert said == "Dosa from Chaat House 49 is mild."
+
+
 async def test_the_confirmation_question_is_always_asked() -> None:
     assert (await _say("A mild, light pick.", {"awaiting_yes": True})).endswith("place the order?")
 
@@ -70,6 +76,20 @@ async def test_an_outage_falls_back_to_plain_words() -> None:
         "Prawn Curry isn't safe for you: it contains shellfish."
     )
     assert fallback({})
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("something spicy under 300", "English"),
+        ("masala dosa please", "English"),
+        ("kuch spicy chahiye 300 ke andar", "simple Hinglish, in Latin letters"),
+        ("aur sasta hai kya?", "simple Hinglish, in Latin letters"),
+        ("कुछ मीठा चाहिए", "simple Hindi, in Devanagari"),
+    ],
+)
+def test_the_reply_language_follows_the_message(text: str, expected: str) -> None:
+    assert language(text) == expected
 
 
 def test_the_prompt_ships_with_the_package() -> None:
