@@ -111,6 +111,22 @@ async def test_impossible_budget_leaves_the_cart_alone_and_shows_the_closest() -
     assert "over_budget" in chat.llm.prompts[-1]
 
 
+async def test_time_gives_way_before_budget_and_genie_says_so() -> None:
+    chat = Chat(Shop(diet="veg", allergens=["peanut"]))  # sample request 1
+    events = await chat.say("spicy, under 300, in 30 minutes", spice="spicy",
+                            max_total_inr=300, max_eta_minutes=30)  # fmt: skip
+    assert only(events, "preview")["pricing"]["total_paise"] <= 30000
+    assert "eta_missed" in chat.llm.prompts[-1]
+
+
+async def test_alternatives_resemble_what_was_asked_for() -> None:
+    chat = Chat(Shop(city="Delhi"))  # no biryani restaurants in Delhi
+    events = await chat.say("chicken biryani for two", dish_query="chicken biryani", party_size=2)
+    names = [o["name"] for o in only(events, "options")["options"]]
+    assert any("Rice" in n or "Chicken" in n for n in names[:2]), names
+    assert not any("Jamun" in n for n in names)
+
+
 async def test_a_restaurant_that_does_not_exist_is_not_swapped_silently() -> None:
     chat = Chat(Shop(allergens=["peanut"]))
     events = await chat.say("order from Spice House 7", restaurant="Spice House 7")

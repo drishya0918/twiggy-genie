@@ -36,6 +36,14 @@ def style(name: str) -> str:
     return next((label for label, keys in _STYLES if words & keys), "other")
 
 
+def resemblance(wanted: str, name: str) -> float:
+    """How well a dish stands in for one that isn't available, from 0 to 2."""
+    want, have = _words(wanted), _words(name)
+    same_protein = bool(want & have & _PROTEINS)
+    same_style = style(wanted) != "other" and style(wanted) == style(name)
+    return 1.2 * same_style + 0.8 * same_protein
+
+
 def substitute(
     current: dict[str, Any],
     menu: list[dict[str, Any]],

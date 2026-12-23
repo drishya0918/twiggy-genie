@@ -34,6 +34,13 @@ def test_bad_fields_are_dropped_one_by_one() -> None:
     assert request.edit_action == "none"
 
 
+def test_words_that_never_name_a_dish_are_dropped() -> None:
+    query = {"kind": "order", "dish_query": "light jain lunch", "light": True}
+    assert validate(query).spec.dish_query == ""
+    assert validate({"dish_query": "Veg Thali"}).spec.dish_query == "Thali"
+    assert validate({"dish_query": "spicy chicken biryani"}).spec.dish_query == "chicken biryani"
+
+
 def test_empty_answer_is_a_harmless_chat_turn() -> None:
     assert validate({}).kind == "chat"
 

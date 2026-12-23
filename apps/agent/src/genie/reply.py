@@ -21,10 +21,14 @@ SYSTEM_PROMPT = (files("genie") / "prompts" / f"{PROMPT_VERSION}.md").read_text(
 _NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 _SENTENCE = re.compile(r"(.+?[.!?।](?:\s+|$)|.+?\n+)", re.S)
 _CLAIM = re.compile(
-    r"\b(order(ed)?|it)('s| is| has been| was)? (now )?(placed|confirmed|on (its|the) way)\b|"
+    r"\b(order(ed)?|it)('s| is| has been| was)? (now )?(placed|confirmed)\b|"
     r"\bI('ve| have)? (placed|ordered|confirmed)\b",
     re.I,
 )
+
+
+_ON_ITS_WAY = re.compile(r"\b(on (its|the) way|out for delivery|being delivered)\b", re.I)
+_NUMBERED_NAME = re.compile(r"(?:[A-Z][a-z]+ )+\d+")
 
 
 def _numbers(text: str) -> set[float]:
@@ -34,8 +38,15 @@ def _numbers(text: str) -> set[float]:
 def grounded(sentence: str, facts: dict[str, Any], user_text: str) -> bool:
     if _CLAIM.search(sentence) and "order_placed" not in facts:
         return "?" in sentence  # "Should I get it placed?" is fine; a claim isn't
-    known = _numbers(json.dumps(facts, ensure_ascii=False)) | _numbers(user_text)
-    return _numbers(sentence) <= known
+    if _ON_ITS_WAY.search(sentence) and facts.get("order_status") != "OUT_FOR_DELIVERY":
+        return False
+    # Restaurants are called things like "Biryani Express 31". That 31 is only a name: it
+    # may appear inside the full name, but must never pass for a price or a time.
+    source = json.dumps(facts, ensure_ascii=False)
+    for name in sorted(set(_NUMBERED_NAME.findall(source)), key=len, reverse=True):
+        source = source.replace(name, "")
+        sentence = sentence.replace(name, "")
+    return _numbers(sentence) <= _numbers(source) | _numbers(user_text)
 
 
 def build_messages(facts: dict[str, Any], user_text: str, history: list[Message]) -> ChatMessages:

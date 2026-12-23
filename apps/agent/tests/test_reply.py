@@ -33,11 +33,23 @@ async def test_an_invented_number_is_removed_and_a_real_one_stays() -> None:
 
 
 @pytest.mark.parametrize(
-    "claim", ["Your order is placed.", "I've ordered it for you.", "It's on its way!"]
+    "claim", ["Your order is placed.", "I've ordered it for you.", "It has been confirmed!"]
 )
 def test_a_false_claim_that_the_order_is_placed_is_blocked(claim: str) -> None:
     assert not grounded(claim, {"cart": []}, "")
     assert grounded(claim, {"order_placed": True}, "")
+
+
+def test_on_its_way_needs_the_order_to_be_out_for_delivery() -> None:
+    said = "It's on its way."
+    assert not grounded(said, {"order_placed": True, "order_status": "PLACED"}, "")
+    assert grounded(said, {"order_placed": True, "order_status": "OUT_FOR_DELIVERY"}, "")
+
+
+def test_the_number_in_a_restaurant_name_cannot_pass_for_a_price() -> None:
+    facts = {"alternatives": ["Fruit Custard from Biryani Express 31"], "total_inr": 214}
+    assert not grounded("Fruit Custard costs ₹31.", facts, "")
+    assert grounded("Fruit Custard from Biryani Express 31 is ₹214.", facts, "")
 
 
 async def test_the_confirmation_question_is_always_asked() -> None:

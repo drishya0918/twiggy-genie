@@ -18,7 +18,7 @@ from genie.optimizer import Candidate, Plan, cheapest, optimize
 from genie.references import CartEdit
 from genie.spec import ConstraintSpec
 from genie.state import CartLine, CartSnapshot, ConversationState, PendingConfirmation
-from genie.substitution import base_name, substitute
+from genie.substitution import base_name, resemblance, style, substitute
 from twiggy_api.db.models import Diet, VegType
 from twiggy_api.policy.kernel import DietaryProfile, DishFacts, decide
 
@@ -149,7 +149,9 @@ class Genie:
             "search_restaurants", **{k: v for k, v in args.items() if v not in ("", False)}
         )
 
-    def _candidates(self, found: dict[str, Any], spec: ConstraintSpec) -> list[Candidate]:
+    def _candidates(
+        self, found: dict[str, Any], spec: ConstraintSpec, *, instead_of: str = ""
+    ) -> list[Candidate]:
         out = []
         for r in found["restaurants"]:
             if spec.restaurant and not matches_query(spec.restaurant, r["name"]):
@@ -160,6 +162,10 @@ class Genie:
                 if self._safe_in_chat(d):
                     continue
                 bonus = self.taste(d | {"cuisine": r["cuisine"]})
+                if instead_of:
+                    bonus += resemblance(instead_of, d["name"])
+                if not spec.names_food and style(d["name"]) == "dessert":
+                    bonus -= 1.5  # nobody means dessert by "dinner"
                 if spec.spice == "spicy":
                     bonus += 0.2 * d["spice_level"]
                 if spec.light:
@@ -221,12 +227,15 @@ class Genie:
             update={"dish_query": "", "restaurant": "", "max_eta_minutes": None}
         )
         found = await self._search(wider)
+        wanted = spec.dish_query
         pool = [
-            c for c in self._candidates(found, wider) if not avoid or base_name(c.name) != avoid
+            c
+            for c in self._candidates(found, wider, instead_of=wanted)
+            if not avoid or base_name(c.name) != avoid
         ]
         if not pool and spec.cuisine:
             wider = wider.model_copy(update={"cuisine": None})
-            pool = self._candidates(await self._search(wider), wider)
+            pool = self._candidates(await self._search(wider), wider, instead_of=wanted)
         plans = self._top(pool, spec.units, spec.max_total_inr)
         return self._show_options(plans, "Safe options for you")
 
@@ -236,7 +245,10 @@ class Genie:
         found = await self._search(spec)
         pool = self._candidates(found, spec)
 
-        if not pool and spec.max_eta_minutes:
+        # The budget is a promise; the time is a wish. Relax the time, and say so.
+        if spec.max_eta_minutes and not optimize(
+            pool, units=spec.units, max_total_inr=spec.max_total_inr
+        ):
             relaxed = spec.model_copy(update={"max_eta_minutes": None})
             found = await self._search(relaxed)
             pool = self._candidates(found, relaxed)
