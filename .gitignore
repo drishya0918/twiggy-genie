@@ -45,3 +45,5 @@ packages/evals/.cache/
 .vscode/
 .DS_Store
 Thumbs.db
+
+next-env.d.ts

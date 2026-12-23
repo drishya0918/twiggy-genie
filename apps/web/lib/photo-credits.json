@@ -1,0 +1,284 @@
+[
+  {
+    "file": "dishes/aloo-paratha.webp",
+    "dish": "Aloo Paratha",
+    "photographer": "@rimshaj123",
+    "source": "https://unsplash.com/photos/uOcFC1NH5h0"
+  },
+  {
+    "file": "dishes/bhel-puri.webp",
+    "dish": "Bhel Puri",
+    "photographer": "@zoshuacolah",
+    "source": "https://unsplash.com/photos/njTRk9XkYPc"
+  },
+  {
+    "file": "dishes/butter-chicken.webp",
+    "dish": "Butter Chicken",
+    "photographer": "@dischef",
+    "source": "https://unsplash.com/photos/GOw8q6bRTRM"
+  },
+  {
+    "file": "dishes/chettinad-chicken.webp",
+    "dish": "Chettinad Chicken",
+    "photographer": "@drxyz",
+    "source": "https://unsplash.com/photos/hEMOwugpjJk"
+  },
+  {
+    "file": "dishes/chicken-kathi-roll.webp",
+    "dish": "Chicken Kathi Roll",
+    "photographer": "@grissphoto",
+    "source": "https://unsplash.com/photos/Spp1G283dow"
+  },
+  {
+    "file": "dishes/chilli-paneer.webp",
+    "dish": "Chilli Paneer",
+    "photographer": "@pixelsnap_visualz",
+    "source": "https://unsplash.com/photos/jmp5ztWNPnU"
+  },
+  {
+    "file": "dishes/chocolate-brownie.webp",
+    "dish": "Chocolate Brownie",
+    "photographer": "@tomokiiwata",
+    "source": "https://unsplash.com/photos/HlPYsZk4DoQ"
+  },
+  {
+    "file": "dishes/chole-bhature.webp",
+    "dish": "Chole Bhature",
+    "photographer": "@zoshuacolah",
+    "source": "https://unsplash.com/photos/Idh9dnG2v8w"
+  },
+  {
+    "file": "dishes/crab-masala.webp",
+    "dish": "Crab Masala",
+    "photographer": "@le_y0u",
+    "source": "https://unsplash.com/photos/RVszLk1-AJ8"
+  },
+  {
+    "file": "dishes/dabeli.webp",
+    "dish": "Dabeli",
+    "photographer": "@tanmayagrawal7",
+    "source": "https://unsplash.com/photos/nYoXNX5dEL0"
+  },
+  {
+    "file": "dishes/dal-makhani.webp",
+    "dish": "Dal Makhani",
+    "photographer": "@anil_sharma_india",
+    "source": "https://unsplash.com/photos/O_MFjbig3hA"
+  },
+  {
+    "file": "dishes/egg-biryani.webp",
+    "dish": "Egg Biryani",
+    "photographer": "@greeshmag",
+    "source": "https://unsplash.com/photos/ialHG4B-7x0"
+  },
+  {
+    "file": "dishes/egg-fried-rice.webp",
+    "dish": "Egg Fried Rice",
+    "photographer": "@itworkonline",
+    "source": "https://unsplash.com/photos/XciY4hwqnNk"
+  },
+  {
+    "file": "dishes/fish-fry.webp",
+    "dish": "Fish Fry",
+    "photographer": "@le_y0u",
+    "source": "https://unsplash.com/photos/vH9D29zSe5A"
+  },
+  {
+    "file": "dishes/fruit-custard.webp",
+    "dish": "Fruit Custard",
+    "photographer": "@i_am_vitality",
+    "source": "https://unsplash.com/photos/aUr_0I-HfGA"
+  },
+  {
+    "file": "dishes/grilled-chicken-bowl.webp",
+    "dish": "Grilled Chicken Bowl",
+    "photographer": "@anacristinacanana",
+    "source": "https://unsplash.com/photos/cIXQYJ8V0Gw"
+  },
+  {
+    "file": "dishes/gulab-jamun.webp",
+    "dish": "Gulab Jamun",
+    "photographer": "@countingframez",
+    "source": "https://unsplash.com/photos/bm1dJYcGJLw"
+  },
+  {
+    "file": "dishes/hyderabadi-chicken-biryani.webp",
+    "dish": "Hyderabadi Chicken Biryani",
+    "photographer": "@slurp123",
+    "source": "https://unsplash.com/photos/q29oNjt3sEQ"
+  },
+  {
+    "file": "dishes/idli-sambar.webp",
+    "dish": "Idli Sambar",
+    "photographer": "@prateekjaiswal",
+    "source": "https://unsplash.com/photos/1chXWWjATP8"
+  },
+  {
+    "file": "dishes/jeera-rice.webp",
+    "dish": "Jeera Rice",
+    "photographer": "@zoshuacolah",
+    "source": "https://unsplash.com/photos/2wuoVk8wTzI"
+  },
+  {
+    "file": "dishes/kadai-paneer.webp",
+    "dish": "Kadai Paneer",
+    "photographer": "@mekalluakella",
+    "source": "https://unsplash.com/photos/vgTntT8PmIM"
+  },
+  {
+    "file": "dishes/kung-pao-chicken.webp",
+    "dish": "Kung Pao Chicken",
+    "photographer": "@rabbit_in_blue",
+    "source": "https://unsplash.com/photos/8qFMa9-ljD8"
+  },
+  {
+    "file": "dishes/lemon-rice.webp",
+    "dish": "Lemon Rice",
+    "photographer": "@udayagastya77",
+    "source": "https://unsplash.com/photos/vMqpnlZRGeg"
+  },
+  {
+    "file": "dishes/masala-dosa.webp",
+    "dish": "Masala Dosa",
+    "photographer": "@zoshuacolah",
+    "source": "https://unsplash.com/photos/VIqcVqZ1uxM"
+  },
+  {
+    "file": "dishes/medu-vada.webp",
+    "dish": "Medu Vada",
+    "photographer": "@raheemblacksnows",
+    "source": "https://unsplash.com/photos/H-047cM26BU"
+  },
+  {
+    "file": "dishes/millet-khichdi.webp",
+    "dish": "Millet Khichdi",
+    "photographer": "@chefmariii",
+    "source": "https://unsplash.com/photos/0ni63gRt4PE"
+  },
+  {
+    "file": "dishes/mutton-biryani.webp",
+    "dish": "Mutton Biryani",
+    "photographer": "@shreyaksingh",
+    "source": "https://unsplash.com/photos/0j4bisyPo3M"
+  },
+  {
+    "file": "dishes/mysore-masala-dosa.webp",
+    "dish": "Mysore Masala Dosa",
+    "photographer": "@sangam_sharma",
+    "source": "https://unsplash.com/photos/hJzG6jqApTM"
+  },
+  {
+    "file": "dishes/paneer-biryani.webp",
+    "dish": "Paneer Biryani",
+    "photographer": "@brahmediting",
+    "source": "https://unsplash.com/photos/VqEE8NtXn7Y"
+  },
+  {
+    "file": "dishes/paneer-butter-masala.webp",
+    "dish": "Paneer Butter Masala",
+    "photographer": "@mekalluakella",
+    "source": "https://unsplash.com/photos/gml9g1kRQcM"
+  },
+  {
+    "file": "dishes/paneer-tikka-salad.webp",
+    "dish": "Paneer Tikka Salad",
+    "photographer": "@sonance",
+    "source": "https://unsplash.com/photos/WmKXu-bzygo"
+  },
+  {
+    "file": "dishes/pani-puri.webp",
+    "dish": "Pani Puri",
+    "photographer": "@rimshaj123",
+    "source": "https://unsplash.com/photos/ojbPCoo4I20"
+  },
+  {
+    "file": "dishes/pav-bhaji.webp",
+    "dish": "Pav Bhaji",
+    "photographer": "@pavan_09",
+    "source": "https://unsplash.com/photos/QOvGLUTeOx0"
+  },
+  {
+    "file": "dishes/peanut-chikki.webp",
+    "dish": "Peanut Chikki",
+    "photographer": "@tamanna_rumee",
+    "source": "https://unsplash.com/photos/fBY0sIqt2kU"
+  },
+  {
+    "file": "dishes/prawn-curry.webp",
+    "dish": "Prawn Curry",
+    "photographer": "@advocator_sy",
+    "source": "https://unsplash.com/photos/pJ5MFDYHd6I"
+  },
+  {
+    "file": "dishes/quinoa-salad.webp",
+    "dish": "Quinoa Salad",
+    "photographer": "@northernstatemedia",
+    "source": "https://unsplash.com/photos/yhc4pSbl01A"
+  },
+  {
+    "file": "dishes/rasmalai.webp",
+    "dish": "Rasmalai",
+    "photographer": "@srujanshetty",
+    "source": "https://unsplash.com/photos/CvzDi8hrOVY"
+  },
+  {
+    "file": "dishes/rava-upma.webp",
+    "dish": "Rava Upma",
+    "photographer": "@chefmariii",
+    "source": "https://unsplash.com/photos/-FiEq-bXZMY"
+  },
+  {
+    "file": "dishes/rogan-josh.webp",
+    "dish": "Rogan Josh",
+    "photographer": "@kalpa_mahagamage",
+    "source": "https://unsplash.com/photos/SUmfcaqvcJA"
+  },
+  {
+    "file": "dishes/schezwan-fried-rice.webp",
+    "dish": "Schezwan Fried Rice",
+    "photographer": "@krizphoto",
+    "source": "https://unsplash.com/photos/rQX9eVpSFz8"
+  },
+  {
+    "file": "dishes/sprouts-chaat.webp",
+    "dish": "Sprouts Chaat",
+    "photographer": "@pixel_is_fun",
+    "source": "https://unsplash.com/photos/RBZOEB_Ea4s"
+  },
+  {
+    "file": "dishes/vada-pav.webp",
+    "dish": "Vada Pav",
+    "photographer": "@zoshuacolah",
+    "source": "https://unsplash.com/photos/ohRSE3kUdNc"
+  },
+  {
+    "file": "dishes/veg-dum-biryani.webp",
+    "dish": "Veg Dum Biryani",
+    "photographer": "@rimshaj123",
+    "source": "https://unsplash.com/photos/YYr8yyr3U34"
+  },
+  {
+    "file": "dishes/veg-hakka-noodles.webp",
+    "dish": "Veg Hakka Noodles",
+    "photographer": "@zoshuacolah",
+    "source": "https://unsplash.com/photos/_2N4aKtju_w"
+  },
+  {
+    "file": "dishes/veg-manchurian.webp",
+    "dish": "Veg Manchurian",
+    "photographer": "@drunkenchimp",
+    "source": "https://unsplash.com/photos/-3VEnM7wRN4"
+  },
+  {
+    "file": "dishes/veg-thali.webp",
+    "dish": "Veg Thali",
+    "photographer": "@zoshuacolah",
+    "source": "https://unsplash.com/photos/gep3f7NQzZY"
+  },
+  {
+    "file": "hero.webp",
+    "dish": "Front page thali",
+    "photographer": "@sangam_sharma",
+    "source": "https://unsplash.com/photos/PUsVt3YpziI"
+  }
+]

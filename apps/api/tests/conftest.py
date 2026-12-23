@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
+import socket
 from collections.abc import AsyncIterator
 
 import pytest
 import pytest_asyncio
+import uvicorn
+from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import (
@@ -93,3 +97,38 @@ async def always_open(db: async_sessionmaker[AsyncSession], seeded: None) -> Non
         await session.execute(
             text("UPDATE opening_hours SET opens_at='00:00', closes_at='00:00', weekday=NULL")
         )
+
+
+@pytest_asyncio.fixture
+async def live_app(
+    db: async_sessionmaker[AsyncSession], always_open: None
+) -> AsyncIterator[tuple[FastAPI, str]]:
+    """The app on a real port, for streaming and for MCP clients."""
+    from twiggy_api.db.engine import get_session
+    from twiggy_api.main import create_app
+    from twiggy_api.mcp_server.context import use_session_factory
+
+    app = create_app()
+
+    async def _session() -> AsyncIterator[AsyncSession]:
+        async with db.begin() as session:
+            yield session
+
+    app.dependency_overrides[get_session] = _session
+    use_session_factory(db)
+    sock = socket.socket()
+    sock.bind(("127.0.0.1", 0))
+    server = uvicorn.Server(uvicorn.Config(app, log_level="warning"))
+    task = asyncio.create_task(server.serve(sockets=[sock]))
+    while not server.started:
+        assert not task.done(), "server failed to start"
+        await asyncio.sleep(0.02)
+    yield app, f"http://127.0.0.1:{sock.getsockname()[1]}"
+    server.should_exit = True
+    await task
+    use_session_factory(None)
+
+
+@pytest.fixture
+def base_url(live_app: tuple[FastAPI, str]) -> str:
+    return live_app[1]

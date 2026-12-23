@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import asyncio
 import json
-import socket
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
@@ -12,17 +10,12 @@ from typing import Any
 import httpx
 import httpx2
 import pytest
-import pytest_asyncio
-import uvicorn
 from mcp.client import Client
 from mcp.client.streamable_http import streamable_http_client
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from twiggy_api.db.engine import get_session
 from twiggy_api.db.models import AuditEvent
-from twiggy_api.main import create_app
-from twiggy_api.mcp_server.context import use_session_factory
 
 pytestmark = pytest.mark.db
 
@@ -36,29 +29,6 @@ TOOLS = {
     "track_order",
     "cancel_order",
 }
-
-
-@pytest_asyncio.fixture
-async def base_url(db: async_sessionmaker[AsyncSession], always_open: None) -> AsyncIterator[str]:
-    app = create_app()
-
-    async def _session() -> AsyncIterator[AsyncSession]:
-        async with db.begin() as session:
-            yield session
-
-    app.dependency_overrides[get_session] = _session
-    use_session_factory(db)
-    sock = socket.socket()
-    sock.bind(("127.0.0.1", 0))
-    server = uvicorn.Server(uvicorn.Config(app, log_level="warning"))
-    task = asyncio.create_task(server.serve(sockets=[sock]))
-    while not server.started:
-        assert not task.done(), "server failed to start"
-        await asyncio.sleep(0.02)
-    yield f"http://127.0.0.1:{sock.getsockname()[1]}"
-    server.should_exit = True
-    await task
-    use_session_factory(None)
 
 
 async def _token(base: str, **profile: Any) -> str:
@@ -244,3 +214,11 @@ async def test_two_users_do_not_share_state(base_url: str) -> None:
         )
         for tool in ("track_order", "cancel_order"):
             assert (await _err(mb, tool, order_id=order["order_id"]))["code"] == "ORDER_NOT_FOUND"
+
+
+async def test_search_can_return_more_dishes_per_restaurant(base_url: str) -> None:
+    async with _mcp(base_url, await _token(base_url, diet="nonveg", city="Pune")) as mcp:
+        few = await _ok(mcp, "search_restaurants")
+        many = await _ok(mcp, "search_restaurants", dishes_per_restaurant=25)
+    assert max(len(r["suggested_dishes"]) for r in few["restaurants"]) == 3
+    assert max(len(r["suggested_dishes"]) for r in many["restaurants"]) > 10

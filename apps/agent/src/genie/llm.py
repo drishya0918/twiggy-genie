@@ -1,0 +1,141 @@
+"""Model access behind a small interface, so tests replay recordings and never pay.
+
+Any OpenAI-compatible endpoint works. Each call reports tokens, cost and latency.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+from collections.abc import AsyncIterator, Callable
+from typing import Any, Protocol
+
+from openai import AsyncOpenAI, OpenAIError
+from pydantic import BaseModel
+
+ChatMessages = list[dict[str, str]]
+
+
+class Usage(BaseModel):
+    purpose: str
+    model: str
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cost_usd: float = 0.0
+    latency_ms: int = 0
+
+
+class ModelUnavailableError(Exception):
+    """The model failed, timed out or returned something unusable."""
+
+
+class LLM(Protocol):
+    async def parse(
+        self, purpose: str, messages: ChatMessages, schema: type[BaseModel]
+    ) -> dict[str, Any]: ...
+
+    def stream(self, purpose: str, messages: ChatMessages) -> AsyncIterator[str]: ...
+
+
+def connect(base_url: str, api_key: str, *, timeout: float = 12.0) -> AsyncOpenAI:
+    """One shared client per process, so connections are reused between turns."""
+    return AsyncOpenAI(base_url=base_url, api_key=api_key, timeout=timeout, max_retries=1)
+
+
+class OpenAICompatible:
+    def __init__(
+        self,
+        *,
+        client: AsyncOpenAI,
+        model: str,
+        on_usage: Callable[[Usage], None] = lambda _: None,
+    ) -> None:
+        self._client = client
+        self._model = model
+        self._on_usage = on_usage
+
+    def _report(self, purpose: str, usage: Any, started: float) -> None:
+        extra = (getattr(usage, "model_extra", None) or {}) if usage else {}
+        self._on_usage(
+            Usage(
+                purpose=purpose,
+                model=self._model,
+                input_tokens=getattr(usage, "prompt_tokens", 0) or 0,
+                output_tokens=getattr(usage, "completion_tokens", 0) or 0,
+                cost_usd=float(extra.get("cost") or 0.0),  # OpenRouter reports real cost
+                latency_ms=round((time.perf_counter() - started) * 1000),
+            )
+        )
+
+    async def parse(
+        self, purpose: str, messages: ChatMessages, schema: type[BaseModel]
+    ) -> dict[str, Any]:
+        started = time.perf_counter()
+        try:
+            request: dict[str, Any] = {
+                "model": self._model,
+                "messages": messages,
+                "response_format": {
+                    "type": "json_schema",
+                    "json_schema": {
+                        "name": schema.__name__,
+                        "strict": True,
+                        "schema": strict_schema(schema),
+                    },
+                },
+                "max_tokens": 900,
+                "extra_body": {"reasoning": {"effort": "low"}},
+            }
+            done = await self._client.chat.completions.create(**request)
+            self._report(purpose, done.usage, started)
+            parsed = json.loads(done.choices[0].message.content or "")
+        except (OpenAIError, json.JSONDecodeError, IndexError, TypeError) as exc:
+            raise ModelUnavailableError(type(exc).__name__) from exc
+        if not isinstance(parsed, dict):
+            raise ModelUnavailableError("not an object")
+        return parsed
+
+    async def stream(self, purpose: str, messages: ChatMessages) -> AsyncIterator[str]:
+        started = time.perf_counter()
+        try:
+            request: dict[str, Any] = {
+                "model": self._model,
+                "messages": messages,
+                "stream": True,
+                "stream_options": {"include_usage": True},
+                "max_tokens": 500,
+                "extra_body": {"reasoning": {"effort": "low"}},
+            }
+            chunks = await self._client.chat.completions.create(**request)
+            async for chunk in chunks:
+                if chunk.usage:
+                    self._report(purpose, chunk.usage, started)
+                if chunk.choices and chunk.choices[0].delta.content:
+                    yield chunk.choices[0].delta.content
+        except OpenAIError as exc:
+            raise ModelUnavailableError(type(exc).__name__) from exc
+
+
+def strict_schema(model: type[BaseModel]) -> dict[str, Any]:
+    """Pydantic's schema in the subset strict structured output accepts everywhere: every
+    property required, nothing extra, and no range keywords (code validates ranges)."""
+    drop = {"title", "default", "minimum", "maximum", "exclusiveMinimum", "maxLength", "maxItems"}
+
+    def clean(node: Any) -> Any:
+        if isinstance(node, list):
+            return [clean(n) for n in node]
+        if not isinstance(node, dict):
+            return node
+        out: dict[str, Any] = {}
+        for key, value in node.items():
+            if key in ("properties", "$defs"):
+                out[key] = {name: clean(sub) for name, sub in value.items()}
+            elif key not in drop:
+                out[key] = clean(value)
+        if "properties" in out:
+            out["required"] = list(out["properties"])
+            out["additionalProperties"] = False
+        return out
+
+    schema: dict[str, Any] = clean(model.model_json_schema())
+    return schema

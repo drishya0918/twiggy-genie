@@ -18,7 +18,9 @@ from twiggy_api.commerce.router import router as commerce_router
 from twiggy_api.config import get_settings
 from twiggy_api.errors import install_error_handlers
 from twiggy_api.evalapi.router import router as eval_router
+from twiggy_api.genie_api.router import router as genie_router
 from twiggy_api.mcp_server.server import build_mcp, build_mcp_app
+from twiggy_api.memory.router import router as taste_router
 from twiggy_api.ops.ratelimit import RateLimitMiddleware
 from twiggy_api.orders.router import router as orders_router
 from twiggy_api.profile.router import router as profile_router
@@ -57,8 +59,10 @@ def create_app() -> FastAPI:
     app.include_router(commerce_router)
     app.include_router(menu_router)
     app.include_router(eval_router)
+    app.include_router(genie_router)
     app.include_router(orders_router)
     app.include_router(profile_router)
+    app.include_router(taste_router)
 
     @app.get("/healthz", tags=["ops"])
     async def healthz() -> dict[str, str]:

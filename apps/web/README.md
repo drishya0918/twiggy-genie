@@ -1,3 +1,8 @@
-# apps/web — Genie web app (Next.js)
+# apps/web: the Genie web app
 
-Streaming chat, tool-call trace, live cart and order tracking over SSE.
+Next.js and Tailwind CSS. `npm ci`, copy `.env.example` to `.env.local`, then `npm run dev`.
+
+- `lib/api.ts`: session, token refresh and typed errors
+- `components/food-needs.tsx`: the limits the server enforces on every dish
+
+Product facts are in `/PRODUCT.md`, and the design direction in `/.impeccable/surfaces`.
