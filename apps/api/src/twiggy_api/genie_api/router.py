@@ -29,7 +29,7 @@ from genie.state import Message
 from twiggy_api.auth.deps import CurrentUser, bearer_token
 from twiggy_api.config import get_settings
 from twiggy_api.errors import ApiError
-from twiggy_api.genie_api import store
+from twiggy_api.genie_api import ledger, store
 
 router = APIRouter(prefix="/api/genie", tags=["genie"])
 logger = logging.getLogger(__name__)
@@ -108,6 +108,7 @@ async def chat(
     models: Annotated[ModelFactory, Depends(get_models)],
     connect_mcp: Annotated[Connect, Depends(get_connect)],
 ) -> StreamingResponse:
+    await ledger.check_budget(user.id)
     if user.id in _busy:
         raise ApiError(
             409, "TURN_IN_PROGRESS", "Genie is still answering.", hint="Wait for the reply."
@@ -118,14 +119,15 @@ async def chat(
     text = body.message.strip() or "Yes, place the order."
 
     async def turn() -> None:
+        meter = ledger.Meter()
         try:
             conversation_id, state = await store.latest(user.id)
-            planner, reader = models(lambda _: None)
+            planner, reader = models(meter.add)
             async with connect_mcp(bearer) as call:
                 deps = Deps(llm=planner, call_tool=call, quarantine=Quarantine(reader))
                 try:
                     async for event in run_turn(deps, state, text, confirm=body.confirm):
-                        queue.put_nowait(event)
+                        queue.put_nowait(meter.observe(event))
                 finally:
                     await store.save(user.id, conversation_id, state)
         except Exception:
@@ -135,6 +137,7 @@ async def chat(
         finally:
             _busy.discard(user.id)
             queue.put_nowait(None)
+            await ledger.record(user.id, meter)
 
     task = asyncio.create_task(turn())
     _running.add(task)

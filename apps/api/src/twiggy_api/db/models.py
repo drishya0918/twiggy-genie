@@ -45,6 +45,7 @@ __all__ = [
     "Conversation",
     "Diet",
     "Dish",
+    "GenieTurn",
     "OpeningHours",
     "Order",
     "OrderEvent",
@@ -420,6 +421,28 @@ class Conversation(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
     )
+
+
+class GenieTurn(Base):
+    """Cost and latency of one turn. Money is in millionths of a US dollar. Holds no text."""
+
+    __tablename__ = "genie_turns"
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), index=True
+    )
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
+    model: Mapped[str] = mapped_column(String(80))
+    latency_ms: Mapped[int] = mapped_column(Integer)
+    first_word_ms: Mapped[int | None] = mapped_column(Integer)
+    model_calls: Mapped[int] = mapped_column(SmallInteger)
+    tool_calls: Mapped[int] = mapped_column(SmallInteger)
+    input_tokens: Mapped[int] = mapped_column(Integer)
+    output_tokens: Mapped[int] = mapped_column(Integer)
+    cost_micro_usd: Mapped[int] = mapped_column(Integer)
 
 
 # ---------------------------------------------------------------- confirmations
