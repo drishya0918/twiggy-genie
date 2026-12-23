@@ -7,6 +7,7 @@ and keeps untrusted restaurant text away from the planner.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 import time
@@ -25,6 +26,13 @@ Emit = Callable[[Event], None]
 _ID = re.compile(r"^(?:[RD]\d{3,4}|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})$")
 _ID_KEYS = ("id", "dish_id", "restaurant_id", "order_id")
 _HIDDEN_ARGS = ("confirmation_id",)
+# Safe to repeat: reading changes nothing, and a preview only issues a fresh confirmation.
+_REPEATABLE = frozenset(
+    {"search_restaurants", "get_menu", "view_cart", "preview_order", "track_order"}
+)
+_TRANSIENT = frozenset({"UNAVAILABLE", "RATE_LIMITED"})
+RETRY_DELAYS = (0.3, 0.9)
+MAX_CALLS_PER_TURN = 15
 
 
 class ToolCallError(Exception):
@@ -124,10 +132,29 @@ class Tools:
         # Held apart from results. Only the quarantine model may be given these.
         self.untrusted: dict[str, tuple[str, list[str]]] = {}
 
+    async def _with_retries(self, tool: str, args: dict[str, Any]) -> dict[str, Any]:
+        """Try again only when it can help and can't do harm. A refusal is never retried."""
+        delays = [*RETRY_DELAYS] if tool in _REPEATABLE else []
+        while True:
+            try:
+                return await self._call(tool, args)
+            except ToolCallError as failure:
+                error = failure
+            except Exception as exc:
+                message = "The kitchen isn't answering right now. Please try again in a moment."
+                error = ToolCallError(tool, {"code": "UNAVAILABLE", "message": message})
+                error.__cause__ = exc
+            if error.code not in _TRANSIENT or not delays:
+                raise error
+            await asyncio.sleep(delays.pop(0))
+
     async def __call__(self, tool: str, **args: Any) -> dict[str, Any]:
         args = {k: v for k, v in args.items() if v is not None}
         if self._enforce:
             self.firewall.check(tool, args)
+        if self.count >= MAX_CALLS_PER_TURN:
+            message = "That took too many steps. Try asking for one thing at a time."
+            raise ToolCallError(tool, {"code": "TOO_MANY_STEPS", "message": message})
         self.count += 1
         call_id = self.count
         shown = {k: ("hidden" if k in _HIDDEN_ARGS else v) for k, v in args.items()}
@@ -140,14 +167,11 @@ class Tools:
             self._emit(Event(type="tool_finished", data=body))
 
         try:
-            raw = await self._call(tool, args)
+            raw = await self._with_retries(tool, args)
             self.untrusted |= find_untrusted(raw)
             result = strip_untrusted(raw)
         except ToolCallError as failure:
             finish(False, code=failure.code, message=failure.message)
-            raise
-        except Exception:
-            finish(False, code="UNAVAILABLE", message="The tool didn't respond.")
             raise
         new_ids = collect_ids(result)
         self.seen_ids |= new_ids

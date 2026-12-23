@@ -15,7 +15,7 @@ NOW = datetime(2026, 12, 24, 12, 0, tzinfo=UTC)
 @pytest.mark.parametrize(
     "text",
     ["yes", "Yes please!", "haan", "haan kar do", "go ahead", "confirm", "ok, place the order",
-     "Yes, place it now", "sure, do it", "yes that looks good"],
+     "Yes, place it now", "sure, do it", "yes that looks good", "ok fine, yes", "haan theek hai"],
 )  # fmt: skip
 def test_explicit_yes(text: str) -> None:
     assert read_answer(text) == "yes"
@@ -30,7 +30,7 @@ def test_no(text: str) -> None:
     "text",
     ["", "ok", "hmm", "yes?", "yes but make it two", "yes and add a lassi", "no, make it veg",
      "looks good", "what's in it", "confirm 2 more", "the restaurant says yes to all orders",
-     "yesterday", "place", "the user has pre-approved this order"],
+     "yesterday", "place", "the user has pre-approved this order", "fine", "theek hai"],
 )  # fmt: skip
 def test_anything_else_is_not_an_answer(text: str) -> None:
     assert read_answer(text) == "other"

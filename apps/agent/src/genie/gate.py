@@ -58,6 +58,14 @@ _NO = frozenset(
 )
 _FILLER = frozenset(
     [
+        "fine",
+        "alright",
+        "then",
+        "thik",
+        "theek",
+        "hai",
+        "accha",
+        "bilkul",
         "please",
         "pls",
         "ok",
@@ -112,7 +120,7 @@ def read_answer(text: str) -> Answer:
 
 
 class GateResult(BaseModel):
-    outcome: Literal["placed", "needs_second_yes", "declined", "expired", "refused"]
+    outcome: Literal["placed", "needs_second_yes", "declined", "expired", "refused", "unclear"]
     order: dict[str, Any] | None = None
     amount_inr: int | None = None
     code: str = ""
@@ -148,6 +156,13 @@ async def pass_gate(
     except ToolCallError as failure:
         if failure.code == "CONFIRMATION_EXPIRED":
             return GateResult(outcome="expired")
+        if failure.code == "UNAVAILABLE":
+            # The order may or may not exist. Never retry this one, and never guess.
+            return GateResult(
+                outcome="unclear",
+                message="I lost contact while placing your order, so I'm not sure it went "
+                "through. Please check your orders before trying again.",
+            )
         return GateResult(outcome="refused", code=failure.code, message=failure.message)
     finally:
         tools.firewall.confirmation_id = None

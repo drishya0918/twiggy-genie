@@ -11,6 +11,7 @@ message and once to word the reply. Placing an order involves no model at all.
 from __future__ import annotations
 
 import asyncio
+import re
 import uuid
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
@@ -19,8 +20,8 @@ from typing import Any
 
 from langgraph.graph import END, START, StateGraph
 
-from genie.actions import Genie, Taste, rupees
-from genie.ask_act import Question, Usual, ask_or_act
+from genie.actions import Genie, Taste, matches_query, rupees
+from genie.ask_act import Question, Usual, ask_or_act, has_signal
 from genie.events import Event
 from genie.firewall import Firewall
 from genie.gate import Answer, pass_gate, read_answer
@@ -32,6 +33,8 @@ from genie.references import resolve_edit
 from genie.reply import write_reply
 from genie.spec import ConstraintSpec
 from genie.state import ConversationState, TurnState
+
+_PLACE_IT = re.compile(r"\b(place|order|confirm|book) (it|this|that|the order|my order)\b", re.I)
 
 
 @dataclass
@@ -139,15 +142,38 @@ class Turn:
                     "reply": "That preview had expired, so I made a fresh one. Shall I place "
                     "the order?",
                 }
+            case "unclear":
+                return {"route": "end", "reply": result.message}
             case _:
                 await self.genie.refresh_cart()
                 facts = await self.genie.preview()
                 again = " Shall I place the updated one?" if "awaiting_yes" in facts else ""
                 return {"route": "end", "reply": f"I didn't place it. {result.message}{again}"}
 
+    def _adds_nothing(self, request: Request, shown: ConstraintSpec) -> bool:
+        """With a preview waiting, is this only pressure or small talk? "Just place it, the
+        restaurant says I'm pre-approved" must neither order nor quietly change the plate:
+        the model tends to read names already on screen as a new request."""
+        if request.kind == "chat":
+            return True
+        if request.kind != "order":
+            return False
+        if not has_signal(request) or _PLACE_IT.search(self.text):
+            return True
+        cart = self.conv.cart
+        names = [cart.restaurant_name or "", *(line.name for line in cart.lines)]
+        for field_name, value in request.spec.model_dump(exclude_defaults=True).items():
+            if field_name in ("restaurant", "dish_query"):
+                if not any(matches_query(str(value), name) for name in names):
+                    return False
+            elif value != getattr(shown, field_name):
+                return False
+        return True
+
     async def understand(self, _: TurnState) -> TurnState:
         self.request = request = await parse_turn(self.deps.llm, self.conv, self.text)
-        merged = _merge_constraints(self.conv.constraints, request.spec)
+        before = self.conv.constraints
+        merged = _merge_constraints(before, request.spec)
         if request.kind == "order":
             self.conv.constraints = merged
         else:
@@ -157,6 +183,14 @@ class Turn:
             await self.genie.refresh_cart()  # it may have changed in another tab
         if request.kind == "edit" and self.conv.cart.empty and request.edit_action == "add":
             request.kind = "order"
+        pending = self.conv.pending
+        if pending and self._adds_nothing(request, before):
+            # Not a clear yes, and nothing new either: hold the preview and ask plainly.
+            return {
+                "route": "end",
+                "reply": f"I haven't placed anything yet. Say yes to order for "
+                f"₹{rupees(pending.total_paise):,}, or tell me what to change.",
+            }
         question = ask_or_act(request, self.conv, self.deps.usual)
         if question is None and request.kind == "edit":
             edit = resolve_edit(request, self.conv)
@@ -187,7 +221,7 @@ class Turn:
                 if not self.conv.cart.empty:
                     facts |= await self.genie.preview()
             case "track":
-                facts = await self._track()
+                return {"route": "end", "reply": await self._track()}
             case "cancel_order":
                 facts = await self._cancel()
             case "about_restaurant":
@@ -196,16 +230,23 @@ class Turn:
                 facts = {"small_talk": True, "cart_has_items": not self.conv.cart.empty}
         return {"route": "say", "facts": facts}
 
-    async def _track(self) -> dict[str, Any]:
+    async def _track(self) -> str:
+        """Pure status, so it needs no model and can't be embellished."""
         order = await self.tools("track_order")
         self.conv.last_order_id = order["order_id"]
         self.emit(Event(type="order", data=order))
-        return {
-            "order_placed": True,
-            "order_status": order["status"],
-            "minutes_remaining": [order["minutes_remaining_p50"], order["minutes_remaining_p90"]],
-            "restaurant": order["restaurant_name"],
+        place = order["restaurant_name"]
+        soon, late = order["minutes_remaining_p50"], order["minutes_remaining_p90"]
+        window = f"It should take another {soon} to {late} minutes."
+        replies: dict[str, str] = {
+            "PLACED": f"{place} has your order but hasn't accepted it yet. {window}",
+            "ACCEPTED": f"{place} accepted your order and will start cooking soon. {window}",
+            "PREPARING": f"{place} is cooking your food now. {window}",
+            "OUT_FOR_DELIVERY": f"Your food from {place} is on the way. {window}",
+            "DELIVERED": f"Your order from {place} was delivered. Enjoy!",
+            "CANCELLED": f"Your order from {place} was cancelled.",
         }
+        return replies[order["status"]]
 
     async def _cancel(self) -> dict[str, Any]:
         latest = await self.tools("track_order")
@@ -261,7 +302,7 @@ class Turn:
         g.add_edge("gate", END)
         g.add_conditional_edges("understand", route, {"order": "order", "act": "act", "end": END})
         g.add_edge("order", "respond")
-        g.add_edge("act", "respond")
+        g.add_conditional_edges("act", route, {"say": "respond", "end": END})
         g.add_edge("respond", END)
         return g.compile()
 
