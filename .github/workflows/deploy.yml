@@ -63,6 +63,7 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
           CONFIRM_HMAC_SECRET: ${{ secrets.CONFIRM_HMAC_SECRET }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           CORS_ORIGINS: ${{ vars.CORS_ORIGINS || '["http://localhost:3000"]' }}
         run: |
           python3 - <<'PY'
@@ -71,7 +72,8 @@ jobs:
               "image": os.environ["IMAGE"],
               "ports": {"8000": "HTTP"},
               "environment": {"APP_ENV": "production", **{k: os.environ[k] for k in
-                  ("DATABASE_URL", "JWT_SECRET", "CONFIRM_HMAC_SECRET", "CORS_ORIGINS")}},
+                  ("DATABASE_URL", "JWT_SECRET", "CONFIRM_HMAC_SECRET", "CORS_ORIGINS")
+                  }, **({"LLM_API_KEY": k} if (k := os.environ.get("LLM_API_KEY")) else {})},
           }}
           endpoint = {"containerName": "api", "containerPort": 8000, "healthCheck": {
               "path": "/healthz", "intervalSeconds": 15, "timeoutSeconds": 5,
