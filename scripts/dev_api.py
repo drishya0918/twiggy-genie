@@ -9,6 +9,8 @@ Development only: anything is accepted as a password and nothing is stored.
 
 from __future__ import annotations
 
+import asyncio
+import json
 import os
 import secrets
 import sys
@@ -202,6 +204,21 @@ async def orders(request: Request) -> list[dict[str, Any]]:
 @app.get("/api/orders/{order_id}")
 async def order(request: Request, order_id: str) -> dict[str, Any]:
     return who(request).shop.track_order(order_id)
+
+
+@app.get("/api/orders/{order_id}/stream")
+async def stream_order(request: Request, order_id: str) -> StreamingResponse:
+    shop = who(request).shop
+
+    async def events() -> AsyncIterator[str]:
+        while True:
+            order = {k: _plain(v) for k, v in shop.track_order(order_id).items()}
+            yield f"event: order\ndata: {json.dumps(order)}\n\n"
+            if order["status"] in ("DELIVERED", "CANCELLED"):
+                return
+            await asyncio.sleep(2)
+
+    return StreamingResponse(events(), media_type="text/event-stream")
 
 
 @app.post("/api/orders/{order_id}/cancel")

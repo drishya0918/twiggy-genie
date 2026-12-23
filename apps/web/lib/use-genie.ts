@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import { ApiError, api, authorized, toError } from "./api";
-import { type Cart, EMPTY, readEvents, reduce, type Turn } from "./genie";
+import { isActive, useOrderStream } from "./use-order";
+import { type Cart, EMPTY, type Order, readEvents, reduce, type Turn } from "./genie";
 
 type Message = { role: "user" | "assistant"; content: string };
 
@@ -17,6 +18,12 @@ export function useGenie(ready: boolean) {
   useEffect(() => {
     if (!ready) return;
     loadCart().catch(() => undefined);
+    // Pick up an order that is still on its way, after a reload or on another device.
+    api<Order[]>("/api/orders")
+      .then(([latest]) => {
+        if (latest && isActive(latest)) dispatch({ type: "order", order: latest });
+      })
+      .catch(() => undefined);
     api<{ messages: Message[] }>("/api/genie/conversation")
       .then(({ messages }) => {
         const turns = messages.map((m): Turn =>
@@ -28,6 +35,9 @@ export function useGenie(ready: boolean) {
       })
       .catch(() => undefined);
   }, [ready, loadCart]);
+
+  const onOrder = useCallback((order: Order) => dispatch({ type: "order", order }), []);
+  useOrderStream(state.order?.order_id ?? null, isActive(state.order), onOrder);
 
   /** One turn. `extra` carries the button presses that are more than words. */
   const send = useCallback(

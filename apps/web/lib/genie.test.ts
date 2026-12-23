@@ -1,5 +1,13 @@
 import { expect, test } from "vitest";
-import { type Conversation, EMPTY, type GenieEvent, readEvents, reduce, rupees } from "./genie";
+import {
+  type Conversation,
+  EMPTY,
+  type GenieEvent,
+  type Order,
+  readEvents,
+  reduce,
+  rupees,
+} from "./genie";
 
 const play = (state: Conversation, ...events: [string, object][]) =>
   events.reduce(
@@ -58,6 +66,21 @@ test("a preview never outlives a change to the cart", () => {
   expect(play(ready, ["order", { order_id: "o" }]).preview).toBeNull();
   expect(play(ready, ["turn_finished", { awaiting: null }]).preview).toBeNull();
   expect(play(ready, ["turn_finished", { awaiting: "step_up" }]).awaiting).toBe("step_up");
+});
+
+test("order news joins the conversation once per change, even in the middle of a reply", () => {
+  const order = (status: string) => ({ order_id: "o1", status }) as Order;
+  let state = reduce(EMPTY, { type: "order", order: order("PLACED") });
+  expect(state.turns).toEqual([]); // already on screen when it was placed
+  state = reduce(state, { type: "ask", text: "add a lassi" });
+  state = reduce(state, { type: "order", order: order("ACCEPTED") });
+  state = reduce(state, { type: "order", order: order("ACCEPTED") });
+  state = play(state, ["token", { text: "Sure." }]);
+  expect(state.turns.map((t) => [t.role, t.text])).toEqual([
+    ["user", "add a lassi"],
+    ["genie", "Sure."],
+    ["note", "The restaurant said yes"],
+  ]);
 });
 
 test("rupees use Indian grouping and drop empty paise", () => {

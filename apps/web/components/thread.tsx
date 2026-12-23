@@ -2,7 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import Markdown from "react-markdown";
-import type { GenieTurn, Turn } from "@/lib/genie";
+import type { GenieTurn, NoteTurn, Turn } from "@/lib/genie";
+import { StatusIcon } from "./status-icon";
 import { Trace } from "./trace";
 
 export function Thread({ turns, onSend }: { turns: Turn[]; onSend: (text: string) => void }) {
@@ -21,6 +22,8 @@ export function Thread({ turns, onSend }: { turns: Turn[]; onSend: (text: string
           >
             {turn.text}
           </p>
+        ) : turn.role === "note" ? (
+          <Note key={i} turn={turn} />
         ) : (
           <Reply key={i} turn={turn} latest={turn === last} onSend={onSend} />
         ),
@@ -69,6 +72,15 @@ function Reply({
         </div>
       )}
     </div>
+  );
+}
+
+function Note({ turn }: { turn: NoteTurn }) {
+  return (
+    <p className="rise flex w-fit items-center gap-3 rounded-full bg-card py-2 pl-2 pr-5 text-[0.95rem]">
+      <StatusIcon status={turn.status} />
+      {turn.text}
+    </p>
   );
 }
 

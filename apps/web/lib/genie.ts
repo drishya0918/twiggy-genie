@@ -81,7 +81,9 @@ export type GenieTurn = {
   failed?: boolean;
   stats?: { latency_ms: number; cost_micro_usd: number };
 };
-export type Turn = { role: "user"; text: string } | GenieTurn;
+/** News about an order that arrives on its own, between turns. */
+export type NoteTurn = { role: "note"; text: string; status: OrderStatus };
+export type Turn = { role: "user"; text: string } | GenieTurn | NoteTurn;
 
 export type Conversation = {
   turns: Turn[];
@@ -111,11 +113,22 @@ export type Action =
   | { type: "order"; order: Order | null }
   | { type: "reset" };
 
+/** Updates Genie's latest reply. A note may have arrived after it, so it isn't always last. */
 function patchLast(state: Conversation, patch: (turn: GenieTurn) => Partial<GenieTurn>) {
-  const last = state.turns.at(-1);
-  if (last?.role !== "genie") return state;
-  return { ...state, turns: [...state.turns.slice(0, -1), { ...last, ...patch(last) }] };
+  const at = state.turns.findLastIndex((t) => t.role === "genie");
+  const turn = state.turns[at];
+  if (turn?.role !== "genie") return state;
+  return { ...state, turns: state.turns.with(at, { ...turn, ...patch(turn) }) };
 }
+
+export const NEWS: Record<OrderStatus, string> = {
+  PLACED: "Order placed",
+  ACCEPTED: "The restaurant said yes",
+  PREPARING: "Your food is being cooked",
+  OUT_FOR_DELIVERY: "It's on the way",
+  DELIVERED: "Delivered. Enjoy!",
+  CANCELLED: "Order cancelled",
+};
 
 export function reduce(state: Conversation, action: Action): Conversation {
   switch (action.type) {
@@ -135,8 +148,13 @@ export function reduce(state: Conversation, action: Action): Conversation {
       const cart = action.cart.items.length ? action.cart : null;
       return { ...state, cart, preview: null, awaiting: null };
     }
-    case "order":
-      return { ...state, order: action.order };
+    case "order": {
+      const { order } = action;
+      const moved = order && state.order?.order_id === order.order_id;
+      if (!moved || state.order?.status === order.status) return { ...state, order };
+      const note: NoteTurn = { role: "note", status: order.status, text: NEWS[order.status] };
+      return { ...state, order, turns: [...state.turns, note] };
+    }
     case "reset":
       return { ...EMPTY, cart: state.cart, order: state.order };
     case "event":
