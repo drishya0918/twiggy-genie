@@ -70,6 +70,19 @@ def strip_untrusted(value: Any) -> Any:
     return value
 
 
+def find_untrusted(value: Any) -> dict[str, tuple[str, list[str]]]:
+    """Untrusted envelopes by source: (text, flags)."""
+    if isinstance(value, dict):
+        if value.get("kind") == "untrusted_text":
+            return {value["source"]: (value["text"], value["flags"])}
+        value = list(value.values())
+    found: dict[str, tuple[str, list[str]]] = {}
+    if isinstance(value, list):
+        for inner in value:
+            found |= find_untrusted(inner)
+    return found
+
+
 def _brief(tool: str, result: dict[str, Any]) -> dict[str, Any]:
     """A small result summary for the trace. Full data goes out in dedicated events."""
     match tool:
@@ -108,6 +121,8 @@ class Tools:
         self._enforce = firewall is not None
         self.seen_ids: set[str] = set()
         self.count = 0
+        # Held apart from results. Only the quarantine model may be given these.
+        self.untrusted: dict[str, tuple[str, list[str]]] = {}
 
     async def __call__(self, tool: str, **args: Any) -> dict[str, Any]:
         args = {k: v for k, v in args.items() if v is not None}
@@ -125,7 +140,9 @@ class Tools:
             self._emit(Event(type="tool_finished", data=body))
 
         try:
-            result = strip_untrusted(await self._call(tool, args))
+            raw = await self._call(tool, args)
+            self.untrusted |= find_untrusted(raw)
+            result = strip_untrusted(raw)
         except ToolCallError as failure:
             finish(False, code=failure.code, message=failure.message)
             raise
