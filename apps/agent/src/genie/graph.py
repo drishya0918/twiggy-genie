@@ -20,7 +20,7 @@ from typing import Any
 from langgraph.graph import END, START, StateGraph
 
 from genie.actions import Genie, Taste, rupees
-from genie.ask_act import Question, ask_or_act
+from genie.ask_act import Question, Usual, ask_or_act
 from genie.events import Event
 from genie.firewall import Firewall
 from genie.gate import Answer, pass_gate, read_answer
@@ -40,6 +40,7 @@ class Deps:
     call_tool: RawCaller
     quarantine: Quarantine
     taste: Taste = lambda _: 0.0
+    usual: Usual | None = None
     now: Any = field(default=lambda: datetime.now(UTC))
 
 
@@ -136,7 +137,7 @@ class Turn:
             await self.genie.refresh_cart()  # it may have changed in another tab
         if request.kind == "edit" and self.conv.cart.empty and request.edit_action == "add":
             request.kind = "order"
-        question = ask_or_act(request, self.conv)
+        question = ask_or_act(request, self.conv, self.deps.usual)
         if question is None and request.kind == "edit":
             edit = resolve_edit(request, self.conv)
             if isinstance(edit, Question):

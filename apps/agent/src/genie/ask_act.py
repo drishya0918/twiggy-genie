@@ -45,7 +45,19 @@ def has_signal(request: Request) -> bool:
     )
 
 
-def ask_or_act(request: Request, state: ConversationState) -> Question | None:
+class Usual(BaseModel):
+    """A dish this user has ordered at least twice, and more than any other."""
+
+    dish_id: str
+    name: str
+    restaurant_id: str
+    restaurant_name: str
+    quantity: int = 1
+
+
+def ask_or_act(
+    request: Request, state: ConversationState, usual: Usual | None = None
+) -> Question | None:
     """The one question to ask, or None to act."""
     if request.unknown_allergens:
         # Safety first: this one is asked even right after another question.
@@ -64,6 +76,13 @@ def ask_or_act(request: Request, state: ConversationState) -> Question | None:
         )
     if request.kind != "order" or state.asked_last_turn:
         return None
+    if not has_signal(request) and usual is not None:
+        # Offered by name, never added: the user still has to ask for it.
+        return Question(
+            reason="usual",
+            text=f"Your usual {usual.name} from {usual.restaurant_name}?",
+            options=[f"Yes, my usual {usual.name}", "Something different"],
+        )
     if not has_signal(request):
         return Question(
             reason="no_signal",

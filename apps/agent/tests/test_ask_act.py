@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from genie.ask_act import ask_or_act, divergence
+from genie.ask_act import Usual, ask_or_act, divergence
 from genie.parser import Reading, Request
 from genie.spec import ConstraintSpec
 from genie.state import CartLine, CartSnapshot, ConversationState
@@ -33,6 +33,15 @@ def test_asks_when_a_required_slot_is_missing() -> None:
     assert _reason(two) == "empty_cart"  # "make it two" with nothing in the cart
     cart = CartSnapshot(lines=[CartLine(dish_id="D0001", name="Dosa", quantity=1)])
     assert _reason(two, ConversationState(cart=cart)) is None
+
+
+def test_the_usual_is_offered_only_for_a_vague_request() -> None:
+    usual = Usual(dish_id="D1", name="Dosa", restaurant_id="R1", restaurant_name="Tiffin Co")
+    vague = ask_or_act(Request(kind="order"), ConversationState(), usual)
+    assert vague is not None
+    assert vague.text == "Your usual Dosa from Tiffin Co?"
+    clear = Request(kind="order", spec=ConstraintSpec(cuisine="Chinese"))
+    assert ask_or_act(clear, ConversationState(), usual) is None
 
 
 def test_asks_once_when_readings_are_too_close() -> None:

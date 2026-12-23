@@ -84,6 +84,23 @@ async def test_order_by_chat_survives_between_requests(live_app: Live, llm: Scri
         assert (await c.get("/api/genie/conversation", headers=auth)).json()["messages"] == []
 
 
+async def test_a_vague_request_offers_the_usual_after_two_orders(
+    live_app: Live, llm: ScriptedLLM
+) -> None:
+    async with httpx.AsyncClient(base_url=live_app[1], timeout=30) as c:
+        auth = await eval_bearer(c, diet="veg", city="Hyderabad")
+        llm.reading = {"kind": "order"}
+        assert dict(await _say(c, auth, "something nice"))["question"]["reason"] == "no_signal"
+        for _ in range(2):
+            llm.reading = {"kind": "order", "dish_query": "paneer biryani"}
+            preview = dict(await _say(c, auth, "paneer biryani"))["preview"]
+            await _say(c, auth, confirm=preview["confirmation_id"])
+        llm.reading = {"kind": "order"}
+        question = dict(await _say(c, auth, "something nice"))["question"]
+        assert question["reason"] == "usual"
+        assert "Paneer Biryani" in question["text"]
+
+
 async def test_a_disconnect_does_not_lose_the_turn(live_app: Live, llm: ScriptedLLM) -> None:
     async with httpx.AsyncClient(base_url=live_app[1], timeout=30) as c:
         auth = await eval_bearer(c, diet="veg", city="Pune")

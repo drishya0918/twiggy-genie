@@ -124,7 +124,14 @@ async def chat(
             conversation_id, state = await store.latest(user.id)
             planner, reader = models(meter.add)
             async with connect_mcp(bearer) as call:
-                deps = Deps(llm=planner, call_tool=call, quarantine=Quarantine(reader))
+                taste, usual = await store.preferences(user)
+                deps = Deps(
+                    llm=planner,
+                    call_tool=call,
+                    quarantine=Quarantine(reader),
+                    taste=taste,
+                    usual=usual,
+                )
                 try:
                     async for event in run_turn(deps, state, text, confirm=body.confirm):
                         queue.put_nowait(meter.observe(event))
