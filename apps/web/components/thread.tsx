@@ -44,7 +44,10 @@ function Reply({
       <Trace steps={turn.steps} done={turn.done} />
       {turn.text ? (
         <div className="space-y-3 text-[1.1rem] leading-relaxed [&_strong]:font-semibold">
-          <Markdown allowedElements={["p", "strong", "em", "ul", "ol", "li", "br"]} unwrapDisallowed>
+          <Markdown
+            allowedElements={["p", "strong", "em", "ul", "ol", "li", "br"]}
+            unwrapDisallowed
+          >
             {turn.text}
           </Markdown>
         </div>

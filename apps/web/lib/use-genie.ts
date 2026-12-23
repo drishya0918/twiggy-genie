@@ -19,11 +19,10 @@ export function useGenie(ready: boolean) {
     loadCart().catch(() => undefined);
     api<{ messages: Message[] }>("/api/genie/conversation")
       .then(({ messages }) => {
-        const turns = messages.map(
-          (m): Turn =>
-            m.role === "user"
-              ? { role: "user", text: m.content }
-              : { role: "genie", text: m.content, done: true, steps: [] },
+        const turns = messages.map((m): Turn =>
+          m.role === "user"
+            ? { role: "user", text: m.content }
+            : { role: "genie", text: m.content, done: true, steps: [] },
         );
         dispatch({ type: "history", turns });
       })
@@ -32,7 +31,7 @@ export function useGenie(ready: boolean) {
 
   /** One turn. `extra` carries the button presses that are more than words. */
   const send = useCallback(
-    async (text: string, extra: { confirm?: string } = {}) => {
+    async (text: string, extra: { confirm?: string; review?: boolean } = {}) => {
       if (running.current) return;
       running.current = true;
       dispatch({ type: "ask", text });
@@ -48,7 +47,10 @@ export function useGenie(ready: boolean) {
           finished ||= event.type === "turn_finished";
         }
         if (!finished) {
-          dispatch({ type: "failed", text: "The connection dropped. Check your cart, then try again." });
+          dispatch({
+            type: "failed",
+            text: "The connection dropped. Check your cart, then try again.",
+          });
           await loadCart().catch(() => undefined);
         }
       } catch (e) {
@@ -61,10 +63,18 @@ export function useGenie(ready: boolean) {
     [loadCart],
   );
 
+  const setQuantity = useCallback(async (dishId: string, quantity: number) => {
+    const cart = await api<Cart>(`/api/cart/items/${dishId}`, {
+      method: "PATCH",
+      body: JSON.stringify({ quantity }),
+    });
+    dispatch({ type: "cart", cart });
+  }, []);
+
   const reset = useCallback(async () => {
     await api("/api/genie/conversation", { method: "DELETE" }).catch(() => undefined);
     dispatch({ type: "reset" });
   }, []);
 
-  return { state, dispatch, send, reset };
+  return { state, dispatch, send, setQuantity, reset };
 }

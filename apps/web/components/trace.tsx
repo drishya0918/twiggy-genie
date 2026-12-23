@@ -12,7 +12,9 @@ export function Trace({ steps, done }: { steps: Step[]; done: boolean }) {
       <summary className="flex min-h-9 w-fit cursor-pointer list-none items-center gap-2 text-haze transition-colors hover:text-cloud [&::-webkit-details-marker]:hidden">
         <Mark step={last} />
         <span aria-live="polite">
-          {done ? `Checked in ${steps.length} ${steps.length === 1 ? "step" : "steps"}` : describe(last)}
+          {done
+            ? `Checked in ${steps.length} ${steps.length === 1 ? "step" : "steps"}`
+            : describe(last)}
         </span>
         <ChevronDown
           aria-hidden

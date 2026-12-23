@@ -53,7 +53,10 @@ export function CravingForm() {
 export function DishRow() {
   const ask = useAsk();
   return (
-    <section aria-label="Popular cravings" className="mx-auto max-w-[90rem] px-5 pt-8 sm:px-10 lg:pt-2">
+    <section
+      aria-label="Popular cravings"
+      className="mx-auto max-w-[90rem] px-5 pt-8 sm:px-10 lg:pt-2"
+    >
       <ul className="-mx-5 flex snap-x gap-5 overflow-x-auto px-5 pb-10 pt-24 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-4 lg:gap-7 lg:overflow-visible">
         {DISHES.map(({ name, detail, from }) => (
           <li key={name} className="w-64 shrink-0 snap-center lg:w-auto">

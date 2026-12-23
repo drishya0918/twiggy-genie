@@ -23,7 +23,13 @@ export const ALLERGENS: Record<string, string> = {
 };
 
 export type Diet = (typeof DIETS)[number]["id"];
-export type Address = { id: string; label: string; line: string; city: string; is_default: boolean };
+export type Address = {
+  id: string;
+  label: string;
+  line: string;
+  city: string;
+  is_default: boolean;
+};
 export type Profile = {
   diet: Diet;
   allergens: string[];

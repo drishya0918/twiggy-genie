@@ -11,8 +11,8 @@ export default function CreditsPage() {
       <main className="mx-auto w-full max-w-3xl grow px-5 pb-24 pt-6 sm:px-10">
         <h1 className="text-4xl sm:text-5xl">Photo credits</h1>
         <p className="mt-3 text-haze">
-          Every photo is from Unsplash, used under the Unsplash License and cropped. They show the kind
-          of dish, not what a particular restaurant serves.
+          Every photo is from Unsplash, used under the Unsplash License and cropped. They show the
+          kind of dish, not what a particular restaurant serves.
         </p>
         <ul className="mt-10 divide-y divide-line">
           {credits.map(({ file, dish, photographer, source }) => (

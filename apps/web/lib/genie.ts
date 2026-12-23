@@ -37,12 +37,7 @@ export type Preview = {
   step_up_reasons: { code: string; message: string }[];
 };
 export type OrderStatus =
-  | "PLACED"
-  | "ACCEPTED"
-  | "PREPARING"
-  | "OUT_FOR_DELIVERY"
-  | "DELIVERED"
-  | "CANCELLED";
+  "PLACED" | "ACCEPTED" | "PREPARING" | "OUT_FOR_DELIVERY" | "DELIVERED" | "CANCELLED";
 export type Order = {
   order_id: string;
   status: OrderStatus;
@@ -137,8 +132,8 @@ export function reduce(state: Conversation, action: Action): Conversation {
     case "history":
       return state.turns.length ? state : { ...state, turns: action.turns };
     case "cart": {
-      const items = action.cart.items.length ? action.cart : null;
-      return { ...state, cart: items };
+      const cart = action.cart.items.length ? action.cart : null;
+      return { ...state, cart, preview: null, awaiting: null };
     }
     case "order":
       return { ...state, order: action.order };

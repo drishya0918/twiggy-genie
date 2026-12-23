@@ -48,10 +48,11 @@ test("a turn builds up text and steps, then settles", () => {
 
 test("a preview never outlives a change to the cart", () => {
   const cart = { items: [{ dish_id: "D1" }] };
-  const ready = play(reduce(EMPTY, { type: "ask", text: "x" }), ["cart", cart], [
-    "preview",
-    { confirmation_id: "cf_1" },
-  ]);
+  const ready = play(
+    reduce(EMPTY, { type: "ask", text: "x" }),
+    ["cart", cart],
+    ["preview", { confirmation_id: "cf_1" }],
+  );
   expect(ready.preview?.confirmation_id).toBe("cf_1");
   expect(play(ready, ["cart", cart]).preview).toBeNull();
   expect(play(ready, ["order", { order_id: "o" }]).preview).toBeNull();

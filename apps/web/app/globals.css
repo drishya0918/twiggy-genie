@@ -34,17 +34,37 @@
     line-height: 1.6;
     background: linear-gradient(135deg, #2b2b2d 0%, #1a1a1b 38%, var(--color-night) 72%) fixed;
   }
-  h1, h2, h3 {
+  h1,
+  h2,
+  h3 {
     font-family: var(--font-display);
     font-weight: 700;
     line-height: 1.12;
     text-wrap: balance;
   }
-  ::selection { background: var(--color-chilli); color: #fff; }
-  :focus-visible { outline: 2px solid var(--color-cloud); outline-offset: 3px; }
-  input, textarea, select { caret-color: var(--color-ember); }
-  button, [role="button"], a, label, select { cursor: pointer; }
-  button:disabled { cursor: not-allowed; }
+  ::selection {
+    background: var(--color-chilli);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-cloud);
+    outline-offset: 3px;
+  }
+  input,
+  textarea,
+  select {
+    caret-color: var(--color-ember);
+  }
+  button,
+  [role="button"],
+  a,
+  label,
+  select {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
 }
 
 @utility btn {
@@ -57,29 +77,48 @@
   border-radius: 999px;
   font-weight: 500;
   white-space: nowrap;
-  transition: filter 180ms var(--ease-settle), background-color 180ms var(--ease-settle),
+  transition:
+    filter 180ms var(--ease-settle),
+    background-color 180ms var(--ease-settle),
     transform 180ms var(--ease-settle);
-  &:active { transform: scale(0.98); }
-  &:disabled { opacity: 0.55; transform: none; }
+  &:active {
+    transform: scale(0.98);
+  }
+  &:disabled {
+    opacity: 0.55;
+    transform: none;
+  }
 }
 
 /* The glossy red pill: lit from the top left, darker through the middle. */
 @utility btn-red {
   color: #fff;
-  background: linear-gradient(115deg, var(--color-ember) 0%, var(--color-chilli) 34%, var(--color-coal) 62%, var(--color-chilli) 100%);
+  background: linear-gradient(
+    115deg,
+    var(--color-ember) 0%,
+    var(--color-chilli) 34%,
+    var(--color-coal) 62%,
+    var(--color-chilli) 100%
+  );
   background-size: 160% 100%;
   box-shadow: 0 10px 24px -10px rgb(220 20 32 / 0.6);
-  &:hover:not(:disabled) { filter: brightness(1.14); }
+  &:hover:not(:disabled) {
+    filter: brightness(1.14);
+  }
 }
 @utility btn-white {
   color: #141414;
   background: #fff;
-  &:hover:not(:disabled) { background: #e9e6e4; }
+  &:hover:not(:disabled) {
+    background: #e9e6e4;
+  }
 }
 @utility btn-quiet {
   color: var(--color-cloud);
   background: var(--color-raised);
-  &:hover:not(:disabled) { background: var(--color-line); }
+  &:hover:not(:disabled) {
+    background: var(--color-line);
+  }
 }
 
 @utility field {
@@ -91,9 +130,16 @@
   background: var(--color-room);
   border: 1px solid var(--color-line);
   transition: border-color 180ms var(--ease-settle);
-  &::placeholder { color: #98959a; }
-  &:hover { border-color: #5a5a61; }
-  &:focus { outline: none; border-color: var(--color-cloud); }
+  &::placeholder {
+    color: #98959a;
+  }
+  &:hover {
+    border-color: #5a5a61;
+  }
+  &:focus {
+    outline: none;
+    border-color: var(--color-cloud);
+  }
 }
 
 /* A round plate that sits above whatever holds it. */
@@ -102,16 +148,30 @@
   object-fit: cover;
   aspect-ratio: 1;
   background: var(--color-raised);
-  box-shadow: 0 26px 40px -18px rgb(0 0 0 / 0.85), 0 0 0 5px #2f2f33;
+  box-shadow:
+    0 26px 40px -18px rgb(0 0 0 / 0.85),
+    0 0 0 5px #2f2f33;
 }
 
 @keyframes rise {
-  from { opacity: 0; transform: translateY(14px); }
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
 }
-@utility rise { animation: rise 420ms var(--ease-settle); }
+@utility rise {
+  animation: rise 420ms var(--ease-settle);
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 .hero-plate {

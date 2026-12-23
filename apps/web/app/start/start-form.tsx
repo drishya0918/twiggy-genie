@@ -77,8 +77,8 @@ export function StartForm() {
         <div>
           <h1 className="text-4xl sm:text-5xl">Set your table</h1>
           <p className="mt-3 text-haze">
-            Genie never suggests a dish that breaks these, and the kitchen check can&apos;t be talked
-            round.
+            Genie never suggests a dish that breaks these, and the kitchen check can&apos;t be
+            talked round.
           </p>
         </div>
         <FoodNeeds form={needs} onChange={setNeeds} />

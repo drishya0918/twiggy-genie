@@ -19,8 +19,8 @@ export default function Home() {
                 It’s dinner.
               </h1>
               <p className="mt-6 max-w-[42ch] text-lg text-haze">
-                Tell Genie what you want, what you can&apos;t eat and what you&apos;ll spend. It checks
-                every dish, and orders only when you say yes.
+                Tell Genie what you want, what you can&apos;t eat and what you&apos;ll spend. It
+                checks every dish, and orders only when you say yes.
               </p>
               <CravingForm />
             </div>
@@ -38,22 +38,22 @@ export default function Home() {
           </section>
           <DishRow />
           <section className="mx-auto grid max-w-[90rem] gap-x-20 gap-y-12 px-5 py-24 sm:px-10 lg:grid-cols-[0.9fr_1.1fr]">
-            <h2 className="text-4xl sm:text-5xl">
-              It can’t be sweet-talked into the wrong dish.
-            </h2>
+            <h2 className="text-4xl sm:text-5xl">It can’t be sweet-talked into the wrong dish.</h2>
             <div className="max-w-[60ch] space-y-6 text-lg text-haze">
               <p>
-                <span className="text-cloud">Your limits are checked by code, not by the chat.</span>{" "}
-                Diet and allergies are tested when Genie searches, again when a dish goes in the cart,
-                and once more when you order.
+                <span className="text-cloud">
+                  Your limits are checked by code, not by the chat.
+                </span>{" "}
+                Diet and allergies are tested when Genie searches, again when a dish goes in the
+                cart, and once more when you order.
               </p>
               <p>
                 <span className="text-cloud">Under ₹300 means ₹300 at your door.</span> Packaging,
                 delivery and GST are counted before anything is suggested.
               </p>
               <p>
-                <span className="text-cloud">Your yes works once.</span> It covers the exact plate, total
-                and address on screen, for five minutes. Change anything and Genie asks again.
+                <span className="text-cloud">Your yes works once.</span> It covers the exact plate,
+                total and address on screen, for five minutes. Change anything and Genie asks again.
               </p>
             </div>
           </section>

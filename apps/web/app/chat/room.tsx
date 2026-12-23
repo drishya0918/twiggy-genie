@@ -1,9 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { CartPanel } from "@/components/cart-panel";
 import { Composer } from "@/components/composer";
 import { Nav } from "@/components/nav";
+import { Notice } from "@/components/notice";
 import { Thread } from "@/components/thread";
+import type { ApiError } from "@/lib/api";
 import { takeAsk } from "@/lib/dishes";
 import { useRequireSession } from "@/lib/session";
 import { useGenie } from "@/lib/use-genie";
@@ -17,40 +20,78 @@ const IDEAS = [
 
 export function Room() {
   const ready = useRequireSession();
-  const { state, send, reset } = useGenie(ready);
+  const { state, send, setQuantity, reset } = useGenie(ready);
+  const [problem, setProblem] = useState<ApiError | null>(null);
 
   // Someone who typed a craving on the front page shouldn't have to type it again.
   useEffect(() => {
     const ask = ready && takeAsk();
     if (ask) void send(ask);
   }, [ready, send]);
+  const side = state.cart && (
+    <>
+      <CartPanel
+        cart={state.cart}
+        disabled={state.busy}
+        onQuantity={(dish, quantity) => {
+          setProblem(null);
+          setQuantity(dish, quantity).catch(setProblem);
+        }}
+      >
+        {!state.preview && (
+          <button
+            type="button"
+            className="btn btn-red mt-6 w-full"
+            disabled={state.busy}
+            onClick={() => send("Check my cart.", { review: true })}
+          >
+            Review order
+          </button>
+        )}
+      </CartPanel>
+      {problem && (
+        <div className="mt-4">
+          <Notice title={problem.message} detail={problem.hint} />
+        </div>
+      )}
+    </>
+  );
+
   return (
     <div className="flex h-dvh flex-col">
       <Nav />
-      <main className="mx-auto flex min-h-0 w-full max-w-3xl grow flex-col px-5 sm:px-10">
-        <div className="min-h-0 grow overflow-y-auto pb-8 pt-4">
-          {state.turns.length ? (
-            <Thread turns={state.turns} onSend={send} />
-          ) : (
-            <Welcome onSend={send} />
-          )}
-        </div>
-        <div className="shrink-0 pb-5">
-          <Composer busy={state.busy} onSend={send} />
-          <p className="mt-3 flex flex-wrap justify-between gap-x-6 px-2 text-sm text-haze">
-            Nothing is ordered until you say yes.
-            {state.turns.length > 0 && (
-              <button
-                type="button"
-                className="underline underline-offset-4 hover:text-cloud"
-                disabled={state.busy}
-                onClick={reset}
-              >
-                Start over
-              </button>
+      <main className="mx-auto grid min-h-0 w-full max-w-[90rem] grow lg:grid-cols-[1fr_auto]">
+        <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-col px-5 sm:px-10">
+          <div className="min-h-0 grow overflow-y-auto pb-8 pt-4">
+            {state.turns.length ? (
+              <Thread turns={state.turns} onSend={send} />
+            ) : (
+              <Welcome onSend={send} />
             )}
-          </p>
+            {side && <div className="mx-auto mt-8 max-w-md lg:hidden">{side}</div>}
+          </div>
+          <div className="shrink-0 pb-5">
+            <Composer busy={state.busy} onSend={send} />
+            <p className="mt-3 flex flex-wrap justify-between gap-x-6 px-2 text-sm text-haze">
+              Nothing is ordered until you say yes.
+              {state.turns.length > 0 && (
+                <button
+                  type="button"
+                  className="underline underline-offset-4 hover:text-cloud"
+                  disabled={state.busy}
+                  onClick={reset}
+                >
+                  Start over
+                </button>
+              )}
+            </p>
+          </div>
         </div>
+        {side && (
+          <aside className="hidden min-h-0 w-[26rem] overflow-y-auto pb-8 pr-10 pt-2 lg:block">
+            {side}
+          </aside>
+        )}
       </main>
     </div>
   );
