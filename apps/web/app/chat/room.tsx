@@ -87,7 +87,7 @@ export function Room() {
             ) : (
               <Welcome onSend={send} />
             )}
-            {side && <div className="mx-auto mt-8 max-w-md lg:hidden">{side}</div>}
+            {side && <div className="mx-auto mt-8 flow-root max-w-md lg:hidden">{side}</div>}
           </div>
           <div className="shrink-0 pb-5">
             <Composer busy={state.busy} onSend={send} />

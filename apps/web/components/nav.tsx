@@ -18,7 +18,7 @@ export function Nav() {
   const router = useRouter();
   const inside = session === "in" || session === "demo";
   return (
-    <header className="mx-auto flex h-20 w-full max-w-[90rem] shrink-0 items-center gap-3 px-5 sm:gap-8 sm:px-10">
+    <header className="mx-auto flex h-20 w-full max-w-[90rem] shrink-0 items-center gap-2 px-5 sm:gap-8 sm:px-10">
       <Link href="/" className="font-display text-[1.7rem] font-bold leading-none">
         Twi<span className="text-ember">gg</span>y
       </Link>
@@ -29,7 +29,7 @@ export function Nav() {
               key={href}
               href={href}
               aria-current={path === href ? "page" : undefined}
-              className="rounded-full px-2.5 py-2 text-[0.95rem] text-haze transition-colors hover:text-cloud aria-[current]:font-semibold aria-[current]:text-cloud sm:px-4"
+              className="rounded-full px-2 py-2 text-[0.95rem] text-haze transition-colors hover:text-cloud aria-[current]:font-semibold aria-[current]:text-cloud sm:px-4"
             >
               {label}
             </Link>
@@ -40,7 +40,7 @@ export function Nav() {
         {inside ? (
           <button
             type="button"
-            className="grid min-h-11 min-w-11 place-items-center text-[0.95rem] text-haze transition-colors hover:text-cloud"
+            className="-mr-3 grid min-h-11 min-w-11 place-items-center sm:mr-0 text-[0.95rem] text-haze transition-colors hover:text-cloud"
             onClick={() => {
               signOut();
               router.push("/");

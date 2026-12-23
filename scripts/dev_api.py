@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT / "apps" / "agent" / "tests"))
 
 import uvicorn  # noqa: E402
 from fastapi import FastAPI, HTTPException, Request  # noqa: E402
+from fastapi.encoders import jsonable_encoder  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from fastapi.responses import StreamingResponse  # noqa: E402
 from shop import Shop  # noqa: E402
@@ -212,7 +213,7 @@ async def stream_order(request: Request, order_id: str) -> StreamingResponse:
 
     async def events() -> AsyncIterator[str]:
         while True:
-            order = {k: _plain(v) for k, v in shop.track_order(order_id).items()}
+            order = jsonable_encoder(shop.track_order(order_id))
             yield f"event: order\ndata: {json.dumps(order)}\n\n"
             if order["status"] in ("DELIVERED", "CANCELLED"):
                 return
@@ -250,20 +251,10 @@ async def chat(request: Request) -> StreamingResponse:
         async for event in run_turn(
             deps, person.state, text, confirm=body.get("confirm"), review=body.get("review", False)
         ):
-            for key in ("placed_at", "timeline"):
-                if event.type == "order" and key in event.data:
-                    event.data = event.data | {key: _plain(event.data[key])}
+            event.data = jsonable_encoder(event.data)
             yield frame(meter.observe(event))
 
     return StreamingResponse(stream(), media_type="text/event-stream")
-
-
-def _plain(value: Any) -> Any:
-    if isinstance(value, datetime):
-        return value.isoformat()
-    if isinstance(value, list):
-        return [{k: _plain(v) for k, v in row.items()} for row in value]
-    return value
 
 
 if __name__ == "__main__":

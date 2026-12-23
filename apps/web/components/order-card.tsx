@@ -2,13 +2,22 @@
 
 import { useState } from "react";
 import { ApiError, api } from "@/lib/api";
-import { NEWS, type Order, type OrderStatus, rupees } from "@/lib/genie";
+import { type Order, type OrderStatus, rupees } from "@/lib/genie";
 import { isActive } from "@/lib/use-order";
 import { Notice } from "./notice";
 import { Plate } from "./plate";
 import { StatusIcon } from "./status-icon";
 
 const JOURNEY: OrderStatus[] = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
+/** Stage names that are true before the stage is reached, too. */
+const STAGE: Record<OrderStatus, string> = {
+  PLACED: "Placed",
+  ACCEPTED: "Accepted",
+  PREPARING: "Cooking",
+  OUT_FOR_DELIVERY: "On the way",
+  DELIVERED: "At your door",
+  CANCELLED: "Cancelled",
+};
 const time = new Intl.DateTimeFormat("en-IN", {
   hour: "numeric",
   minute: "2-digit",
@@ -87,10 +96,10 @@ export function OrderCard({ order, onOrder }: { order: Order; onOrder: (order: O
               <StatusIcon status={status} reached={at !== undefined} />
               <span className={`flex grow justify-between gap-3 pt-1.5 ${at ? "" : "text-haze"}`}>
                 <span className={status === order.status ? "font-semibold" : ""}>
-                  {NEWS[status]}
+                  {STAGE[status]}
                 </span>
                 {at && (
-                  <time dateTime={at} className="text-sm leading-7 tabular-nums text-haze">
+                  <time dateTime={at} className="shrink-0 text-sm leading-7 tabular-nums text-haze">
                     {time.format(new Date(at))}
                   </time>
                 )}

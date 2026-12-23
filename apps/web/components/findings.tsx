@@ -47,9 +47,9 @@ export function Options({
   return (
     <section aria-label={title} className="rise">
       <p className="mb-2 text-[0.95rem] text-haze">{title}</p>
-      <ul className="-mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-3 pt-14 sm:mx-0 sm:px-0">
+      <ul className="-mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-3 pt-14 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
         {options.map((o) => (
-          <li key={o.dish_id} className="w-52 shrink-0 snap-start">
+          <li key={o.dish_id} className="w-52 shrink-0 snap-start sm:w-auto">
             <button
               type="button"
               disabled={disabled}
