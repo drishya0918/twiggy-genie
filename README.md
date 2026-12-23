@@ -101,8 +101,10 @@ Totals over ₹2,000, or over the user's budget, return `STEP_UP_REQUIRED` until
 | Orders, tracking simulator, cancellation | ✅ Available | `/api/orders` |
 | MCP server with 8 tools | ✅ Available | `/mcp` |
 | Rate limits and audit log | ✅ Available | `twiggy_api.ops` |
-| Genie agent | ⏳ Planned | `apps/agent/` |
-| Web app | ⏳ Planned | `apps/web/` |
+| Genie agent (LangGraph, CP-SAT, confirmation gate, quarantine, firewall) | ✅ Available | `apps/agent/` |
+| Streaming chat, cost ledger and daily spending caps | ✅ Available | `/api/genie/chat` |
+| Live order tracking over SSE | ✅ Available | `/api/orders/{id}/stream` |
+| Web app | 🚧 Built, being published | `apps/web/` |
 | Evals | ⏳ Planned | `packages/evals/` |
 
 ## Repo layout

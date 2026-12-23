@@ -61,7 +61,7 @@ export function OrderList() {
     );
   const past = orders.slice(1);
   return (
-    <div className="mt-4 grid gap-x-20 gap-y-14 lg:grid-cols-[24rem_1fr]">
+    <div className="mt-8 grid gap-x-20 gap-y-14 lg:grid-cols-[24rem_1fr]">
       <OrderCard order={live} onOrder={update} />
       {past.length > 0 && (
         <section aria-labelledby="past" className="lg:pt-10">
