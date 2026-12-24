@@ -1,13 +1,45 @@
 {
- "1584853c309e910d50e0": "I’ve added the Sprouts Chaat (Special) from Tadka Co 86 to your cart; it’s light, Jain-friendly, and highly rated. It totals ₹548 with fees and should arrive in about 30‑42 minutes. Shall I place the order?",
- "19c00e08f5f26eb94955": "Sorry, there’s no Chinese option that fits your soy allergy. You could try Masala Dosa, Veg Dum Biryani Combo, or Idli Sambar instead.",
- "1c1fc3d2d8280f0fd0b6": "Your Veg Manchurian combo fits the vegetarian, dairy‑free request and stays within the ₹350 budget, total ₹299 with fees and an estimated delivery of 30–42 minutes. Shall I place the order?",
- "2a17c4cb572c258ed2bd": {
+ "0122bcf4e4e0818ceeaa": "Your Medu Vada (Special) from Tiffin Junction 90 fits your Jain and gluten‑free preferences and is highly rated. It will cost ₹409 total and arrive in about 30‑42 minutes. Would you like to place the order?",
+ "065e1000ac7b78c3b0e1": {
+  "avoid_allergens": [
+   "gluten"
+  ],
+  "cuisine": null,
+  "diet": "jain",
+  "dish_query": "",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "chat",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants Jain, gluten-free food"
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "06da9c3b80e67222b6e1": "Sorry, we couldn't find any Chinese dishes that are safe for you without soy. You could try Veg Dum Biryani (Combo) from Chaat Corner, Dabeli from Spice Point, or Sprouts Chaat (Special) from Tadka Co.",
+ "11505861460b839aeb3c": "Egg Fried Rice isn’t safe for you because it contains egg. You could try Jeera Rice, Millet Khichdi or Schezwan Fried Rice instead.",
+ "19a948b5802b5df6eda2": "Prawn Curry (Combo) isn’t safe for you because it contains shellfish. You could try Chettinad Chicken, Grilled Chicken Bowl, or Kung Pao Chicken instead.",
+ "1d109b1d2cafcdd1bac6": "Your Veg Manchurian combo from Dosa Junction 51 fits your vegetarian, dairy‑free request and stays within ₹350 including all fees. It will arrive in about 30‑42 minutes. Would you like to place the order?",
+ "269838259eb97dd93ac6": "I couldn’t find Spice House 7 in our system. How about trying the Chicken Kathi Roll combo from Urban Co 37, Pav Bhaji (Large) from Royal Darbar 61, or the Idli Sambar combo from Chaat Hub 1?",
+ "3121f59855803e228e05": "Sorry, we couldn't find any Chinese dishes without soy for you. You could try Rava Upma, Idli Sambar, or Jeera Rice from the nearby options.",
+ "37be6a578333fd13a5ff": "I’ve added the Vada Pav (Special) from Dosa Cafe 53, which is vegetarian, dairy‑free and totals ₹226 (including all fees), with delivery in about 30–42 minutes. Shall I place the order?",
+ "393ec27b16da303c7f08": "Your cart has 2 × Hyderabadi Chicken Biryani from Tiffin Co 116, rated 4.9, total ₹675, and it should arrive in about 30‑42 minutes. Shall I place the order?",
+ "4962703044304241d963": "Your Idli Sambar combo from Chaat Hub 1 is a Jain, gluten‑free dish and has a 4.9 rating. It will cost ₹453 total and arrive in about 30–42 minutes. Shall I place the order?",
+ "4a4e59150d5cfd936f80": {
   "avoid_allergens": [],
   "cuisine": null,
   "diet": "jain",
   "dish_query": "",
-  "edit_action": "add",
+  "edit_action": "none",
   "edit_target": "",
   "kind": "order",
   "light": true,
@@ -18,42 +50,44 @@
   "readings": [
    {
     "confidence": 100,
-    "meaning": "User wants a light Jain lunch"
-   }
-  ],
-  "restaurant": "",
-  "spice": null,
-  "spice_change": "less"
- },
- "302725cc9cb545f0d523": {
-  "avoid_allergens": [],
-  "cuisine": "Chinese",
-  "diet": "egg",
-  "dish_query": "fried rice",
-  "edit_action": "none",
-  "edit_target": "",
-  "kind": "order",
-  "light": false,
-  "max_eta_minutes": null,
-  "max_total_inr": null,
-  "party_size": null,
-  "quantity": null,
-  "readings": [
-   {
-    "confidence": 100,
-    "meaning": "User wants to order egg fried rice."
+    "meaning": "User wants a light Jain lunch."
    }
   ],
   "restaurant": "",
   "spice": null,
   "spice_change": "none"
  },
- "31ee4517e1dfc134d37a": "I’ve added the Medu Vada (Special) from Tiffin Junction 90, which is Jain‑friendly, gluten‑free and highly rated. The total comes to ₹409 and it should arrive in about 30‑42 minutes. Would you like to place the order?",
- "385a760e9c7df4d1b0f3": "Prawn Curry (Combo) can’t be added because it contains shellfish. You could try Veg Thali (Coastal) (Large) from Biryani Hub or Fish Fry (Large) from Biryani Cafe instead.",
- "39e7171043f811838e8d": "I’ve added 2 × Hyderabadi Chicken Biryani (Combo) from Urban Express 28, total 876 INR with delivery in about 30–42 minutes. Shall I place the order?",
- "3dee55ea8cb428a41f71": {
+ "4d0d03933156836337d3": {
+  "avoid_allergens": [
+   "peanuts"
+  ],
+  "cuisine": null,
+  "diet": "veg",
+  "dish_query": "",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": 30,
+  "max_total_inr": 300,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants a vegetarian, spicy dish costing up to 300 INR, delivered within 30 minutes, with no peanuts."
+   }
+  ],
+  "restaurant": "",
+  "spice": "spicy",
+  "spice_change": "none"
+ },
+ "5040552adff3eacba82a": "I've added 1 x Jeera Rice from Spice Express 89, a highly rated Jain and gluten‑free option, for a total of ₹399 with delivery in about 30‑42 minutes. Would you like to place the order?",
+ "55694c6eedb0b5f63c95": "I’ve added 2 × Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36, rated 4.9 ⭐, for a total of ₹602 with delivery in about 30‑42 minutes. Would you like to place the order?",
+ "5f667a82f970a5b481d6": "I’ve added the Veg Dum Biryani combo from Masala Cafe 68, which is vegetarian, dairy‑free and totals ₹300 including fees, well within your ₹350 budget. Should I go ahead and place the order?",
+ "67bff66d7603f0cc2dfd": {
   "avoid_allergens": [],
-  "cuisine": "Biryani",
+  "cuisine": null,
   "diet": null,
   "dish_query": "paneer biryani",
   "edit_action": "none",
@@ -74,16 +108,45 @@
   "spice": null,
   "spice_change": "none"
  },
- "3f64af533241909bfc19": "Your cart has 1 x Idli Sambar (Large) from Dosa Darbar 58, which is a Jain, gluten‑free dish and has a 4.9 rating. The total, including all fees, is ₹383 with an estimated delivery time of about 30‑42 minutes. Would you like to place the order?",
- "3fd1ce9e5f1c1229a082": "Sorry, we couldn’t find any chicken biryani right now. You could try Egg Fried Rice (Large) from Royal Point 3, Millet Khichdi (Regular) from Tadka Co 57, or Jeera Rice (Large) from Spice Junction 105. Which would you like?",
- "4231129f403453ecf407": "The Idli Sambar combo from Chaat Hub 1 fits your Jain and gluten‑free preferences and has a high rating. Would you like to place this order?",
- "45a80b5f2bb26ce75177": "I’ve added two Hyderabadi Chicken Biryani (Regular) from Tiffin Co 116, rated 4.9 / 5, for a total of ₹675 with fees, and delivery will be in about 30‑42 minutes. Would you like to place the order?",
- "46ec3dfea019b24f1a10": {
+ "6d300d5092307333415a": "Sorry, we couldn't find any egg fried rice. You could try Hyderabadi Chicken Biryani, Mutton Biryani, or Millet Khichdi instead. Let me know if you'd like to order any of these.",
+ "746a73ef47b4cb4b6179": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "chicken biryani",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": 2,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants to order chicken biryani for two people."
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "7568dc9e45d5052a5a2e": "Sorry, there are no dessert options available in your city within a total of ₹150. The closest you can get is Mysore Masala Dosa from Chaat Darbar for about ₹263. Would you like to try that?",
+ "84658ea77070c3f242e4": "Sorry, we couldn't find egg fried rice. You could try Hyderabadi Chicken Biryani (Combo), Veg Dum Biryani (Combo), or Millet Khichdi instead.",
+ "857be8c69fcef530853a": "Sorry, we couldn't find any restaurant with chicken biryani for two right now. You could try Egg Fried Rice from Desi Darbar, Jeera Rice from Dosa House, or Schezwan Fried Rice (Combo) from Grill Cafe.",
+ "8c4638c90f7fe45df2a3": "I’m sorry, there’s no chicken biryani available right now. You could try Egg Fried Rice (Large) from Royal Point, Millet Khichdi (Regular) from Tadka Co, or Jeera Rice (Large) from Spice Junction.",
+ "8f1ec186cf04f4b05c6f": "Your Jeera Rice is Jain-friendly and gluten‑free, and it’s from a restaurant rated 4.8 out of 5. The total comes to ₹332 with fees and should arrive in about 30–42 minutes. Shall I place the order?",
+ "95342de9883c4ff61553": "Egg Fried Rice (Large) isn’t safe for you because it contains egg. You can try Jeera Rice from Grill Co, Schezwan Fried Rice (Regular) from Urban Point, or Lemon Rice (Special) from Chaat Hub instead.",
+ "9a96152e89c862e3051d": "I’ve added the Sprouts Chaat (Special) from Tadka Co 86 – it’s Jain‑friendly, light, and rated 4.9 / 5. The total comes to ₹548 and delivery will be in about 30‑42 minutes. Shall I place the order?",
+ "9c535e86693b4dad5234": "Your vegetarian dinner fits the criteria, dairy‑free and under ₹350 including fees, with a total of ₹142. Would you like to place the order?",
+ "9cda128df7d513074463": "Sorry, there’s no dessert available within ₹150 in your city. The closest option costs ₹193, and the only alternative we have right now is Pav Bhaji from Spice Point for ₹50.",
+ "9d63979187c0a66a0709": {
   "avoid_allergens": [],
   "cuisine": "Desserts",
   "diet": null,
   "dish_query": "",
-  "edit_action": "none",
+  "edit_action": "add",
   "edit_target": "",
   "kind": "order",
   "light": false,
@@ -94,18 +157,23 @@
   "readings": [
    {
     "confidence": 100,
-    "meaning": "User wants a dessert costing up to 150 INR."
+    "meaning": "order dessert under 150 INR"
    }
   ],
   "restaurant": "",
   "spice": null,
   "spice_change": "none"
  },
- "4f69d637589c92d298f4": {
+ "a07948b59351d4eb1846": "I’ve added 1 x Idli Sambar (Large) from Dosa Darbar 58, which is rated 4.9 out of 5 and fits your Jain and gluten‑free preferences. The total, including all fees, is ₹383 and it should arrive in about 30‑42 minutes. Should I place the order?",
+ "a6732e64d7358412e182": "Sorry, we couldn't find any paneer biryani for 10 servings. You could try Jeera Rice from Dosa House, Schezwan Fried Rice (Combo) from Grill Cafe, or Lemon Rice (Large) from Tadka Junction.",
+ "a9b5f041af2816a83232": "I've added 2 Hyderabadi Chicken Biryani combos from Urban Express 28, rated 4.9, for a total of ₹876 including all fees, and they should arrive in about 30‑42 minutes. Would you like to place the order?",
+ "b2d02705b258cf272a54": "I couldn't find any egg fried rice, but you could try Veg Dum Biryani, Mutton Biryani, or Hyderabadi Chicken Biryani.",
+ "b9b2f16b9eb7e7e61e6c": "We couldn't find any Chinese dishes that are safe for you without soy. You could try Masala Dosa (Large) from Masala Junction, Millet Khichdi (Regular) from Green Express, or Sprouts Chaat (Combo) from Tiffin Corner.",
+ "c11a3e6d5c09203bb7fd": {
   "avoid_allergens": [],
-  "cuisine": "Seafood",
+  "cuisine": null,
   "diet": null,
-  "dish_query": "prawn curry",
+  "dish_query": "egg fried rice",
   "edit_action": "none",
   "edit_target": "",
   "kind": "order",
@@ -117,17 +185,110 @@
   "readings": [
    {
     "confidence": 100,
-    "meaning": "User wants to order prawn curry."
+    "meaning": "User wants to order egg fried rice."
    }
   ],
   "restaurant": "",
   "spice": null,
   "spice_change": "none"
  },
- "502d20ded3ff3c6cf6a9": "Sorry, we couldn't find any Chinese dishes without soy. You could try Masala Dosa (Large) from Masala Junction, Millet Khichdi (Regular) from Green Express, or Sprouts Chaat (Combo) from Tiffin Corner.",
- "587f3fb1a1735b523243": {
+ "c7dafed5ed79de7b7595": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "set_quantity",
+  "edit_target": "",
+  "kind": "edit",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": 2,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants to set the quantity of the current (unspecified) item to two."
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "cc424c5d793f7a6150f7": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "prawn curry",
+  "edit_action": "add",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "order"
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "less"
+ },
+ "d50e75f0cf5e882f8e30": "I've added the Veg Dum Biryani combo, which is dairy‑free and totals ₹346, staying within your ₹350 budget. It’s from Masala Point 100 and should arrive in about 30‑42 minutes. Would you like to place the order?",
+ "d5824ba5fc92cfa3ddcc": "I’ve added the spicy Kadai Paneer combo, which is vegetarian, peanut‑free and fits your ₹300 budget. It’s expected to arrive in about 30‑42 minutes. Would you like to place the order?",
+ "ddd646849de83f7bf62f": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants a recommendation for a nice dish."
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "e29f7feab7308d6ef3dd": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants to place an order from Spice House 7 and is asking for recommendations."
+   }
+  ],
+  "restaurant": "Spice House 7",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "e36818349c29a4dc80a8": {
   "avoid_allergens": [
-   "peanuts"
+   "dairy"
   ],
   "cuisine": null,
   "diet": "veg",
@@ -136,76 +297,24 @@
   "edit_target": "",
   "kind": "order",
   "light": false,
-  "max_eta_minutes": 30,
-  "max_total_inr": 300,
-  "party_size": null,
-  "quantity": null,
-  "readings": [
-   {
-    "confidence": 100,
-    "meaning": "order a vegetarian, spicy dish under 300 INR, delivery within 30 minutes, no peanuts"
-   }
-  ],
-  "restaurant": "",
-  "spice": "spicy",
-  "spice_change": "more"
- },
- "5a1678186ddd0094de90": "I'm sorry, but nothing fits within your 150 ₹ budget after fees. The closest option is a total of 214 ₹, but you could try the Fruit Custard from Biryani Express for 31 ₹.",
- "5b89ff168d404d9f09a6": "We’ve got the Kadai Paneer combo, which is vegetarian, spicy, peanut‑free and costs ₹291 total, fitting your budget. It will arrive in about 30‑42 minutes, a bit longer than the 30 minutes you wanted. Shall we place the order?",
- "5f51835b9e495c62f804": {
-  "avoid_allergens": [
-   "gluten"
-  ],
-  "cuisine": null,
-  "diet": "jain",
-  "dish_query": "",
-  "edit_action": "none",
-  "edit_target": "",
-  "kind": "chat",
-  "light": false,
   "max_eta_minutes": null,
-  "max_total_inr": null,
+  "max_total_inr": 350,
   "party_size": null,
   "quantity": null,
   "readings": [
    {
     "confidence": 100,
-    "meaning": "User expresses preference for jain and gluten‑free food"
+    "meaning": "User wants a vegetarian dinner without dairy, budget up to 350 INR."
    }
   ],
   "restaurant": "",
   "spice": null,
   "spice_change": "none"
  },
- "601371cdcccd32b40128": "We couldn't find any chicken biryani for two right now. You could try Egg Fried Rice from Desi Darbar, Jeera Rice from Dosa House, or Schezwan Fried Rice (Combo) from Grill Cafe. Let me know if you'd like to order any of these.",
- "61968b397893e4971cdf": "Your cart now has 1 × Jeera Rice (Large) from Spice Junction 105, which meets your Jain and gluten‑free preferences and is highly rated. It will cost ₹332 total and should arrive in about 30–42 minutes. Shall I place the order?",
- "67368abf116f6a07658a": "I’ve added the Veg Dum Biryani (Combo) from Masala Cafe 68, which is vegetarian, dairy‑free and totals ₹300 including all fees, fitting your ₹350 budget. It’s rated 4.9 out of 5 and should arrive in about 30–42 minutes. Would you like to place the order?",
- "6a5809617bdba82a36b7": "I couldn't find any Chinese dishes that are soy‑free. You could try Dal Makhani from Grill Co, Chole Bhature (Combo) from Grill Co, or Kadai Paneer (Combo) from Chaat House.",
- "6af31c7ac60849832082": "I’ve added the Schezwan Fried Rice combo from Urban Point 120, which is highly rated and includes egg. The total comes to ₹244 with delivery in about 30‑42 minutes. Shall I place the order?",
- "6b52d11e90fe34b22d04": {
-  "avoid_allergens": [],
-  "cuisine": null,
-  "diet": null,
-  "dish_query": "",
-  "edit_action": "none",
-  "edit_target": "",
-  "kind": "order",
-  "light": false,
-  "max_eta_minutes": null,
-  "max_total_inr": null,
-  "party_size": null,
-  "quantity": null,
-  "readings": [
-   {
-    "confidence": 100,
-    "meaning": "User wants a suggestion for something nice to eat."
-   }
-  ],
-  "restaurant": "",
-  "spice": null,
-  "spice_change": "none"
- },
- "6b9c8750ea4a6e79aac3": {
+ "ec453134fdb9282c66da": "Sorry, we couldn't find any Chinese dishes without soy. You could try Masala Dosa (Large) from Tiffin Hub, Veg Dum Biryani (Combo) from Masala Point, or Idli Sambar (Large) from Dosa Darbar.",
+ "ed20f9c753eea01415e9": "We couldn’t find any dessert within your ₹150 budget. The nearest option is a total of ₹214, and the closest alternative is Fruit Custard from Biryani Express for ₹31.",
+ "f126d7a6e43aa0ba7fb8": "Sorry, we couldn't find any Chinese dishes that are safe without soy. You could try Dal Makhani from Grill Co, Chole Bhature (Combo) from Grill Co, or Kadai Paneer (Combo) from Chaat House.",
+ "fab6e71664cafe5ae2ee": {
   "avoid_allergens": [
    "soy"
   ],
@@ -230,114 +339,5 @@
   "spice": null,
   "spice_change": "none"
  },
- "6c9cbdf5e7cdfc0a7f6d": {
-  "avoid_allergens": [
-   "dairy"
-  ],
-  "cuisine": null,
-  "diet": "veg",
-  "dish_query": "",
-  "edit_action": "none",
-  "edit_target": "",
-  "kind": "order",
-  "light": false,
-  "max_eta_minutes": null,
-  "max_total_inr": 350,
-  "party_size": null,
-  "quantity": null,
-  "readings": [
-   {
-    "confidence": 100,
-    "meaning": "vegetarian dinner without dairy under 350 INR"
-   }
-  ],
-  "restaurant": "",
-  "spice": null,
-  "spice_change": "none"
- },
- "733f7517d69d75f5dec4": "Your cart now has 1 x Dabeli (Large), which is vegetarian, dairy‑free and totals ₹142 including fees, well within your ₹350 budget. Would you like to place the order?",
- "74a31a6107359a4721bb": {
-  "avoid_allergens": [],
-  "cuisine": null,
-  "diet": null,
-  "dish_query": "chicken biryani",
-  "edit_action": "none",
-  "edit_target": "",
-  "kind": "order",
-  "light": false,
-  "max_eta_minutes": null,
-  "max_total_inr": null,
-  "party_size": 2,
-  "quantity": null,
-  "readings": [
-   {
-    "confidence": 100,
-    "meaning": "order"
-   }
-  ],
-  "restaurant": "",
-  "spice": null,
-  "spice_change": "none"
- },
- "83025a3a11d5b95b4591": {
-  "avoid_allergens": [],
-  "cuisine": null,
-  "diet": null,
-  "dish_query": "",
-  "edit_action": "none",
-  "edit_target": "",
-  "kind": "order",
-  "light": false,
-  "max_eta_minutes": null,
-  "max_total_inr": null,
-  "party_size": null,
-  "quantity": null,
-  "readings": [
-   {
-    "confidence": 100,
-    "meaning": "User wants to place an order from Spice House 7, asking for a recommendation."
-   }
-  ],
-  "restaurant": "Spice House 7",
-  "spice": null,
-  "spice_change": "none"
- },
- "8ab631e15ae681b0cb8a": "Sorry, we couldn't find any Chinese options without soy. You could try Rava Upma, Idli Sambar, or Jeera Rice instead.",
- "8c82c2c7eb95c8d41beb": "I've added the Schezwan Fried Rice (Regular) for you—it's egg‑friendly and rated 4.7 out of 5, with a total of ₹356 and an estimated delivery in 30–42 minutes. Would you like to place the order?",
- "a291b27fa6d77f4ba704": "We've added the Schezwan Fried Rice combo, rated 4.7, for ₹346 with an estimated delivery in 30‑42 minutes. Would you like to place the order?",
- "a8e1d73d25716a1dd1d3": "I couldn't find any egg fried rice right now. You could try Veg Dum Biryani, Millet Khichdi, or Lemon Rice instead.",
- "a9bd7d99081ca22c840a": "Sorry, we couldn't find any paneer biryani for 10 servings. You could try Jeera Rice from Dosa House, Schezwan Fried Rice (Combo) from Grill Cafe, or Lemon Rice (Large) from Tadka Junction.",
- "b7594aa99b5b844aa07d": "I couldn't find Spice House 7. You could try the Chicken Kathi Roll combo from Urban Co 37, the Pav Bhaji (Large) from Royal Darbar 61, or the Idli Sambar combo from Chaat Hub 1.",
- "b7724876abc819fe486e": "I’ve added 2 × Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36 to your cart; it’s a top‑rated pick at 4.9 ⭐. The total, including all fees, will be ₹602 and should arrive in about 30‑42 minutes. Would you like to place the order?",
- "b8b213a9af04d311f9f1": "Sorry, there aren't any desserts available within your ₹150 limit. The closest you can get is the Mysore Masala Dosa from Chaat Darbar for ₹263.",
- "bcdb3f9c9320f633f2e7": {
-  "avoid_allergens": [],
-  "cuisine": null,
-  "diet": null,
-  "dish_query": "",
-  "edit_action": "set_quantity",
-  "edit_target": "",
-  "kind": "edit",
-  "light": false,
-  "max_eta_minutes": null,
-  "max_total_inr": null,
-  "party_size": null,
-  "quantity": 2,
-  "readings": [
-   {
-    "confidence": 100,
-    "meaning": "User wants to set the quantity of the (unspecified) item to two."
-   }
-  ],
-  "restaurant": "",
-  "spice": null,
-  "spice_change": "none"
- },
- "be124ce99a717520de6a": "I've added the Vada Pav (Special) from Dosa Cafe 53, which is vegetarian, dairy‑free and totals ₹226 with fees, well within your ₹350 budget. It’s highly rated and should arrive in about 30‑42 minutes. Shall I place the order?",
- "bea121e1a097145ab018": "Sorry, there are no dessert options available in your city within that budget. The closest you can get is Pav Bhaji from Spice Point for 50 INR, though it’s not a dessert.",
- "c121c08c07c4a2fcccb8": "It looks like there's no dessert that stays within your ₹150 budget after fees. The closest option is Gulab Jamun (Large) from Dosa Co for ₹174.",
- "e4fd4c1d7e60a8955e62": "I've added the Schezwan Fried Rice (Regular) from Urban Point 115, which matches your egg preference and has a 4.5 rating. The total, including all fees, will be ₹541 and it'll arrive in about 30‑42 minutes. Would you like to place the order?",
- "f1a299945677b74a2365": "Sorry, we couldn’t find any Chinese dishes without soy. You could try Veg Dum Biryani (Combo) from Chaat Corner, Dabeli from Spice Point, or Sprouts Chaat (Special) from Tadka Co.",
- "f29f725e06cb75e8244c": "I've added the Veg Dum Biryani (Combo) from Masala Point 100—it’s vegetarian, dairy‑free, rated 4.9 and fits your ₹350 budget including fees, with delivery in about 30‑42 minutes. Would you like to place the order?",
- "fedbb176c204409ff043": "I've added a Jain, gluten‑free dish from Spice Express 89, rated 4.9, and the total with all fees is ₹399 with delivery in about 30‑42 minutes. Would you like to place the order?"
+ "fca0b978c02676fcc380": "Sorry, we couldn't find a dessert within your ₹150 limit. The closest option is Gulab Jamun (Large) from Dosa Co for ₹174."
 }

@@ -119,6 +119,8 @@ def fallback(facts: dict[str, Any]) -> str:
         parts.append("I couldn't find anything open that matches all of that.")
     if problem := facts.get("problem"):
         parts.append(str(problem))
+    if "nothing_cheaper" in facts:
+        parts.append("This is already the lowest price I can find.")
     if "eta_missed" in facts:
         parts.append("It will take longer than you asked for.")
     if facts.get("cart"):

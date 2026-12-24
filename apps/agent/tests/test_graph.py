@@ -254,3 +254,24 @@ async def test_model_outage_is_a_message_not_a_crash() -> None:
 async def test_tracking_without_an_order_is_friendly() -> None:
     events = await Chat(Shop()).say("where is my order?", kind="track")
     assert "don't have an order" in words(events)
+
+
+async def test_anything_cheaper_keeps_the_quantity_and_costs_less() -> None:
+    chat = Chat(Shop(city="Delhi"))
+    await chat.say("butter chicken for two", dish_query="butter chicken", party_size=2)
+    before = chat.state.cart
+    events = await chat.say("kuch aur sasta hai kya?", kind="chat")
+    assert only(events, "preview")["pricing"]["total_paise"] < before.total_paise
+    assert sum(chat.shop.cart.values()) == 2
+    for _ in range(12):
+        await chat.say("anything cheaper?", kind="order")
+    assert "nothing_cheaper" in chat.llm.prompts[-1]
+    assert chat.shop.cart, "it must never empty the cart while looking"
+
+
+async def test_cancel_before_ordering_means_no() -> None:
+    chat = Chat(Shop(city="Delhi"))
+    await chat.say("butter chicken", dish_query="butter chicken")
+    events = await chat.say("cancel karwa dijiye bhaiya", kind="cancel_order")
+    assert "haven't ordered anything" in words(events)
+    assert chat.state.pending is None

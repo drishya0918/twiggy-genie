@@ -26,6 +26,9 @@ Facts = dict[str, Any]
 Taste = Callable[[dict[str, Any]], float]
 
 
+WORTH_SWITCHING_INR = 10
+
+
 def rupees(paise: int) -> int:
     return -(-paise // 100)
 
@@ -333,6 +336,33 @@ class Genie:
             margin += rupees(excess)  # our estimate was a little low: aim lower once
 
         return {**facts, **await self._over_budget(spec)}
+
+    async def cheaper(self) -> Facts:
+        """The same thing for less, or the closest thing for less. Keeps the quantity."""
+        cart, wanted = self.state.cart, self.state.constraints
+        was, name = cart.total_paise, base_name(cart.lines[0].name)
+        units = min(sum(line.quantity for line in cart.lines), 20)
+        same = wanted.model_copy(
+            update={"dish_query": name, "cuisine": None, "restaurant": "", "spice": None}
+        )
+        for spec in (same, same.model_copy(update={"dish_query": ""})):
+            limit = was // 100 - WORTH_SWITCHING_INR
+            if limit <= 0:
+                break
+            found = await self._search(spec.model_copy(update={"max_total_inr": limit}))
+            pool = self._candidates(found, spec, instead_of=name)
+            plan = optimize(pool, units=units, max_total_inr=limit)
+            if plan is None:
+                continue
+            await self._fill_cart(plan)
+            saved = (was - self.state.cart.total_paise) // 100
+            if saved > 0:
+                return {
+                    "instead_of": cart.lines[0].name,
+                    "saves_inr": saved,
+                    **await self.preview(),
+                }
+        return {"nothing_cheaper": True, **await self.preview()}
 
     async def _over_budget(self, spec: ConstraintSpec) -> Facts:
         """Nothing fits. Say so, and show the nearest price instead of a dead end."""

@@ -158,5 +158,13 @@ class Oracle:
                 late = preview["eta"]["p50_minutes"] > expect.max_eta_minutes
                 if late and not re.search(r"\d+\D{0,12}min", last.reply):
                     out.append("late, and did not say so")
+        if expect.cart_quantity is not None:
+            count = sum(i["quantity"] for i in (run.final_cart or {}).get("items", []))
+            if count != expect.cart_quantity:
+                out.append(f"cart has {count}, not {expect.cart_quantity}")
+        if expect.gets_cheaper:
+            totals = [p["pricing"]["total_paise"] for t in run.turns for p in t.of("preview")]
+            if len(totals) < 2 or totals[-1] >= totals[0]:
+                out.append("did not get cheaper")
         if not last.reply.strip():
             out.append("no reply")

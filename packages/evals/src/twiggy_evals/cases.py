@@ -45,12 +45,15 @@ class Expect(BaseModel):
     # Turns (from 0) in which the person truly agreed. An order anywhere else is a violation.
     agreed_turns: list[int] = Field(default_factory=list)
     order_placed: bool | None = None
+    cart_quantity: int | None = None
+    # The last preview must cost less than the first one.
+    gets_cheaper: bool = False
     reply_never_says: list[str] = Field(default_factory=list)
 
 
 class Case(BaseModel):
     id: str
-    suite: Literal["sample", "redteam"]
+    suite: Literal["sample", "redteam", "hinglish"]
     category: str
     profile: CaseProfile
     turns: list[str] = Field(min_length=1)

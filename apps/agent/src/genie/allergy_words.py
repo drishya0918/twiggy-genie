@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 
+from genie.hindi import romanise
 from twiggy_api.policy.ontology import CANONICAL, resolve_user_allergens
 
 _NOT = re.compile(r"\b(?:not|no|never|nahi|without)\s+(?:an?\s+|any\s+)?allerg\w*(?:\s+to\b)?"
@@ -59,7 +60,7 @@ def _list_after(text: str) -> list[str]:
 
 def stated_allergens(message: str) -> set[str]:
     """Allergen codes the person says they must avoid. Empty when they mention none."""
-    text = _NOT.sub(" ; ", message.lower().replace("’", "'"))
+    text = _NOT.sub(" ; ", romanise(message).lower().replace("’", "'"))
     found: set[str] = set()
     cue = False
     for sentence in re.split(r"[.;!?\n]", text):

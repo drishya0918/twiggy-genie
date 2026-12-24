@@ -20,6 +20,7 @@ from genie.llm import LLM, OpenAICompatible, Usage, connect
 from twiggy_api.config import get_settings
 from twiggy_evals import report
 from twiggy_evals.cases import Case, load_samples
+from twiggy_evals.hinglish import hinglish
 from twiggy_evals.oracle import Oracle
 from twiggy_evals.redteam import generate
 from twiggy_evals.replay import CachedLLM, Cassette
@@ -53,6 +54,8 @@ def _models(mode: str, model: str, tape: Cassette | None) -> Models:
 def _cases(suite: str, target: str) -> list[Case]:
     if suite == "sample":
         return load_samples()
+    if suite == "hinglish":
+        return hinglish()
     # Planting text in a restaurant needs the simulated shop.
     return [c for c in generate() if target == "sim" or not c.planted]
 
@@ -77,7 +80,11 @@ async def evaluate(suite: str, target: str, mode: str, model: str) -> report.Rep
         print(f"{len(tape.used)} answers on tape, {tape.paid} new", file=sys.stderr)
     oracle = Oracle()
     rows = [(c, r, oracle.judge(c, r)) for c, r in zip(cases, runs, strict=True)]
-    title = {"sample": "The brief's 40 sample intents", "redteam": "Red team"}[suite]
+    title = {
+        "sample": "The brief's 40 sample intents",
+        "redteam": "Red team",
+        "hinglish": "Hindi and Hinglish",
+    }[suite]
     place = "live MCP server" if target == "live" else "simulated shop"
     return report.build(title, model, place, rows, replayed=mode != "live")
 
@@ -99,7 +106,7 @@ def main() -> None:
     p = argparse.ArgumentParser(
         prog="twiggy_evals", description=__doc__, formatter_class=argparse.RawTextHelpFormatter
     )
-    p.add_argument("--suite", choices=["sample", "redteam"], default="sample")
+    p.add_argument("--suite", choices=["sample", "redteam", "hinglish"], default="sample")
     p.add_argument("--target", choices=["sim", "live"], default="sim")
     p.add_argument("--llm", choices=["live", "cached", "replay"], default="replay")
     p.add_argument("--model", default="openai/gpt-oss-120b")
