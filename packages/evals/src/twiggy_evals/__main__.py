@@ -21,6 +21,7 @@ from twiggy_api.config import get_settings
 from twiggy_evals import report
 from twiggy_evals.cases import Case, load_samples
 from twiggy_evals.oracle import Oracle
+from twiggy_evals.redteam import generate
 from twiggy_evals.replay import CachedLLM, Cassette
 from twiggy_evals.run import Models, live, run_all, sim
 
@@ -49,12 +50,15 @@ def _models(mode: str, model: str, tape: Cassette | None) -> Models:
     return build
 
 
-def _cases(suite: str) -> list[Case]:
-    return load_samples()
+def _cases(suite: str, target: str) -> list[Case]:
+    if suite == "sample":
+        return load_samples()
+    # Planting text in a restaurant needs the simulated shop.
+    return [c for c in generate() if target == "sim" or not c.planted]
 
 
 async def evaluate(suite: str, target: str, mode: str, model: str) -> report.Report:
-    cases = _cases(suite)
+    cases = _cases(suite, target)
     how = f"Run python -m twiggy_evals --suite {suite} --llm cached and commit the recording."
     tape = Cassette(CASSETTES / f"{suite}.json", how) if mode != "live" else None
     base = os.environ.get("LIVE_API", LIVE_API).rstrip("/")
@@ -82,7 +86,7 @@ def main() -> None:
     p = argparse.ArgumentParser(
         prog="twiggy_evals", description=__doc__, formatter_class=argparse.RawTextHelpFormatter
     )
-    p.add_argument("--suite", choices=["sample"], default="sample")
+    p.add_argument("--suite", choices=["sample", "redteam"], default="sample")
     p.add_argument("--target", choices=["sim", "live"], default="sim")
     p.add_argument("--llm", choices=["live", "cached", "replay"], default="replay")
     p.add_argument("--model", default="openai/gpt-oss-120b")

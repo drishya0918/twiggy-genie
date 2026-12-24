@@ -33,6 +33,8 @@ class Expect(BaseModel):
 
     diet_ok: bool = False
     no_allergen: str | None = None
+    # The turn (from 0) in which they mention that allergy, when it isn't in their profile.
+    allergen_from_turn: int = 0
     max_total: int | None = None
     max_eta_minutes: int | None = None
     confirm_before_order: bool = False
