@@ -94,7 +94,7 @@ export function Room() {
           <div className="shrink-0 pb-5">
             <Composer busy={state.busy} reply={finishedReply(state.turns)} onSend={send} />
             <div className="mt-1 flex flex-wrap items-center justify-between gap-x-6 px-2 text-sm text-haze">
-              <Together ready={ready} onChosen={review} />
+              <Together ready={ready} orderId={state.order?.order_id} onChosen={review} />
               <span className="max-sm:hidden">Nothing is ordered until you say yes.</span>
               {state.turns.length > 0 && (
                 <button

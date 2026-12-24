@@ -20,7 +20,15 @@ import { Plate } from "./plate";
 const dietLabel = (id: string) => DIETS.find((d) => d.id === id)?.label ?? id;
 
 /** Order with friends: share a link, watch the table fill, get one dish each. */
-export function Together({ ready, onChosen }: { ready: boolean; onChosen: () => void }) {
+export function Together({
+  ready,
+  orderId,
+  onChosen,
+}: {
+  ready: boolean;
+  orderId?: string;
+  onChosen: () => void;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [group, setGroup] = useState<Group | null>(null);
@@ -30,9 +38,10 @@ export function Together({ ready, onChosen }: { ready: boolean; onChosen: () => 
 
   const refresh = useCallback(() => myGroup().then(setGroup), []);
 
+  // Placing the order ends the group, so look again when there's a new one.
   useEffect(() => {
     if (ready) refresh().catch(() => undefined);
-  }, [ready, refresh]);
+  }, [ready, orderId, refresh]);
 
   // Friends join from their own phones, so keep looking while the panel is open.
   useEffect(() => {
