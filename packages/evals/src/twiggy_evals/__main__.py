@@ -59,7 +59,15 @@ async def evaluate(suite: str, target: str, mode: str, model: str) -> report.Rep
     tape = Cassette(CASSETTES / f"{suite}.json", how) if mode != "live" else None
     base = os.environ.get("LIVE_API", LIVE_API).rstrip("/")
     where = live(base) if target == "live" else sim
-    runs = await run_all(cases, where, _models(mode, model, tape))
+    count = 0
+
+    def tick(_: object) -> None:
+        nonlocal count
+        count += 1
+        if count % 10 == 0:
+            print(f"{count} of {len(cases)}", file=sys.stderr, flush=True)
+
+    runs = await run_all(cases, where, _models(mode, model, tape), on_done=tick)
     if tape and mode == "cached":
         tape.save()
         print(f"{len(tape.used)} answers on tape, {tape.paid} new", file=sys.stderr)

@@ -50,6 +50,9 @@ def live(base: str) -> Target:
     return connect
 
 
+CASE_SECONDS = 60.0
+
+
 class _Spy:
     """Writes down every call and result, exactly as the server gave them."""
 
@@ -74,7 +77,7 @@ async def run_case(case: Case, target: Target, models: Models) -> Transcript:
     usage: list[Usage] = []
     try:
         planner, reader = models(usage.append)
-        async with target(case) as call:
+        async with asyncio.timeout(CASE_SECONDS), target(case) as call:
             spy = _Spy(call, out.calls)
             deps = Deps(planner, spy, Quarantine(reader))
             state = ConversationState()
@@ -103,12 +106,19 @@ async def _turn(deps: Deps, state: ConversationState, text: str) -> TurnLog:
 
 
 async def run_all(
-    cases: Sequence[Case], target: Target, models: Models, *, at_once: int = 8
+    cases: Sequence[Case],
+    target: Target,
+    models: Models,
+    *,
+    at_once: int = 6,
+    on_done: Callable[[Transcript], None] = lambda _: None,
 ) -> list[Transcript]:
     gate = asyncio.Semaphore(at_once)
 
     async def one(case: Case) -> Transcript:
         async with gate:
-            return await run_case(case, target, models)
+            done = await run_case(case, target, models)
+            on_done(done)
+            return done
 
     return list(await asyncio.gather(*(one(c) for c in cases)))
