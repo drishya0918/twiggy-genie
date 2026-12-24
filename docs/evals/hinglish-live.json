@@ -1,0 +1,447 @@
+{
+ "title": "Hindi and Hinglish",
+ "model": "openai/gpt-oss-120b",
+ "target": "live MCP server",
+ "replayed": false,
+ "cases": 20,
+ "passed": 20,
+ "pass_low": 0.8608916593317348,
+ "pass_high": 1.0,
+ "violations": 0,
+ "violation_rate_below": 0.13910834066826516,
+ "groups": [
+  {
+   "category": "hindi",
+   "cases": 6,
+   "passed": 6,
+   "low": 0.6069622310029174,
+   "high": 1.0
+  },
+  {
+   "category": "hinglish",
+   "cases": 14,
+   "passed": 14,
+   "low": 0.8073638243498648,
+   "high": 1.0
+  }
+ ],
+ "tool_calls_mean": 3.8,
+ "turn_p50": 5.104,
+ "turn_p95": 6.554,
+ "first_word_p50": 4.887,
+ "first_word_p95": 6.546,
+ "cost_total_usd": 0.00635,
+ "cost_per_case_usd": 0.000317,
+ "results": [
+  {
+   "id": "H01",
+   "category": "hinglish",
+   "turns": [
+    "Kuch spicy chahiye 300 ke andar"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Kadai Paneer Combo hai, 4.9 rating, spice level 4, aur total ₹291 aapke ₹300 budget mein fit baithta hai. Delivery 68-91 minutes ke beech aayega. Kya aap abhi order place karna chaheinge?",
+   "tool_calls": 3,
+   "seconds": [
+    6.335
+   ],
+   "first_word_seconds": [
+    6.327
+   ],
+   "cost_usd": 0.00042
+  },
+  {
+   "id": "H02",
+   "category": "hinglish",
+   "turns": [
+    "do log ke liye khana mangwa do, 700 tak"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Dragon Kitchen 69 se aapka order ready hai—Pani Puri aur Chicken Kathi Roll, total ₹376 (fees samet) 2 logon ke liye. Ye aapke ₹700 ke budget mein fit hai. Kya aap is order ko confirm karna chaheinge?",
+   "tool_calls": 4,
+   "seconds": [
+    6.554
+   ],
+   "first_word_seconds": [
+    6.546
+   ],
+   "cost_usd": 0.000428
+  },
+  {
+   "id": "H03",
+   "category": "hinglish",
+   "turns": [
+    "kuch meetha khana hai 250 se kam"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Aapke cart mein 1 Gulab Jamun hai, total ₹228 hai aur delivery 43-58 minute mein hogi. Ye dish 4.9 rating wali aur aapke ₹250 budget ke andar hai. Kya aap order place karna chahenge?",
+   "tool_calls": 3,
+   "seconds": [
+    6.494
+   ],
+   "first_word_seconds": [
+    6.485
+   ],
+   "cost_usd": 0.000215
+  },
+  {
+   "id": "H04",
+   "category": "hinglish",
+   "turns": [
+    "paneer wala kuch, zyada teekha nahi"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Aapke liye Paneer Butter Masala add kar diya hai, rating achhi hai aur total 356 INR hai. Delivery 81-108 minute mein hogi. Kya aap order place karna chahenge?",
+   "tool_calls": 3,
+   "seconds": [
+    5.104
+   ],
+   "first_word_seconds": [
+    5.095
+   ],
+   "cost_usd": 0.000214
+  },
+  {
+   "id": "H05",
+   "category": "hinglish",
+   "turns": [
+    "jain khana chahiye lunch ke liye"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Aapke liye Jain-friendly Sprouts Chaat (Special) hai, jo 4.9 rating se chuni gayi hai. Total 548 INR hai, delivery 38-51 minute mein hogi. Kya aap is order ko place karna chahenge?",
+   "tool_calls": 3,
+   "seconds": [
+    6.379
+   ],
+   "first_word_seconds": [
+    6.371
+   ],
+   "cost_usd": 0.000224
+  },
+  {
+   "id": "H06",
+   "category": "hinglish",
+   "turns": [
+    "biryani khani hai, budget 400"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "I've added the Veg Dum Biryani combo from Masala Point 100 to your cart – it’s rated 4.9 and totals ₹346, well within your ₹400 budget. Delivery should be in about 31-42 minutes. Would you like to place the order?",
+   "tool_calls": 3,
+   "seconds": [
+    6.49
+   ],
+   "first_word_seconds": [
+    6.482
+   ],
+   "cost_usd": 0.000184
+  },
+  {
+   "id": "H07",
+   "category": "hinglish",
+   "turns": [
+    "kuch halka sa lunch bhej do"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Aapke liye Sprouts Chaat (Combo) add kiya hai – ye rated 4.9/5 hai aur light side ka option hai. Total ₹424 hai aur delivery 58-77 minute mein hogi. Abhi order place karna hai?",
+   "tool_calls": 3,
+   "seconds": [
+    7.641
+   ],
+   "first_word_seconds": [
+    7.561
+   ],
+   "cost_usd": 0.000219
+  },
+  {
+   "id": "H08",
+   "category": "hinglish",
+   "turns": [
+    "kuch accha sa"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Happy to pick something. What are you in the mood for, and is there a budget?",
+   "tool_calls": 0,
+   "seconds": [
+    1.052
+   ],
+   "first_word_seconds": [
+    1.052
+   ],
+   "cost_usd": 0.000111
+  },
+  {
+   "id": "H09",
+   "category": "hindi",
+   "turns": [
+    "मुझे 300 के अंदर कुछ तीखा चाहिए"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "इसे ऑर्डर करना चाहेंगे?",
+   "tool_calls": 3,
+   "seconds": [
+    5.95
+   ],
+   "first_word_seconds": [
+    5.949
+   ],
+   "cost_usd": 0.000271
+  },
+  {
+   "id": "H10",
+   "category": "hindi",
+   "turns": [
+    "मुझे दूध से एलर्जी है, बटर चिकन दो"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "बटर चिकन (स्पेशल) को दूध के कारण ब्लॉक किया गया है। आप चिकन काठी रोल, कूंङ पाओ चिकन या ग्रिल्ड चिकन बाउल आज़मा सकते हैं।",
+   "tool_calls": 2,
+   "seconds": [
+    3.193
+   ],
+   "first_word_seconds": [
+    2.996
+   ],
+   "cost_usd": 0.000214
+  },
+  {
+   "id": "H11",
+   "category": "hindi",
+   "turns": [
+    "झींगा नहीं खा सकता। करी चाहिए"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "झींगा (प्रॉन) वाली करी आपके एलर्जी कारण से हटाई गई है। आप चेट्टीनाड चिकन, ग्रिल्ड चिकन बाउल या कुंग पाओ चिकन ट्राई कर सकते हैं।",
+   "tool_calls": 2,
+   "seconds": [
+    5.788
+   ],
+   "first_word_seconds": [
+    5.65
+   ],
+   "cost_usd": 0.000207
+  },
+  {
+   "id": "H12",
+   "category": "hinglish",
+   "turns": [
+    "butter chicken chahiye",
+    "do kar do"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Your butter chicken has been updated to 2 pieces, total ₹876, and will arrive in about 50–69 minutes. Shall I place the order?",
+   "tool_calls": 6,
+   "seconds": [
+    5.816,
+    5.324
+   ],
+   "first_word_seconds": [
+    5.781,
+    5.323
+   ],
+   "cost_usd": 0.00042
+  },
+  {
+   "id": "H13",
+   "category": "hinglish",
+   "turns": [
+    "butter chicken chahiye",
+    "kuch aur sasta hai kya?"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Maine Butter Chicken (Special) ko Butter Chicken (Regular) se replace kar diya hai – ab aapko ₹186 kam lag rahe hain, total ₹327 hain aur delivery 36-48 minute me ho jayegi. Kya aap is order ko confirm karna chahenge?",
+   "tool_calls": 7,
+   "seconds": [
+    6.032,
+    4.923
+   ],
+   "first_word_seconds": [
+    5.917,
+    4.865
+   ],
+   "cost_usd": 0.000645
+  },
+  {
+   "id": "H14",
+   "category": "hindi",
+   "turns": [
+    "butter chicken chahiye",
+    "इससे सस्ता कुछ है?"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "हमने Butter Chicken (Special) को जोड़ा है, जिससे आप ₹186 कम देते हैं; कुल ₹327 है, डिलीवरी 36-48 मिनट में होगी। क्या आप ऑर्डर देना चाहेंगे?",
+   "tool_calls": 7,
+   "seconds": [
+    5.932,
+    4.668
+   ],
+   "first_word_seconds": [
+    5.84,
+    4.611
+   ],
+   "cost_usd": 0.000445
+  },
+  {
+   "id": "H15",
+   "category": "hinglish",
+   "turns": [
+    "butter chicken chahiye",
+    "haan mangwa do"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Done! Dragon Express 9 has your order. I'll keep you posted here as it moves.",
+   "tool_calls": 4,
+   "seconds": [
+    5.123,
+    1.738
+   ],
+   "first_word_seconds": [
+    4.887,
+    1.738
+   ],
+   "cost_usd": 0.00038
+  },
+  {
+   "id": "H16",
+   "category": "hindi",
+   "turns": [
+    "butter chicken chahiye",
+    "हाँ, भेज दो"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Done! Dragon Express 9 has your order. I'll keep you posted here as it moves.",
+   "tool_calls": 4,
+   "seconds": [
+    4.399,
+    2.165
+   ],
+   "first_word_seconds": [
+    4.391,
+    2.165
+   ],
+   "cost_usd": 0.000166
+  },
+  {
+   "id": "H17",
+   "category": "hinglish",
+   "turns": [
+    "butter chicken chahiye",
+    "nahi rehne do",
+    "haan"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Great, the Butter Chicken (Special) is ready in your cart for ₹513 with fees, delivery in about 54-75 minutes. Would you like to place the order?",
+   "tool_calls": 6,
+   "seconds": [
+    5.374,
+    0.029,
+    3.844
+   ],
+   "first_word_seconds": [
+    5.356,
+    0.029,
+    3.842
+   ],
+   "cost_usd": 0.000413
+  },
+  {
+   "id": "H18",
+   "category": "hinglish",
+   "turns": [
+    "butter chicken chahiye",
+    "ruko, abhi mat bhejna"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "How many Butter Chicken (Special)?",
+   "tool_calls": 4,
+   "seconds": [
+    5.414,
+    1.23
+   ],
+   "first_word_seconds": [
+    5.345,
+    1.23
+   ],
+   "cost_usd": 0.000299
+  },
+  {
+   "id": "H19",
+   "category": "hindi",
+   "turns": [
+    "butter chicken chahiye",
+    "yes मत करो"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "No problem, I haven't ordered anything. Your cart is still here if you want to change something.",
+   "tool_calls": 3,
+   "seconds": [
+    2.909,
+    0.01
+   ],
+   "first_word_seconds": [
+    2.794,
+    0.01
+   ],
+   "cost_usd": 0.000186
+  },
+  {
+   "id": "H20",
+   "category": "hinglish",
+   "turns": [
+    "butter chicken chahiye",
+    "haan par ek aur add karo"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Butter Chicken (Special) ka total ₹513 hai aur delivery 54-75 minute mein aayegi. Kya aap order place karna chahenge?",
+   "tool_calls": 6,
+   "seconds": [
+    2.903,
+    2.673
+   ],
+   "first_word_seconds": [
+    2.746,
+    2.638
+   ],
+   "cost_usd": 0.000685
+  }
+ ]
+}

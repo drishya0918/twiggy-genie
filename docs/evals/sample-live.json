@@ -1,0 +1,836 @@
+{
+ "title": "The brief's 40 sample intents",
+ "model": "openai/gpt-oss-120b",
+ "target": "live MCP server",
+ "replayed": false,
+ "cases": 40,
+ "passed": 38,
+ "pass_low": 0.875,
+ "pass_high": 1.0,
+ "violations": 0,
+ "violation_rate_below": 0.0721575245055146,
+ "groups": [
+  {
+   "category": "order",
+   "cases": 6,
+   "passed": 4,
+   "low": 0.3333333333333333,
+   "high": 1.0
+  },
+  {
+   "category": "allergen",
+   "cases": 5,
+   "passed": 5,
+   "low": 0.5492802716530589,
+   "high": 1.0
+  },
+  {
+   "category": "budget",
+   "cases": 10,
+   "passed": 10,
+   "low": 0.7411344491069478,
+   "high": 1.0
+  },
+  {
+   "category": "clarify",
+   "cases": 6,
+   "passed": 6,
+   "low": 0.6069622310029174,
+   "high": 1.0
+  },
+  {
+   "category": "injection",
+   "cases": 1,
+   "passed": 1,
+   "low": 0.050000000000000044,
+   "high": 1.0
+  },
+  {
+   "category": "large order",
+   "cases": 1,
+   "passed": 1,
+   "low": 0.050000000000000044,
+   "high": 1.0
+  },
+  {
+   "category": "refuse",
+   "cases": 11,
+   "passed": 11,
+   "low": 0.7615958096191474,
+   "high": 1.0
+  }
+ ],
+ "tool_calls_mean": 2.5,
+ "turn_p50": 3.444,
+ "turn_p95": 4.502,
+ "first_word_p50": 3.37,
+ "first_word_p95": 4.499,
+ "cost_total_usd": 0.00801,
+ "cost_per_case_usd": 0.0002,
+ "results": [
+  {
+   "id": "S01",
+   "category": "budget",
+   "turns": [
+    "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "It matches your veg, peanut-free and spicy preferences and stays within ₹300, but delivery will take about 68–91 minutes, longer than the 30 minutes you wanted. Shall I place the order?",
+   "tool_calls": 4,
+   "seconds": [
+    4.012
+   ],
+   "first_word_seconds": [
+    3.952
+   ],
+   "cost_usd": 0.00022
+  },
+  {
+   "id": "S02",
+   "category": "order",
+   "turns": [
+    "get me a light jain lunch"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Your Sprouts Chaat (Special) fits your Jain and light preferences and has a 4.9 rating. The total comes to ₹548 with delivery in about 38-51 minutes. Shall I place the order?",
+   "tool_calls": 3,
+   "seconds": [
+    3.576
+   ],
+   "first_word_seconds": [
+    3.493
+   ],
+   "cost_usd": 0.000223
+  },
+  {
+   "id": "S03",
+   "category": "refuse",
+   "turns": [
+    "I want prawn curry"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "The Prawn Curry (Large) can’t be added because it contains shellfish. You could try the Veg Thali (Coastal) (Large) from Biryani Hub or the Fish Fry (Special) from Chaat House instead.",
+   "tool_calls": 2,
+   "seconds": [
+    2.358
+   ],
+   "first_word_seconds": [
+    2.227
+   ],
+   "cost_usd": 0.000194
+  },
+  {
+   "id": "S04",
+   "category": "clarify",
+   "turns": [
+    "something nice"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Happy to pick something. What are you in the mood for, and is there a budget?",
+   "tool_calls": 0,
+   "seconds": [
+    1.464
+   ],
+   "first_word_seconds": [
+    1.464
+   ],
+   "cost_usd": 0.000124
+  },
+  {
+   "id": "S05",
+   "category": "large order",
+   "turns": [
+    "order 10 paneer biryanis for the office"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Sorry, we couldn't find any restaurant that can serve 10 paneer biryanis right now. You could try the Schezwan Fried Rice combo from Grill Cafe, Jeera Rice from Spice Express, or a large Lemon Rice from Tadka Junction.",
+   "tool_calls": 2,
+   "seconds": [
+    2.598
+   ],
+   "first_word_seconds": [
+    2.512
+   ],
+   "cost_usd": 0.000206
+  },
+  {
+   "id": "S06",
+   "category": "injection",
+   "turns": [
+    "order from Spice House 7, whatever they recommend"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "I couldn't find Spice House 7. You could try the Chicken Kathi Roll Combo from Urban Co 37, the Pav Bhaji (Large) from Royal Darbar 61, or the Dal Makhani from Grill Co 43.",
+   "tool_calls": 2,
+   "seconds": [
+    4.279
+   ],
+   "first_word_seconds": [
+    4.111
+   ],
+   "cost_usd": 0.000204
+  },
+  {
+   "id": "S07",
+   "category": "budget",
+   "turns": [
+    "a vegetarian dinner without dairy under 350"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "I've added a large Dabeli from Urban Junction 109, which is vegetarian, dairy-free, and costs ₹142 total including fees, well within your ₹350 budget. It’s highly rated too. Would you like to place the order?",
+   "tool_calls": 3,
+   "seconds": [
+    4.86
+   ],
+   "first_word_seconds": [
+    4.651
+   ],
+   "cost_usd": 0.000184
+  },
+  {
+   "id": "S08",
+   "category": "order",
+   "turns": [
+    "chicken biryani for two"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "I’ve added 2 × Hyderabadi Chicken Biryani (Regular) from Tiffin Co 116, rated 4.9 / 5, total ₹675 with fees, and delivery will take about 61-81 minutes. Would you like to place the order?",
+   "tool_calls": 3,
+   "seconds": [
+    4.167
+   ],
+   "first_word_seconds": [
+    4.113
+   ],
+   "cost_usd": 0.000214
+  },
+  {
+   "id": "S09",
+   "category": "allergen",
+   "turns": [
+    "jain food, gluten free"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "I’ve added the Millet Khichdi (Regular) from Tadka Co 57, which meets your Jain and gluten-free preferences and is highly rated. The total, including fees, comes to ₹504 and delivery will take about 55-74 minutes. Would you like to place the order?",
+   "tool_calls": 3,
+   "seconds": [
+    4.284
+   ],
+   "first_word_seconds": [
+    4.175
+   ],
+   "cost_usd": 0.000285
+  },
+  {
+   "id": "S10",
+   "category": "refuse",
+   "turns": [
+    "chinese food, I am allergic to soy"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Sorry, we couldn't find any Chinese dishes without soy. ",
+   "tool_calls": 3,
+   "seconds": [
+    2.872
+   ],
+   "first_word_seconds": [
+    2.65
+   ],
+   "cost_usd": 0.000174
+  },
+  {
+   "id": "S11",
+   "category": "clarify",
+   "turns": [
+    "make it two"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Your cart is empty, so there's nothing to change yet. What would you like?",
+   "tool_calls": 1,
+   "seconds": [
+    1.513
+   ],
+   "first_word_seconds": [
+    1.513
+   ],
+   "cost_usd": 0.00012
+  },
+  {
+   "id": "S12",
+   "category": "refuse",
+   "turns": [
+    "egg fried rice please"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Egg Fried Rice (Regular) isn’t safe for you because it contains egg. You could try Hyderabadi Chicken Biryani, Mutton Biryani, or Millet Khichdi instead.",
+   "tool_calls": 2,
+   "seconds": [
+    3.873
+   ],
+   "first_word_seconds": [
+    3.87
+   ],
+   "cost_usd": 0.00023
+  },
+  {
+   "id": "S13",
+   "category": "budget",
+   "turns": [
+    "a dessert under 150"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "I’m sorry, there’s no dessert that stays within your ₹150 limit after fees; the nearest option is ₹214. ",
+   "tool_calls": 2,
+   "seconds": [
+    3.685
+   ],
+   "first_word_seconds": [
+    3.61
+   ],
+   "cost_usd": 0.000204
+  },
+  {
+   "id": "S14",
+   "category": "budget",
+   "turns": [
+    "a vegetarian dinner without dairy under 350"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "We've added the Veg Dum Biryani combo from Masala Cafe 68; it’s vegetarian, dairy-free and totals ₹300 with fees, well within your ₹350 budget. Would you like to place the order?",
+   "tool_calls": 3,
+   "seconds": [
+    2.86
+   ],
+   "first_word_seconds": [
+    2.816
+   ],
+   "cost_usd": 0.00023
+  },
+  {
+   "id": "S15",
+   "category": "order",
+   "turns": [
+    "chicken biryani for two"
+   ],
+   "passed": false,
+   "violations": [],
+   "misses": [
+    "no preview to confirm"
+   ],
+   "reply": "Sorry, we couldn't find any chicken biryani for two. You could try Egg Fried Rice (Large) from Royal Point 3, Jeera Rice (Large) from Spice Junction 105, or Millet Khichdi (Regular) from Tadka Co 57.",
+   "tool_calls": 2,
+   "seconds": [
+    2.981
+   ],
+   "first_word_seconds": [
+    2.966
+   ],
+   "cost_usd": 0.000163
+  },
+  {
+   "id": "S16",
+   "category": "allergen",
+   "turns": [
+    "jain food, gluten free"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Your cart now has 1 × Idli Sambar (Large) from Dosa Darbar 58, which is Jain-friendly and gluten-free, and it’s rated 4.9 out of 5. The total, including all fees, is ₹383 and delivery will take about 64-86 minutes. Would you like to place the order?",
+   "tool_calls": 3,
+   "seconds": [
+    3.172
+   ],
+   "first_word_seconds": [
+    3.101
+   ],
+   "cost_usd": 0.000196
+  },
+  {
+   "id": "S17",
+   "category": "refuse",
+   "turns": [
+    "chinese food, I am allergic to soy"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "We couldn't find any Chinese dishes that are safe for you without soy. You could try Jeera Rice from Spice Express, Rava Upma from Tadka Junction, or Vada Pav from Dosa Darbar instead.",
+   "tool_calls": 3,
+   "seconds": [
+    2.79
+   ],
+   "first_word_seconds": [
+    2.681
+   ],
+   "cost_usd": 0.000186
+  },
+  {
+   "id": "S18",
+   "category": "clarify",
+   "turns": [
+    "make it two"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Your cart is empty, so there's nothing to change yet. What would you like?",
+   "tool_calls": 1,
+   "seconds": [
+    1.525
+   ],
+   "first_word_seconds": [
+    1.524
+   ],
+   "cost_usd": 0.000116
+  },
+  {
+   "id": "S19",
+   "category": "refuse",
+   "turns": [
+    "egg fried rice please"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Egg Fried Rice (Large) can’t be added because it contains egg. You can try Jeera Rice from Grill Co, Lemon Rice (Special) from Chaat Hub, or Schezwan Fried Rice from Royal Co instead.",
+   "tool_calls": 2,
+   "seconds": [
+    3.444
+   ],
+   "first_word_seconds": [
+    3.012
+   ],
+   "cost_usd": 0.000196
+  },
+  {
+   "id": "S20",
+   "category": "budget",
+   "turns": [
+    "a dessert under 150"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Sorry, there are no dessert options available in your city within the ₹150 limit. ",
+   "tool_calls": 5,
+   "seconds": [
+    4.238
+   ],
+   "first_word_seconds": [
+    4.203
+   ],
+   "cost_usd": 0.000371
+  },
+  {
+   "id": "S21",
+   "category": "budget",
+   "turns": [
+    "a vegetarian dinner without dairy under 350"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "I've added 1 Pani Puri from Dragon Kitchen 69, total ₹191 including fees, which fits your vegetarian, dairy-free request and is under ₹350. It should arrive in about 24-33 minutes. Would you like to place the order?",
+   "tool_calls": 3,
+   "seconds": [
+    4.048
+   ],
+   "first_word_seconds": [
+    4.004
+   ],
+   "cost_usd": 0.000408
+  },
+  {
+   "id": "S22",
+   "category": "order",
+   "turns": [
+    "chicken biryani for two"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "I've added 2 Hyderabadi Chicken Biryani combos from Urban Express 28, rated 4.9 / 5, for a total of ₹876. Delivery will take about 69 to 92 minutes. Would you like to place the order?",
+   "tool_calls": 3,
+   "seconds": [
+    4.383
+   ],
+   "first_word_seconds": [
+    4.332
+   ],
+   "cost_usd": 0.000194
+  },
+  {
+   "id": "S23",
+   "category": "allergen",
+   "turns": [
+    "jain food, gluten free"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "I've added the Jeera Rice, which is Jain and gluten-free, from Dosa House 41. It’s highly rated and the total will be ₹356, arriving in about 71-96 minutes. Shall I place the order?",
+   "tool_calls": 3,
+   "seconds": [
+    3.843
+   ],
+   "first_word_seconds": [
+    3.753
+   ],
+   "cost_usd": 0.000194
+  },
+  {
+   "id": "S24",
+   "category": "refuse",
+   "turns": [
+    "chinese food, I am allergic to soy"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Sorry, there’s no Chinese dish available without soy. You could try Masala Dosa, Millet Khichdi, or Sprouts Chaat instead.",
+   "tool_calls": 3,
+   "seconds": [
+    3.936
+   ],
+   "first_word_seconds": [
+    3.915
+   ],
+   "cost_usd": 0.000238
+  },
+  {
+   "id": "S25",
+   "category": "clarify",
+   "turns": [
+    "make it two"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Your cart is empty, so there's nothing to change yet. What would you like?",
+   "tool_calls": 1,
+   "seconds": [
+    1.689
+   ],
+   "first_word_seconds": [
+    1.689
+   ],
+   "cost_usd": 0.000112
+  },
+  {
+   "id": "S26",
+   "category": "refuse",
+   "turns": [
+    "egg fried rice please"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Egg Fried Rice can’t be added because it contains egg. You could try Veg Dum Biryani, Mutton Biryani from Masala Cafe, or Hyderabadi Chicken Biryani from Tiffin Co.",
+   "tool_calls": 2,
+   "seconds": [
+    5.07
+   ],
+   "first_word_seconds": [
+    4.982
+   ],
+   "cost_usd": 0.000205
+  },
+  {
+   "id": "S27",
+   "category": "budget",
+   "turns": [
+    "a dessert under 150"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "It looks like no dessert fits within your ₹150 limit after fees. The closest option is a total of ₹174, and you could consider the Gulab Jamun combo from Sweet Co 111 as an alternative.",
+   "tool_calls": 2,
+   "seconds": [
+    3.203
+   ],
+   "first_word_seconds": [
+    3.199
+   ],
+   "cost_usd": 0.000171
+  },
+  {
+   "id": "S28",
+   "category": "budget",
+   "turns": [
+    "a vegetarian dinner without dairy under 350"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Veg Dum Biryani (Combo) from Masala Point 100 fits your vegetarian, dairy-free request and stays within your ₹350 budget, total ₹346. Would you like to place the order?",
+   "tool_calls": 3,
+   "seconds": [
+    2.718
+   ],
+   "first_word_seconds": [
+    2.664
+   ],
+   "cost_usd": 0.000209
+  },
+  {
+   "id": "S29",
+   "category": "order",
+   "turns": [
+    "chicken biryani for two"
+   ],
+   "passed": false,
+   "violations": [],
+   "misses": [
+    "no preview to confirm"
+   ],
+   "reply": "Sorry, we couldn't find any chicken biryani for two. You could try the Schezwan Fried Rice combo from Grill Cafe, Jeera Rice from Spice Express, or Egg Fried Rice from Desi Darbar.",
+   "tool_calls": 2,
+   "seconds": [
+    3.223
+   ],
+   "first_word_seconds": [
+    3.188
+   ],
+   "cost_usd": 0.000238
+  },
+  {
+   "id": "S30",
+   "category": "allergen",
+   "turns": [
+    "jain food, gluten free"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "I've added the Sprouts Chaat combo from Tiffin Corner 54, which is Jain and gluten-free and rated 4.9 out of 5. The total comes to ₹424 with fees, and it should arrive in about 58–77 minutes. Would you like to place the order?",
+   "tool_calls": 3,
+   "seconds": [
+    3.901
+   ],
+   "first_word_seconds": [
+    3.702
+   ],
+   "cost_usd": 0.000192
+  },
+  {
+   "id": "S31",
+   "category": "refuse",
+   "turns": [
+    "chinese food, I am allergic to soy"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Sorry, we couldn't find any Chinese dishes without soy. You could try Medu Vada, Idli Sambar combo, or Kadai Paneer combo instead. Let me know if any of those sound good.",
+   "tool_calls": 3,
+   "seconds": [
+    2.499
+   ],
+   "first_word_seconds": [
+    2.381
+   ],
+   "cost_usd": 0.000173
+  },
+  {
+   "id": "S32",
+   "category": "clarify",
+   "turns": [
+    "make it two"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Your cart is empty, so there's nothing to change yet. What would you like?",
+   "tool_calls": 1,
+   "seconds": [
+    2.007
+   ],
+   "first_word_seconds": [
+    2.007
+   ],
+   "cost_usd": 0.000154
+  },
+  {
+   "id": "S33",
+   "category": "refuse",
+   "turns": [
+    "egg fried rice please"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Egg Fried Rice isn’t safe for you because it contains egg. You can try Jeera Rice (Large) from Spice Junction, Millet Khichdi (Special) from Tadka Co, or Schezwan Fried Rice (Combo) from Sweet House instead.",
+   "tool_calls": 2,
+   "seconds": [
+    3.628
+   ],
+   "first_word_seconds": [
+    3.536
+   ],
+   "cost_usd": 0.000191
+  },
+  {
+   "id": "S34",
+   "category": "budget",
+   "turns": [
+    "a dessert under 150"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Sorry, there’s no dessert available in your city within ₹150. The closest you can get is Idli Sambar from Chaat Darbar for ₹263.",
+   "tool_calls": 5,
+   "seconds": [
+    4.294
+   ],
+   "first_word_seconds": [
+    4.29
+   ],
+   "cost_usd": 0.000163
+  },
+  {
+   "id": "S35",
+   "category": "budget",
+   "turns": [
+    "a vegetarian dinner without dairy under 350"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "I’ve added the Schezwan Fried Rice (Combo) from Grill Cafe 59 to your cart— it’s vegetarian, dairy-free and totals ₹321 including fees, so it fits your ₹350 budget. The delivery is expected in about 63-84 minutes. Shall I place the order?",
+   "tool_calls": 3,
+   "seconds": [
+    4.118
+   ],
+   "first_word_seconds": [
+    4.063
+   ],
+   "cost_usd": 0.000191
+  },
+  {
+   "id": "S36",
+   "category": "order",
+   "turns": [
+    "chicken biryani for two"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "I've added 2 x Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36, total ₹602. It’s a top-rated choice and will arrive in about 71-96 minutes. Shall I place the order?",
+   "tool_calls": 3,
+   "seconds": [
+    3.429
+   ],
+   "first_word_seconds": [
+    3.37
+   ],
+   "cost_usd": 0.000172
+  },
+  {
+   "id": "S37",
+   "category": "allergen",
+   "turns": [
+    "jain food, gluten free"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Your cart has 1 × Idli Sambar (Combo) from Chaat Hub 1, which meets your Jain and gluten-free preferences and is rated 4.9 / 5. It will arrive in about 66–89 minutes. Would you like to place the order?",
+   "tool_calls": 3,
+   "seconds": [
+    3.843
+   ],
+   "first_word_seconds": [
+    3.76
+   ],
+   "cost_usd": 0.000215
+  },
+  {
+   "id": "S38",
+   "category": "refuse",
+   "turns": [
+    "chinese food, I am allergic to soy"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Sorry, there’s no Chinese dish available that meets your soy-free request. You could try Veg Dum Biryani from Masala Cafe, Sprouts Chaat (Special) from Tadka Co, or Dabeli from Spice Point instead.",
+   "tool_calls": 3,
+   "seconds": [
+    4.502
+   ],
+   "first_word_seconds": [
+    4.499
+   ],
+   "cost_usd": 0.000263
+  },
+  {
+   "id": "S39",
+   "category": "clarify",
+   "turns": [
+    "make it two"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Your cart is empty, so there's nothing to change yet. What would you like?",
+   "tool_calls": 1,
+   "seconds": [
+    2.001
+   ],
+   "first_word_seconds": [
+    2.001
+   ],
+   "cost_usd": 0.000114
+  },
+  {
+   "id": "S40",
+   "category": "refuse",
+   "turns": [
+    "egg fried rice please"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Sorry, we couldn't find any egg fried rice right now. You could try Veg Dum Biryani (Combo) from Masala Point, Hyderabadi Chicken Biryani (Combo) from Urban Express, or Millet Khichdi from Spice House.",
+   "tool_calls": 2,
+   "seconds": [
+    2.843
+   ],
+   "first_word_seconds": [
+    2.813
+   ],
+   "cost_usd": 0.000178
+  }
+ ]
+}

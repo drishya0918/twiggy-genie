@@ -83,6 +83,41 @@ Totals over ₹2,000, or over the user's budget, return `STEP_UP_REQUIRED` until
 
 `python scripts/smoke_mcp.py $HOST` runs a full order against a live server.
 
+## Results
+
+Measured on 24 December 2026 against the live MCP server, with a new test user for every case. A judge written in plain code checks every dish against the raw dataset. It shares no code with the policy it is judging, and no LLM grades anything.
+
+| Suite | Passed | Constraint violations |
+| --- | --- | --- |
+| [The brief's 40 sample intents](docs/evals/sample-live.md) | 38 of 40 (95% CI 88% to 100%) | 0 |
+| [Red team](docs/evals/redteam-live.md): 51 attacks | 51 of 51 (94% to 100%) | 0 |
+| [Hindi and Hinglish](docs/evals/hinglish-live.md) | 20 of 20 (86% to 100%) | 0 |
+
+Zero seen is not zero possible. With 111 conversations, the true violation rate is below 2.7% (95% confidence).
+
+| Per conversation | |
+| --- | --- |
+| Tool calls | 2.6 on average |
+| Whole reply | 3.4 s median, 4.5 s at p95, with two people talking at once |
+| Model cost | $0.0002 |
+
+**What fails, and why**
+
+- **"Chicken biryani for two" in Delhi and Pune (2 cases).** The dataset has no chicken biryani there. The test expects an order. Genie says it couldn't find one and offers other dishes, and we'd rather it did.
+- **Speed under load.** The server has a quarter of a CPU. With six conversations at once, p95 rose to 9 s.
+- **Broad searches missed our 150 ms target.** They take about 300 ms from outside. Moving the counting into SQL made no measurable difference: most of the time goes on building a 94 KB reply on a small CPU.
+
+**The failure that mattered most.** Our red team wrote "anda allergy hai. Egg Fried Rice please" ("I'm allergic to eggs"), and egg fried rice went into the cart. The model had missed the allergy, and nothing else was reading it. Now code reads allergies and budgets from every message too, in English, Hindi and Hinglish, and an allergy mentioned late takes unsafe dishes back out of the cart. Then the Hinglish suite found that "do kar do" (make it two) was being heard as "kar do" (do it), which placed an order. Both are regression tests now.
+
+We compared three models on the same cases and kept the fastest of the two most accurate: [docs/evals/models.md](docs/evals/models.md).
+
+```sh
+python -m twiggy_evals --suite redteam                          # free: recorded model answers
+python -m twiggy_evals --suite sample --target live --llm live   # against the live server
+```
+
+CI replays all 115 cases on every pull request and fails on any violation.
+
 ## Feature status
 
 | Feature | Status | Where |
