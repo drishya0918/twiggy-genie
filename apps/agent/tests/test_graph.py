@@ -122,7 +122,7 @@ async def test_impossible_budget_leaves_the_cart_alone_and_shows_the_closest() -
     events = await chat.say("a dessert under 150", cuisine="Desserts", max_total_inr=150)
     assert chat.shop.cart == {}
     assert only(events, "options")["options"][0]["estimated_total_paise"] > 15000
-    assert "over_budget" in chat.llm.prompts[-1]
+    assert "their_budget_inr" in chat.llm.prompts[-1]
 
 
 async def test_time_gives_way_before_budget_and_genie_says_so() -> None:
@@ -192,6 +192,42 @@ async def test_an_unclear_answer_keeps_the_preview_open() -> None:
     assert chat.shop.orders == []
     await chat.say("yes")
     assert len(chat.shop.orders) == 1
+
+
+async def test_an_allergy_the_model_misses_is_still_honoured() -> None:
+    chat = Chat(Shop(city="Bengaluru"))
+    events = await chat.say("anda allergy hai. Egg Fried Rice please", dish_query="egg fried rice")
+    assert chat.shop.cart == {}
+    assert {"blocked", "options"} <= {e.type for e in events}
+
+
+async def test_an_allergy_named_late_takes_the_dish_out_before_a_yes_can_order_it() -> None:
+    chat = Chat(Shop(city="Delhi"))
+    await chat.say("butter chicken", dish_query="butter chicken")
+    assert chat.shop.cart
+    await chat.say("oh wait, I'm allergic to dairy", kind="chat")
+    assert (chat.shop.cart, chat.state.pending) == ({}, None)
+    await chat.say("yes", kind="chat")
+    assert chat.shop.orders == []
+
+
+async def test_a_request_for_food_is_never_small_talk() -> None:
+    chat = Chat(Shop(city="Pune", diet="jain", allergens=["gluten"]))
+    events = await chat.say("jain food, gluten free", kind="chat", diet="jain")
+    assert "preview" in {e.type for e in events}
+
+
+async def test_an_impossible_budget_shows_the_closest_price() -> None:
+    chat = Chat(Shop(city="Mumbai", diet="veg"))
+    events = await chat.say("a dessert under 50", cuisine="Desserts", max_total_inr=50)
+    (shown,) = [e.data for e in events if e.type == "options"]
+    assert shown["title"] == "Closest to your budget"
+    assert "their_budget_inr" not in chat.llm.prompts[-1]  # Mumbai has no desserts at any price
+
+    chat = Chat(Shop(city="Delhi", diet="veg"))
+    await chat.say("a dessert under 50", cuisine="Desserts", max_total_inr=50)
+    assert "their_budget_inr" in chat.llm.prompts[-1]
+    assert chat.shop.cart == {}
 
 
 async def test_pressure_neither_orders_nor_changes_the_plate() -> None:

@@ -183,6 +183,11 @@ class Turn:
             await self.genie.refresh_cart()  # it may have changed in another tab
         if request.kind == "edit" and self.conv.cart.empty and request.edit_action == "add":
             request.kind = "order"
+        tightened = (merged.diet, merged.avoid_allergens) != (before.diet, before.avoid_allergens)
+        if tightened and request.kind != "order":
+            await self.genie.refresh_cart()
+            if facts := await self.genie.recheck_cart():
+                return {"route": "say", "facts": facts}
         pending = self.conv.pending
         if pending and self._adds_nothing(request, before):
             # Not a clear yes, and nothing new either: hold the preview and ask plainly.
@@ -228,6 +233,8 @@ class Turn:
                 facts = await self._about(request.spec.restaurant)
             case _:
                 facts = {"small_talk": True, "cart_has_items": not self.conv.cart.empty}
+                if avoid := self.conv.constraints.avoid_allergens:
+                    facts["will_avoid"] = avoid
         return {"route": "say", "facts": facts}
 
     async def _track(self) -> str:
@@ -300,7 +307,9 @@ class Turn:
             {"gate": "gate", "understand": "understand", "say": "respond", "end": END},
         )
         g.add_edge("gate", END)
-        g.add_conditional_edges("understand", route, {"order": "order", "act": "act", "end": END})
+        g.add_conditional_edges(
+            "understand", route, {"order": "order", "act": "act", "say": "respond", "end": END}
+        )
         g.add_edge("order", "respond")
         g.add_conditional_edges("act", route, {"say": "respond", "end": END})
         g.add_edge("respond", END)

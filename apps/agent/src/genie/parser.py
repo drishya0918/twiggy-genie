@@ -9,6 +9,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, ValidationError
 
+from genie.allergy_words import stated_allergens
 from genie.llm import LLM, ChatMessages
 from genie.spec import ConstraintSpec, Cuisine, DietWord, Spice
 from genie.state import ConversationState
@@ -193,8 +194,23 @@ def count_in(text: str) -> int | None:
     return counts.pop() if len(counts) == 1 and max(counts) <= 20 and min(counts) >= 1 else None
 
 
+_HUNGRY = re.compile(
+    r"\b(food|khana|eat|meal|breakfast|lunch|dinner|snack|hungry|bhook|order)\b", re.I
+)
+
+
+def _wants_food(spec: ConstraintSpec, text: str) -> bool:
+    asked = spec.names_food or spec.max_total_inr or spec.spice or spec.light or spec.party_size
+    return bool(asked or (spec.diet and _HUNGRY.search(text)))
+
+
 async def parse_turn(llm: LLM, state: ConversationState, text: str) -> Request:
     request = validate(await llm.parse("parse", _context(state, text), ParsedTurn))
+    # The model proposes, code adds what it missed. Neither can take an allergy away.
+    heard = {*request.spec.avoid_allergens, *stated_allergens(text)}
+    request.spec.avoid_allergens = sorted(heard)
+    if request.kind == "chat" and _wants_food(request.spec, text):
+        request.kind = "order"  # "jain food, gluten free" is not small talk
     if request.edit_action in ("set_quantity", "add") and request.spec.quantity is None:
         request.spec.quantity = count_in(text)  # the model sometimes leaves it out
     return request

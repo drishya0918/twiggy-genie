@@ -130,6 +130,15 @@ class Genie:
         )
         return [v.message for v in decide(self._chat_profile(), facts).violations]
 
+    def _unsafe_in_chat(self, found: dict[str, Any], spec: ConstraintSpec) -> dict[str, Any] | None:
+        """The dish they named, when only something said in chat rules it out."""
+        for restaurant in found["restaurants"]:
+            for d in restaurant["suggested_dishes"]:
+                named = spec.dish_query and matches_query(spec.dish_query, d["name"])
+                if named and self._safe_in_chat(d):
+                    return {**d, "id": d["dish_id"]}
+        return None
+
     async def _search(self, spec: ConstraintSpec, **overrides: Any) -> dict[str, Any]:
         low, high = spec.spice_range
         args: dict[str, Any] = {
@@ -239,6 +248,33 @@ class Genie:
         plans = self._top(pool, spec.units, spec.max_total_inr)
         return self._show_options(plans, "Safe options for you")
 
+    async def recheck_cart(self) -> Facts:
+        """The person just named a new limit. Anything already chosen must meet it too."""
+        cart = self.state.cart
+        if cart.empty or not cart.restaurant_id:
+            return {}
+        menu = await self.tools("get_menu", restaurant_id=cart.restaurant_id)
+        dishes = {d["id"]: d for d in menu["dishes"]}
+        unsafe = [
+            dishes[line.dish_id]
+            for line in cart.lines
+            if line.dish_id in dishes and self._safe_in_chat(dishes[line.dish_id])
+        ]
+        if not unsafe:
+            return {}
+        self.state.pending = None
+        facts: Facts = {"blocked": []}
+        for dish in unsafe:
+            facts["blocked"] += self._blocked(dish)["blocked"]
+            await self._set(dish["id"], 0)
+        facts["taken_out_of_cart"] = [d["name"] for d in unsafe]
+        if not self.state.cart.empty:
+            return {**facts, **await self.preview()}
+        name = base_name(unsafe[0]["name"])
+        wanted = self.state.constraints.model_copy(update={"dish_query": name})
+        facts["alternatives"] = await self._alternatives(wanted, name)
+        return facts
+
     async def order(self, spec: ConstraintSpec) -> Facts:
         self.state.pending = None
         facts: Facts = {"asked_for": spec.model_dump(exclude_defaults=True)}
@@ -264,12 +300,17 @@ class Genie:
             if blocked:
                 self.emit(Event(type="blocked", data={"dishes": found["blocked_matches"]}))
                 facts["blocked"] = blocked[:1]
+            elif dish := self._unsafe_in_chat(found, spec):
+                facts |= self._blocked({**dish, "verdict": {"violations": []}})
+                blocked = facts["blocked"]
             elif spec.restaurant:
                 facts["restaurant_not_found"] = spec.restaurant
             else:
                 facts["nothing_found"] = True
             avoid = base_name(blocked[0]["dish"]) if blocked else ""
             facts["alternatives"] = await self._alternatives(spec, avoid)
+            if spec.max_total_inr and not facts["alternatives"]:
+                facts |= await self._over_budget(spec)
             return facts
 
         variety = bool(spec.party_size) and not spec.dish_query
@@ -291,7 +332,17 @@ class Genie:
                 return {**facts, **await self.preview()}
             margin += rupees(excess)  # our estimate was a little low: aim lower once
 
-        facts["over_budget"] = {"their_budget_inr": limit}
+        return {**facts, **await self._over_budget(spec)}
+
+    async def _over_budget(self, spec: ConstraintSpec) -> Facts:
+        """Nothing fits. Say so, and show the nearest price instead of a dead end."""
+        any_price = spec.model_copy(update={"max_total_inr": None, "max_eta_minutes": None})
+        pool = self._candidates(await self._search(any_price), any_price)
+        facts: Facts = {"over_budget": {"their_budget_inr": spec.max_total_inr}}
+        if not pool and spec.cuisine:
+            facts = {"none_in_this_city": spec.cuisine}
+            any_price = any_price.model_copy(update={"cuisine": None})
+            pool = self._candidates(await self._search(any_price), any_price)
         if best := cheapest(pool, units=spec.units):
             facts["closest_option_total_inr"] = rupees(best.total_paise)
             facts["alternatives"] = self._show_options([best], "Closest to your budget")
