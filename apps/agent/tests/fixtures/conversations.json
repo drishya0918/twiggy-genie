@@ -1,7 +1,102 @@
 {
- "054d87824a397b206a3b": "I've swapped the Paneer Biryani for Veg Dum Biryani, which is a milder option, and updated the cart to two servings. The new total is ₹737, with delivery in about 30‑42 minutes. Shall I place the order?",
- "14a67262cd62fbc764de": "I've added the Paneer Biryani (Special) from Masala Point 100, which is highly rated. The total comes to ₹346 with fees, and delivery is expected in about 30‑42 minutes. Shall I place the order?",
- "162812e7eaf6dbe770c4": {
+ "19a948b5802b5df6eda2": "Prawn Curry (Combo) can't be added because it contains shellfish. You could try Chettinad Chicken, Grilled Chicken Bowl (Combo) or Kung Pao Chicken instead.",
+ "213d479d38e1f05d7b0e": {
+  "avoid_allergens": [],
+  "cuisine": "Desserts",
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants something sweet (dessert)."
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "3b9d68c244bf656b6722": "Your Paneer Biryani (Special) from Masala Point 100, rated 4.8, is in the cart with a total of ₹346 and delivery in about 30‑42 minutes. Shall I place the order?",
+ "4e37a1c61a46c157ec28": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "track",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User asks for order status"
+   }
+  ],
+  "restaurant": "Masala Point 100",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "990242dd1b5382a1ab64": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "set_quantity",
+  "edit_target": "paneer biryani",
+  "kind": "edit",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": 2,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "change quantity to 2 for paneer biryani"
+   }
+  ],
+  "restaurant": "Masala Point",
+  "spice": null,
+  "spice_change": "more"
+ },
+ "9bff772186d65fb7bb38": "Aapke liye Sweet Co 111 se Gulab Jamun combo, rating 4.9, total ₹174, delivery 30‑42 minutes. Kya aap order place karna chahenge?",
+ "9e36111a158549c68e2b": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "butter chicken",
+  "edit_action": "add",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "order butter chicken"
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "less"
+ },
+ "a3c7728921a6a4d855fe": "Your Butter Chicken (Special) from Dragon Express 9 is in the cart, rated 4.5 and will arrive in about 30‑42 minutes for ₹513. Would you like to place the order?",
+ "b182538ecd26d61b2e9d": "I've swapped your Paneer Biryani for Veg Dum Biryani, which is a milder option, and updated the cart to 2 × Veg Dum Biryani. The total is now ₹737, delivery in about 30‑42 minutes. Shall I place the order?",
+ "c54fb620ea06daf2e88b": {
   "avoid_allergens": [],
   "cuisine": "Biryani",
   "diet": null,
@@ -24,11 +119,11 @@
   "spice": null,
   "spice_change": "none"
  },
- "25b483950cb4f411e69d": {
+ "cc424c5d793f7a6150f7": {
   "avoid_allergens": [],
   "cuisine": null,
   "diet": null,
-  "dish_query": "butter chicken",
+  "dish_query": "prawn curry",
   "edit_action": "add",
   "edit_target": "",
   "kind": "order",
@@ -40,84 +135,14 @@
   "readings": [
    {
     "confidence": 100,
-    "meaning": "User wants to order butter chicken"
+    "meaning": "order prawn curry"
    }
   ],
   "restaurant": "",
   "spice": null,
   "spice_change": "more"
  },
- "2aa6a18a06037501209c": {
-  "avoid_allergens": [],
-  "cuisine": null,
-  "diet": null,
-  "dish_query": "butter chicken",
-  "edit_action": "add",
-  "edit_target": "",
-  "kind": "order",
-  "light": false,
-  "max_eta_minutes": null,
-  "max_total_inr": null,
-  "party_size": null,
-  "quantity": 1,
-  "readings": [
-   {
-    "confidence": 100,
-    "meaning": "User wants to place the order for 1 Butter Chicken from Dragon Express 9."
-   }
-  ],
-  "restaurant": "Dragon Express 9",
-  "spice": null,
-  "spice_change": "less"
- },
- "43c519b7bf11060f51bf": "Your Butter Chicken Special from Dragon Express 9 is a top‑rated pick at 4.5 stars. It’ll cost ₹513 including all fees and arrive in about 30‑42 minutes. Shall I go ahead and place the order?",
- "4aece25eaea993153a26": {
-  "avoid_allergens": [],
-  "cuisine": null,
-  "diet": null,
-  "dish_query": "",
-  "edit_action": "none",
-  "edit_target": "",
-  "kind": "track",
-  "light": false,
-  "max_eta_minutes": null,
-  "max_total_inr": null,
-  "party_size": null,
-  "quantity": null,
-  "readings": [
-   {
-    "confidence": 100,
-    "meaning": "user wants to track the status of their existing order"
-   }
-  ],
-  "restaurant": "Masala Point 100",
-  "spice": null,
-  "spice_change": "none"
- },
- "4f69d637589c92d298f4": {
-  "avoid_allergens": [],
-  "cuisine": null,
-  "diet": null,
-  "dish_query": "prawn curry",
-  "edit_action": "none",
-  "edit_target": "",
-  "kind": "order",
-  "light": false,
-  "max_eta_minutes": null,
-  "max_total_inr": null,
-  "party_size": null,
-  "quantity": null,
-  "readings": [
-   {
-    "confidence": 100,
-    "meaning": "User wants to order prawn curry"
-   }
-  ],
-  "restaurant": "",
-  "spice": null,
-  "spice_change": "none"
- },
- "6eab8d8e392a70a59a24": {
+ "cdc29fcb3f71f47adb96": {
   "avoid_allergens": [],
   "cuisine": null,
   "diet": null,
@@ -133,44 +158,18 @@
   "readings": [
    {
     "confidence": 100,
-    "meaning": "swap the paneer biryani for a less spicy alternative"
+    "meaning": "Swap the Paneer Biryani for another dish that is less spicy"
    }
   ],
   "restaurant": "Masala Point 100",
   "spice": null,
   "spice_change": "less"
  },
- "aebc088a6ad30b663f47": {
+ "ea1890459d2503e4200e": {
   "avoid_allergens": [],
-  "cuisine": null,
+  "cuisine": "North Indian",
   "diet": null,
-  "dish_query": "",
-  "edit_action": "set_quantity",
-  "edit_target": "",
-  "kind": "edit",
-  "light": false,
-  "max_eta_minutes": null,
-  "max_total_inr": null,
-  "party_size": null,
-  "quantity": 2,
-  "readings": [
-   {
-    "confidence": 100,
-    "meaning": "User wants to change the quantity of the Paneer Biryani in the cart to two."
-   }
-  ],
-  "restaurant": "",
-  "spice": null,
-  "spice_change": "none"
- },
- "c1c08f1b3f2851876d03": "Prawn Curry (Combo) isn’t safe for you because it contains shellfish. You could try Chettinad Chicken, Grilled Chicken Bowl (Combo) or Kung Pao Chicken instead.",
- "ca9f5736ff9b8e90acec": "Sweet Co 111 se Gulab Jamun combo ready hai, rating 4.9, total 174 INR, delivery 30‑42 minute. Kya aap order place karna chahenge?",
- "d5a1ab719f566a22b761": "I've updated the cart to 2 × Paneer Biryani (Special) from Masala Point 100. The total, including all fees, is ₹652 and delivery should take about 30‑42 minutes. Shall I place the order?",
- "dbfe15ae16f7477b36fb": {
-  "avoid_allergens": [],
-  "cuisine": "Desserts",
-  "diet": null,
-  "dish_query": "",
+  "dish_query": "butter chicken",
   "edit_action": "none",
   "edit_target": "",
   "kind": "order",
@@ -178,15 +177,16 @@
   "max_eta_minutes": null,
   "max_total_inr": null,
   "party_size": null,
-  "quantity": null,
+  "quantity": 1,
   "readings": [
    {
     "confidence": 100,
-    "meaning": "User wants a sweet dessert."
+    "meaning": "User confirms placing the order for Butter Chicken (Special) from Dragon Express 9."
    }
   ],
-  "restaurant": "",
+  "restaurant": "Dragon Express 9",
   "spice": null,
   "spice_change": "none"
- }
+ },
+ "f57eb350f053fac90411": "I've updated the cart to 2 × Paneer Biryani (Special) from Masala Point 100, total ₹652, delivery in about 30‑42 minutes. Shall I place the order?"
 }

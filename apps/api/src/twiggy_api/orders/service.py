@@ -15,7 +15,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from math import ceil
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from twiggy_api.cart.schemas import CartRestaurant, CartView
@@ -33,6 +33,7 @@ from twiggy_api.db.models import (
     Dish,
     Order,
     OrderEvent,
+    OrderGroup,
     OrderStatus,
     Profile,
     Restaurant,
@@ -274,6 +275,8 @@ async def place_order(
     session.add(order)
     cart = await session.get_one(Cart, view.id)
     cart.status = CartStatus.ORDERED
+    # A group order is over once it's placed, and the friends' details go with it.
+    await session.execute(delete(OrderGroup).where(OrderGroup.host_id == user.id))
     await session.flush()
     session.add(OrderEvent(order_id=order.id, status=OrderStatus.PLACED, at=now))
     await session.flush()

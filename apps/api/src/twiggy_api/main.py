@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.routing import Route
+from starlette.types import ASGIApp
 
 from twiggy_api import __version__
 from twiggy_api.auth.router import router as auth_router
@@ -19,29 +21,48 @@ from twiggy_api.config import get_settings
 from twiggy_api.errors import install_error_handlers
 from twiggy_api.evalapi.router import router as eval_router
 from twiggy_api.genie_api.router import router as genie_router
+from twiggy_api.groups.router import router as groups_router
 from twiggy_api.mcp_server.server import build_mcp, build_mcp_app
 from twiggy_api.memory.router import router as taste_router
+from twiggy_api.ops.headers import SecurityHeadersMiddleware
 from twiggy_api.ops.ratelimit import RateLimitMiddleware
+from twiggy_api.ops.tracing import MCPTraceContext, configure
 from twiggy_api.orders.router import router as orders_router
 from twiggy_api.profile.router import router as profile_router
+from twiggy_api.suggest.router import router as suggest_router
+
+
+class _CommerceAPI(FastAPI):
+    def build_middleware_stack(self) -> ASGIApp:
+        # Wrap Starlette's ServerErrorMiddleware too, so unhandled 500s get headers.
+        return SecurityHeadersMiddleware(
+            super().build_middleware_stack(), production=self.state.production
+        )
 
 
 def create_app() -> FastAPI:
     settings = get_settings()
     mcp = build_mcp()
     mcp_app = build_mcp_app(mcp)
+    mcp_app.add_middleware(MCPTraceContext)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-        async with mcp.session_manager.run():
-            yield
+        provider = configure()
+        try:
+            async with mcp.session_manager.run():
+                yield
+        finally:
+            if provider is not None:
+                await asyncio.to_thread(provider.force_flush)
 
-    app = FastAPI(
+    app = _CommerceAPI(
         lifespan=lifespan,
         title="Twiggy Commerce API",
         version=__version__,
         description="The model proposes, the server disposes.",
     )
+    app.state.production = settings.app_env == "production"
     if settings.rate_limit_enabled:
         app.add_middleware(RateLimitMiddleware, settings=settings)
     app.add_middleware(
@@ -60,8 +81,10 @@ def create_app() -> FastAPI:
     app.include_router(menu_router)
     app.include_router(eval_router)
     app.include_router(genie_router)
+    app.include_router(groups_router)
     app.include_router(orders_router)
     app.include_router(profile_router)
+    app.include_router(suggest_router)
     app.include_router(taste_router)
 
     @app.get("/healthz", tags=["ops"])

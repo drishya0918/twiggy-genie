@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-from conversations import SCRIPTS, Played, play
-from replay import Replayer
+from conversations import SCRIPTS, Played, cassette, play
+
+from twiggy_evals.replay import CachedLLM
 
 
 async def _play(name: str) -> Played:
-    return await play(SCRIPTS[name], Replayer())
+    return await play(SCRIPTS[name], CachedLLM(cassette()))
 
 
 async def test_the_day_3_exit_check() -> None:

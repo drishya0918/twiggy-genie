@@ -14,6 +14,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel
 
+from genie.hindi import romanise
 from genie.mcp_client import ToolCallError, Tools
 from genie.state import ConversationState, PendingConfirmation
 
@@ -38,9 +39,11 @@ _YES = frozenset(
 _YES_PHRASES = (
     ("go", "ahead"), ("do", "it"), ("place", "it"), ("place", "order"), ("place", "the", "order"),
     ("order", "it"), ("order", "kar", "do"), ("kar", "do"), ("book", "it"),
+    ("mangwa", "do"), ("bhej", "do"),
 )  # fmt: skip
 _NO = frozenset(
     [
+        "rehne",
         "no",
         "nope",
         "nah",
@@ -58,6 +61,10 @@ _NO = frozenset(
 )
 _FILLER = frozenset(
     [
+        "karo",
+        "karna",
+        "mangwa",
+        "bhej",
         "fine",
         "alright",
         "then",
@@ -106,8 +113,16 @@ _FILLER = frozenset(
 )
 
 
+_TWO_OF_IT = re.compile(r"\bdo\s+(?:kar|karo|bhej|mangwa|order|de)\b")
+
+
 def read_answer(text: str) -> Answer:
-    words = re.findall(r"[a-z']+|\d+", text.lower().replace("’", "'"))
+    # An unknown Hindi word stays a word, so "yes मत करो" can never be read as "yes".
+    text = romanise(text).lower().replace("’", "'")
+    # "kar do" is "do it", but "do kar do" is "make it two". When in doubt, it isn't a yes.
+    if _TWO_OF_IT.search(text):
+        return "other"
+    words = re.findall(r"[a-z']+|[\u0900-\u097f]+|\d+", text)
     if not words or len(words) > 12:
         return "other"
     if any(w in _NO for w in words):

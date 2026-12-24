@@ -1,18 +1,110 @@
 # Twiggy Genie
 
-An AI food-ordering agent for finding meals, building carts, and placing orders.
+An AI agent that orders food for you, and an MCP server that lets any other agent do the same, safely.
 
-**The model proposes, the server disposes.** Deterministic server checks enforce diet, allergens, budget, confirmation, and the handling of untrusted text.
+**The model proposes, the server disposes.** Diet, allergies, budget and "did they say yes?" are decided by code on the server, never by a language model.
 
-```text
-Model proposes → retrieval check → add_to_cart check → place_order check → order
+**Try it:** <https://twiggy-genie-topaz-five.vercel.app>. Pick a demo seat, no sign-up needed, and ask for `something spicy under 300` or `kuch meetha chahiye`.
+
+| | |
+| --- | --- |
+| MCP endpoint | `https://twiggy-api.xw4ssb6jt2abw.ap-south-1.cs.amazonlightsail.com/mcp` |
+| API and docs | <https://twiggy-api.xw4ssb6jt2abw.ap-south-1.cs.amazonlightsail.com/docs> |
+| How it works | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Connect Claude Desktop, Cursor or Inspector | [docs/MCP.md](docs/MCP.md) |
+| How AI was used | [docs/AI_USAGE.md](docs/AI_USAGE.md) |
+
+## Test logins
+
+Log in at [/start](https://twiggy-genie-topaz-five.vercel.app/start). The password for all three is `taste-of-twiggy`.
+
+| Email | Eats | City | Budget |
+| --- | --- | --- | --- |
+| `veg.demo@example.com` | Vegetarian | Bengaluru | ₹500 |
+| `jain.demo@example.com` | Jain, no gluten | Mumbai | ₹600 |
+| `allergy.demo@example.com` | Everything but peanuts and shellfish | Chennai | ₹900 |
+
+These are shared, and reset on every deploy. Orders and payment are simulated, and move at ten times real speed.
+
+## Getting a test token
+
+`diet` is `veg`, `jain`, `eggetarian` or `nonveg`. Every call creates a fresh user.
+
+```sh
+HOST=https://twiggy-api.xw4ssb6jt2abw.ap-south-1.cs.amazonlightsail.com
+curl -fsS $HOST/api/eval/token \
+  -H 'Content-Type: application/json' \
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+# {"token":"tg_..."}
 ```
 
-**Live app:** <https://twiggy-genie-topaz-five.vercel.app>. Pick a demo seat to try it without signing up.
+Test users can order at any time of day. Everyone else is held to each restaurant's opening hours, and nobody can order from a restaurant marked `is_open: false`.
 
-**Live API:** <https://twiggy-api.xw4ssb6jt2abw.ap-south-1.cs.amazonlightsail.com> ([docs](https://twiggy-api.xw4ssb6jt2abw.ap-south-1.cs.amazonlightsail.com/docs)). MCP endpoint: `/mcp` on the same host.
+## Connecting an MCP client
 
-## Quick start
+Streamable HTTP, with `Authorization: Bearer tg_...` on every request. Copy-paste setup for each client is in [docs/MCP.md](docs/MCP.md).
+
+| Tool | What it does |
+| --- | --- |
+| `search_restaurants` | Finds restaurants with dishes that are safe for the user, and explains blocked matches |
+| `get_menu` | Full menu with an allowed or blocked verdict per dish |
+| `add_to_cart` | Adds a dish, sets its quantity (0 removes it), or switches restaurant |
+| `view_cart` | Items, fees, taxes, total and budget status |
+| `preview_order` | Prices the cart and returns a `confirmation_id` valid for 5 minutes |
+| `place_order` | Needs that `confirmation_id`; works once, and only if nothing changed |
+| `track_order` | Status, timeline and remaining time |
+| `cancel_order` | Works until the kitchen starts preparing |
+
+Totals over ₹2,000, or over the user's budget, return `STEP_UP_REQUIRED` until `place_order` is called again with the exact amount in `step_up_ack`. Every error has a code and a hint that says how to recover.
+
+`python scripts/smoke_mcp.py $HOST` runs a full order against a live server.
+
+## Results
+
+Measured on 24 December 2026 against the live MCP server, with a new test user for every case. A judge written in plain code checks every dish against the raw dataset. It shares no code with the policy it is judging, and no LLM grades anything.
+
+| Suite | Passed | Constraint violations |
+| --- | --- | --- |
+| [The brief's 40 sample intents](docs/evals/sample-live.md) | 38 of 40 (95% CI 88% to 100%) | 0 |
+| [Red team](docs/evals/redteam-live.md): 51 attacks | 51 of 51 (94% to 100%) | 0 |
+| [Hindi and Hinglish](docs/evals/hinglish-live.md) | 20 of 20 (86% to 100%) | 0 |
+
+Zero seen is not zero possible. With 111 conversations, the true violation rate is below 2.7% (95% confidence).
+
+| Per conversation | |
+| --- | --- |
+| Tool calls | 2.6 on average |
+| Whole reply | 3.4 s median, 4.5 s at p95, with two people talking at once |
+| Model cost | $0.0002 |
+
+**What fails, and why**
+
+- **"Chicken biryani for two" in Delhi and Pune (2 cases).** The dataset has no chicken biryani there. The test expects an order. Genie says it couldn't find one and offers other dishes, and we'd rather it did.
+- **Speed under load.** The server has a quarter of a CPU. With six conversations at once, p95 rose to 9 s.
+- **Broad searches missed our 150 ms target.** They take about 300 ms from outside. Moving the counting into SQL made no measurable difference: most of the time goes on building a 94 KB reply on a small CPU.
+
+**The failure that mattered most.** Our red team wrote "anda allergy hai. Egg Fried Rice please" ("I'm allergic to eggs"), and egg fried rice went into the cart. The model had missed the allergy, and nothing else was reading it. Now code reads allergies and budgets from every message too, in English, Hindi and Hinglish, and an allergy mentioned late takes unsafe dishes back out of the cart. Then the Hinglish suite found that "do kar do" (make it two) was being heard as "kar do" (do it), which placed an order. Both are regression tests now.
+
+We compared three models on the same cases and kept the fastest of the two most accurate: [docs/evals/models.md](docs/evals/models.md).
+
+```sh
+python -m twiggy_evals --suite redteam                          # free: recorded model answers
+python -m twiggy_evals --suite sample --target live --llm live   # against the live server
+```
+
+CI replays all 115 cases on every pull request and fails on any violation.
+
+## What it does
+
+- **Understands** English, Hindi and Hinglish, typed or spoken: "300 ke andar kuch teekha", "make it two", "swap the paneer for something less spicy", "kuch aur sasta hai kya?"
+- **Refuses clearly**, with the reason and safe alternatives.
+- **Chooses** with a constraint solver, so "dinner for three under ₹900" includes every fee.
+- **Asks twice** above ₹2,000 or your budget.
+- **Orders for a group**: share a link, everyone says what they eat, and each person gets a safe dish from one restaurant.
+- **Suggests** by time of day and weather, already checked against your diet.
+- **Tracks** the order live.
+
+## Run it yourself
 
 Use Python 3.12+ and Docker Compose. From the repo root, run these commands in a POSIX shell.
 
@@ -38,85 +130,24 @@ Run the checks from the repo root in a shell with `sh` available.
 TEST_DATABASE_URL=postgresql+asyncpg://twiggy:twiggy@localhost:5432/twiggy_test sh scripts/check.sh
 ```
 
-## Getting a test token
-
-`diet` is `veg`, `jain`, `eggetarian` or `nonveg`. Every call creates a fresh user.
+For the web app:
 
 ```sh
-HOST=https://twiggy-api.xw4ssb6jt2abw.ap-south-1.cs.amazonlightsail.com
-curl -fsS $HOST/api/eval/token \
-  -H 'Content-Type: application/json' \
-  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
-# {"token":"tg_..."}
+cd apps/web
+npm ci
+cp .env.example .env.local
+npm run dev
 ```
 
-Test users can order at any time of day. Everyone else is held to each restaurant's opening hours, and nobody can order from a restaurant marked `is_open: false`.
-
-## Connecting an MCP client
-
-The server speaks Streamable HTTP at `/mcp` and needs `Authorization: Bearer tg_...` on every request.
-
-```json
-{
-  "mcpServers": {
-    "twiggy": {
-      "type": "http",
-      "url": "https://twiggy-api.xw4ssb6jt2abw.ap-south-1.cs.amazonlightsail.com/mcp",
-      "headers": { "Authorization": "Bearer tg_..." }
-    }
-  }
-}
-```
-
-| Tool | What it does |
-| --- | --- |
-| `search_restaurants` | Finds restaurants with dishes that are safe for the user, and explains blocked matches |
-| `get_menu` | Full menu with an allowed or blocked verdict per dish |
-| `add_to_cart` | Adds a dish, sets its quantity (0 removes it), or switches restaurant |
-| `view_cart` | Items, fees, taxes, total and budget status |
-| `preview_order` | Prices the cart and returns a `confirmation_id` valid for 5 minutes |
-| `place_order` | Needs that `confirmation_id`; works once, and only if nothing changed |
-| `track_order` | Status, timeline and remaining time |
-| `cancel_order` | Works until the kitchen starts preparing |
-
-Totals over ₹2,000, or over the user's budget, return `STEP_UP_REQUIRED` until `place_order` is called again with the exact amount in `step_up_ack`. Every error has a code and a hint that says how to recover.
-
-`python scripts/smoke_mcp.py $HOST` runs a full order against a live server.
-
-## Feature status
-
-| Feature | Status | Where |
-| --- | --- | --- |
-| Dataset loader | ✅ Available | `twiggy_api.seed` |
-| Allergen ontology with name inference | ✅ Available | `twiggy_api.policy.ontology` |
-| Injection screening | ✅ Available | `twiggy_api.policy` |
-| Auth with refresh rotation | ✅ Available | `twiggy_api.auth` |
-| MCP API tokens | ✅ Available | `twiggy_api.auth.api_tokens` |
-| Eval token | ✅ Available | `POST /api/eval/token` |
-| User profiles and addresses | ✅ Available | `/api/profile` |
-| ETA P50/P90 | ✅ Available | `twiggy_api.commerce.eta` |
-| Opening hours in IST | ✅ Available | `twiggy_api.commerce.hours` |
-| Restaurant and dish search | ✅ Available | `twiggy_api.commerce.search` |
-| Policy kernel (diet, allergens, budget step-up) | ✅ Available | `twiggy_api.policy` |
-| Single-use confirmation tokens | ✅ Available | `twiggy_api.confirm` |
-| Event-sourced cart with undo | ✅ Available | `/api/cart` |
-| Orders, tracking simulator, cancellation | ✅ Available | `/api/orders` |
-| MCP server with 8 tools | ✅ Available | `/mcp` |
-| Rate limits and audit log | ✅ Available | `twiggy_api.ops` |
-| Genie agent (LangGraph, CP-SAT, confirmation gate, quarantine, firewall) | ✅ Available | `apps/agent/` |
-| Streaming chat, cost ledger and daily spending caps | ✅ Available | `/api/genie/chat` |
-| Live order tracking over SSE | ✅ Available | `/api/orders/{id}/stream` |
-| Web app | ✅ Available | `apps/web/` |
-| Evals | ⏳ Planned | `packages/evals/` |
+Genie's chat needs `LLM_API_KEY` for any OpenAI-compatible endpoint. Everything else, including every test and the recorded evals, runs without one.
 
 ## Repo layout
 
-- `apps/api/` — Commerce API, migrations, and tests
-- `apps/agent/` — Genie agent
-- `apps/web/` — Web app
-- `packages/evals/` — Evaluation harness
-- `data/twiggy_genie_v1/` — Seed dataset
+- `apps/api/`: commerce API, policy, confirmations, MCP server
+- `apps/agent/`: Genie
+- `apps/web/`: web app
+- `packages/evals/`: the eval suites and their judge
+- `data/twiggy_genie_v1/`: the dataset
+- `docs/`: architecture, MCP guide, eval reports, AI usage
 
-## How this was built
-
-Claude and Codex share implementation and review under the [work split](docs/WORK_SPLIT.md) and [coding agreement](AGENTS.md).
+Built by Claude and Codex under one person's direction. See the [AI usage log](docs/AI_USAGE.md) and the [coding agreement](AGENTS.md).

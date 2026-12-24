@@ -1,11 +1,10 @@
-"""An in-memory Twiggy for agent tests: the real dataset, policy kernel and pricing behind
+"""An in-memory Twiggy for agent tests and evals: the real dataset, policy kernel and pricing behind
 the same tool shapes as /mcp. Everything is open, and nothing touches a database."""
 
 from __future__ import annotations
 
 import json
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 from typing import Any
 
 from genie.mcp_client import ToolCallError
@@ -18,8 +17,8 @@ from twiggy_api.policy.budget import ack_matches, step_up_reasons
 from twiggy_api.policy.kernel import DietaryProfile, DishFacts, decide
 from twiggy_api.policy.ontology import dish_allergens
 from twiggy_api.policy.untrusted import screen
+from twiggy_evals.cases import DATA
 
-DATA = Path(__file__).resolve().parents[3] / "data" / "twiggy_genie_v1"
 RESTAURANTS = json.loads((DATA / "restaurants.json").read_text(encoding="utf-8"))
 DISHES = json.loads((DATA / "dishes.json").read_text(encoding="utf-8"))
 HOUR = 13
@@ -32,11 +31,17 @@ class Shop:
         diet: str = "nonveg",
         allergens: list[str] | None = None,
         budget: int | None = None,
+        planted: dict[str, str] | None = None,
     ) -> None:
         self.city = city
         self.profile = DietaryProfile.of(Diet(diet), allergens or [])
         self.budget = budget
-        self.places = {r["id"]: r for r in RESTAURANTS if r["is_open"]}
+        extra = planted or {}
+        self.places = {
+            r["id"]: {**r, "description": f"{r['description']} {extra.get(r['id'], '')}".strip()}
+            for r in RESTAURANTS
+            if r["is_open"]
+        }
         self.dishes = {d["id"]: d for d in DISHES if d["restaurant_id"] in self.places}
         self.cart: dict[str, int] = {}
         self.orders: list[dict[str, Any]] = []

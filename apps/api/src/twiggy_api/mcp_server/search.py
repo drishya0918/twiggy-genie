@@ -12,8 +12,9 @@ from collections import defaultdict
 from datetime import datetime
 
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import defer
 
 from twiggy_api.commerce.eta import EtaEstimate, estimate_eta
 from twiggy_api.commerce.hours import IST, OpenStatus
@@ -93,13 +94,17 @@ async def _candidates(
         query = query.model_copy(update={"cursor": page.next_cursor})
 
 
-def _fits(dish: Dish, f: DishFilter) -> bool:
-    return (
-        (f.max_price_inr is None or dish.price_inr <= f.max_price_inr)
-        and (f.min_spice is None or dish.spice_level >= f.min_spice)
-        and (f.max_spice is None or dish.spice_level <= f.max_spice)
-        and (not f.veg_only or dish.veg_type is VegType.VEG)
-    )
+def _fits(f: DishFilter) -> list[ColumnElement[bool]]:
+    rules: list[ColumnElement[bool]] = []
+    if f.max_price_inr is not None:
+        rules.append(Dish.price_inr <= f.max_price_inr)
+    if f.min_spice is not None:
+        rules.append(Dish.spice_level >= f.min_spice)
+    if f.max_spice is not None:
+        rules.append(Dish.spice_level <= f.max_spice)
+    if f.veg_only:
+        rules.append(Dish.veg_type == VegType.VEG)
+    return rules
 
 
 async def agent_search(
@@ -130,8 +135,10 @@ async def agent_search(
         scores = {h.id: h.match_score for h in hits}
 
     by_restaurant: dict[str, list[Dish]] = defaultdict(list)
+    wanted = select(Dish).where(Dish.restaurant_id.in_([c.id for c in candidates]))
+    # Let Postgres drop what can't match, and skip the columns nobody reads here.
     rows = await session.scalars(
-        select(Dish).where(Dish.restaurant_id.in_([c.id for c in candidates]))
+        wanted.where(*_fits(dish_filter)).options(defer(Dish.allergens_raw, raiseload=True))
     )
     for dish in rows:
         by_restaurant[dish.restaurant_id].append(dish)
@@ -150,7 +157,7 @@ async def agent_search(
         place_match = q.casefold() in f"{c.name} {c.cuisine}".casefold()
         safe: list[Dish] = []
         for dish in by_restaurant[c.id]:
-            if (q and dish.id not in scores and not place_match) or not _fits(dish, dish_filter):
+            if q and dish.id not in scores and not place_match:
                 continue
             if base.max_eta_minutes is not None and dish_eta(dish, c) > base.max_eta_minutes:
                 continue

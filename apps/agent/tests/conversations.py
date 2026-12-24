@@ -3,14 +3,20 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-
-from shop import Shop
+from pathlib import Path
 
 from genie.events import Event
 from genie.graph import Deps, run_turn
 from genie.llm import LLM
 from genie.quarantine import Quarantine
 from genie.state import ConversationState
+from twiggy_evals.replay import Cassette
+from twiggy_evals.shop import Shop
+
+
+def cassette() -> Cassette:
+    how = "Run python scripts/record_conversations.py (under a cent) and review the diff."
+    return Cassette(Path(__file__).parent / "fixtures" / "conversations.json", how)
 
 
 @dataclass

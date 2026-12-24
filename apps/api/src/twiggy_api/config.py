@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import re
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import Field, HttpUrl, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -50,6 +51,28 @@ class Settings(BaseSettings):
     rate_limit_auth_burst: int = Field(default=10, gt=0)
     rate_limit_eval_per_minute: int = Field(default=120, gt=0)
     rate_limit_eval_burst: int = Field(default=60, gt=0)
+
+    @field_validator("cors_origins")
+    @classmethod
+    def _validate_cors_origins(cls, origins: list[str]) -> list[str]:
+        for index, origin in enumerate(origins):
+            error = (
+                f"CORS_ORIGINS[{index}] must be an exact HTTPS origin without wildcards, "
+                "credentials, path, trailing slash, query or fragment. "
+                "HTTP is allowed only for localhost and 127.0.0.1."
+            )
+            if not re.fullmatch(
+                r"(?:https://(?:[\w.-]+|\[[\da-fA-F:]+\])|http://(?:localhost|127\.0\.0\.1))"
+                r"(?::\d+)?",
+                origin,
+                re.ASCII,
+            ):
+                raise ValueError(error)
+            try:
+                HttpUrl(origin)  # Validate the host and port without normalizing the allowlist.
+            except ValueError as exc:
+                raise ValueError(error) from exc
+        return origins
 
     @model_validator(mode="after")
     def _no_dev_secrets_in_production(self) -> Settings:

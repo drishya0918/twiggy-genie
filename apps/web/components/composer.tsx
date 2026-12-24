@@ -1,14 +1,27 @@
 "use client";
 
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Mic, Square, Volume2, VolumeX } from "lucide-react";
 import { type KeyboardEvent, useState } from "react";
+import type { GenieTurn } from "@/lib/genie";
+import { useVoice } from "@/lib/use-voice";
+import { Notice } from "./notice";
 
-export function Composer({ busy, onSend }: { busy: boolean; onSend: (text: string) => void }) {
+type Props = {
+  busy: boolean;
+  reply?: GenieTurn;
+  onSend: (text: string) => void;
+};
+
+export function Composer({ busy, reply, onSend }: Props) {
   const [text, setText] = useState("");
+  const voice = useVoice(busy, reply, setText);
+  const Speaker = voice.spoken ? Volume2 : VolumeX;
+  const Microphone = voice.listening ? Square : Mic;
   const ready = text.trim().length > 0 && !busy;
 
   function submit() {
     if (!ready) return;
+    voice.abort();
     onSend(text.trim());
     setText("");
   }
@@ -25,26 +38,72 @@ export function Composer({ busy, onSend }: { busy: boolean; onSend: (text: strin
         e.preventDefault();
         submit();
       }}
-      className="flex items-end gap-2 rounded-[1.9rem] border border-line bg-card p-2 pl-6 transition-colors focus-within:border-haze"
+      className="space-y-2"
     >
-      <textarea
-        aria-label="Message Genie"
-        rows={1}
-        maxLength={1000}
-        placeholder="Tell Genie what you're craving"
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        onKeyDown={onKeyDown}
-        className="field-sizing-content max-h-40 min-h-11 w-full resize-none bg-transparent py-2.5 outline-none placeholder:text-[#a09da1]"
-      />
-      <button
-        type="submit"
-        aria-label="Send"
-        disabled={!ready}
-        className="btn btn-red size-11 min-h-0 shrink-0 p-0"
-      >
-        <ArrowUp aria-hidden className="size-5" />
-      </button>
+      {voice.problem && <Notice title={voice.problem} />}
+      {(voice.canListen || voice.canSpeak) && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          {voice.canListen && (
+            <>
+              <button
+                type="button"
+                aria-label="Voice input"
+                aria-pressed={voice.listening}
+                disabled={busy}
+                onClick={() => voice.toggleMic(text)}
+                className="btn btn-quiet min-h-11 min-w-11 px-3"
+              >
+                <Microphone aria-hidden className="size-5" />
+                {voice.listening && "Listening…"}
+              </button>
+              <select
+                aria-label="Voice language"
+                value={voice.language}
+                disabled={voice.listening}
+                onChange={(e) => voice.setLanguage(e.target.value)}
+                className="min-h-11 rounded-full bg-raised px-3"
+              >
+                <option value="en-IN">English</option>
+                <option value="hi-IN">हिन्दी</option>
+              </select>
+            </>
+          )}
+          {voice.canSpeak && (
+            <button
+              type="button"
+              aria-pressed={voice.spoken}
+              onClick={voice.toggleReplies}
+              className="btn btn-quiet ml-auto min-h-11 px-3"
+            >
+              <Speaker aria-hidden className="size-5" />
+              Spoken replies
+            </button>
+          )}
+        </div>
+      )}
+      <div className="flex items-end gap-2 rounded-[1.9rem] border border-line bg-card p-2 pl-6 transition-colors focus-within:border-haze">
+        <textarea
+          aria-label="Message Genie"
+          rows={1}
+          maxLength={1000}
+          placeholder="Tell Genie what you're craving"
+          value={text}
+          onChange={(e) => {
+            voice.abort();
+            setText(e.target.value);
+          }}
+          onKeyDown={onKeyDown}
+          className="field-sizing-content max-h-40 min-h-11 w-full resize-none bg-transparent py-2.5 outline-none placeholder:text-[#a09da1]"
+        />
+        <button
+          type="submit"
+          aria-label="Send"
+          disabled={!ready}
+          className="btn btn-red size-11 min-h-0 shrink-0 p-0"
+        >
+          <ArrowUp aria-hidden className="size-5" />
+        </button>
+      </div>
     </form>
   );
 }

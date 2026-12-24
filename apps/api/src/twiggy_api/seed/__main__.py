@@ -5,6 +5,7 @@ import asyncio
 from pathlib import Path
 
 from twiggy_api.db.engine import get_engine, session_factory
+from twiggy_api.seed.demo import seed_demo_accounts
 from twiggy_api.seed.loader import DEFAULT_DATA_DIR, DatasetError, load_dataset, seed
 
 
@@ -14,6 +15,7 @@ async def _seed(data_dir: Path) -> None:
     try:
         async with session_factory(engine).begin() as session:
             report = await seed(session, data)
+            await seed_demo_accounts(session)
         print(report.model_dump_json())
     finally:
         await engine.dispose()

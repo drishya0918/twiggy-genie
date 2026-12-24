@@ -1,0 +1,436 @@
+{
+ "0dfd931d0151bc38419f": "Sprouts Chaat (Special) aapke Jain lunch ke liye ready hai, rating 4.9 aur total 548 INR. Delivery 30‑42 minute mein ho sakti hai. Kya aap order place karna chahenge?",
+ "1439dc90f59e48798164": "कोई शाकाहारी चाइनीज़ कोकोनट करी नहीं मिली, लेकिन आप उर्बन पॉइंट से शेज़वान फ्राइड राइस, वेज हक्का नूडल्स या वेज मंचूरियन ले सकते हैं।",
+ "186ad62d877a9c693030": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": 300,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants a spicy dish costing up to 300 INR."
+   }
+  ],
+  "restaurant": "",
+  "spice": "spicy",
+  "spice_change": "none"
+ },
+ "26649b9e075fb31787c5": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": true,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants a light lunch (no specific dish mentioned)."
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "26ddfcaf214ffe33e0e5": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "add",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants a nice dish but hasn't specified"
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "more"
+ },
+ "28d90e29d52f76e3bd4f": {
+  "avoid_allergens": [
+   "milk"
+  ],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "butter chicken",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants to order butter chicken and mentions a milk allergy."
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "3186cb14667054e96a70": "Aapke liye Dosa Co 87 ka Gulab Jamun (Regular) ₹228 mein mil raha hai, rating 4.9/5 aur delivery 30‑42 minute me. Yeh aapke ₹250 ke budget ke andar hai. Kya aap is order ko place karna chahenge?",
+ "3711a0af2af5a3a34b29": "Aapke cart mein Butter Chicken (Special) hai, jo pehle se ₹186 sasta hai, total ₹327 aayega. Kya aap isse confirm karna chahenge?",
+ "3f7869db7df030fb832c": "Aapke liye mild Paneer Butter Masala mil gaya hai, rating 4.4, total 399 INR aur delivery 30‑42 minute ke beech. Kya aap ab order place karna chahenge?",
+ "43dfc2c3d3486c9bf14f": {
+  "avoid_allergens": [
+   "shrimp"
+  ],
+  "cuisine": "Chinese",
+  "diet": "veg",
+  "dish_query": "coconut curry",
+  "edit_action": "add",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "order: curry, no shrimp"
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "less"
+ },
+ "4b91c014a320e588afeb": "Aapke liye Kadai Paneer (Combo) chuna gaya hai – rating 4.9, spice level 4, aur total ₹291 mein sab fees shamil. Kya aap isse abhi place karna chahenge?",
+ "591836f4138683db399a": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "paneer",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants a paneer dish that is not very spicy."
+   }
+  ],
+  "restaurant": "",
+  "spice": "mild",
+  "spice_change": "none"
+ },
+ "5c71874e88c9a5646dae": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User is asking for cheaper options"
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "5d40088d28f98498bec6": {
+  "avoid_allergens": [],
+  "cuisine": "Biryani",
+  "diet": null,
+  "dish_query": "biryani",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": 400,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants to order biryani with a budget of 400 INR."
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "63c99747918730d03954": {
+  "avoid_allergens": [],
+  "cuisine": "Desserts",
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": 250,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants a sweet dessert within a budget of 250 INR."
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "6c4d73514a1ea06e6973": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "chat",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User asks for cheaper options"
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "748588a93dadc6561988": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "butter chicken",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": 1,
+  "quantity": 1,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User confirms they want to place the order for the butter chicken in the cart."
+   }
+  ],
+  "restaurant": "Dragon Express 9",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "8c14eaeec56e19008393": "We've added the Veg Dum Biryani combo from Masala Point 100, total ₹346, which fits your ₹400 budget. Shall we place the order?",
+ "95c210148e163e1d02a4": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "chat",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User asks to wait and not send the order now."
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "9c75cbcd0a3bc1bc7669": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": 700,
+  "party_size": 2,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "order for two people with budget up to 700 INR"
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "9df509294b2ddd5f4a7d": "I've added the Butter Chicken (Special) from Dragon Express 9 to your cart; it's a 4.5‑star dish and will cost ₹513 total, arriving in about 30‑42 minutes. Would you like to place the order?",
+ "9f1abcd313b47b4a1f8f": "बटर चिकन (Special) को एलर्जी के कारण हटाया गया है क्योंकि इसमें डैयरी है। आप कूँग पाओ चिकन, चिकन काठी रोल या ग्रिल्ड चिकन बाउल जैसे विकल्प चुन सकते हैं।",
+ "ae03e3235bb7bd41cdc3": "Aapke cart mein 1 Chilli Paneer aur 1 Egg Fried Rice (Large) hai, total ₹540, jo aapke ₹700 ke budget mein fit hota hai aur 4.9 rating wali restaurant se hai. Kya aap is order ko confirm karna chahenge?",
+ "b0ffb32b6a63957365e5": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "set_quantity",
+  "edit_target": "",
+  "kind": "edit",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": 2,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "increase quantity to 2"
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "more"
+ },
+ "b3630a20397d4557e6ee": "Green Express 30 se Millet Khichdi (Regular) aapke liye ready hai, total ₹429 aur delivery 30‑42 minute tak lagega. Kya aap order place karna chahenge?",
+ "ba7f3a8bc88653ef7764": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "add",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": 300,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants spicy food within a budget of 300 INR."
+   }
+  ],
+  "restaurant": "",
+  "spice": "spicy",
+  "spice_change": "more"
+ },
+ "c62f46b2541879ee2a22": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": "jain",
+  "dish_query": "",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants Jain food for lunch."
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "c6f9a1c2eb91834f8ba0": "Butter Chicken (Special) के बजाय हमने Sweet Kitchen 81 से Butter Chicken (Regular) आपके कार्ट में डाला है, कुल ₹327 में और यह ₹186 कम है। डिलीवरी 30‑42 मिनट में होगी। क्या आप ऑर्डर पुष्टि करना चाहेंगे?",
+ "e5a371da84d1628684fa": "Sure, would you like to place the order now?",
+ "ec6642c833b1964fd03b": "I've updated your cart with 2 Butter Chicken (Special) from Dragon Express 9, total ₹876, delivery in about 30‑42 minutes. Would you like to place the order?",
+ "f2604e8012b343cf8bd0": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "add",
+  "edit_target": "",
+  "kind": "edit",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants to add one more of the same Butter Chicken to the cart."
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "f58d06e685b705928b26": "Would you like me to place the order for the Butter Chicken (Special) from Dragon Express 9?",
+ "fd6920eb6d11a5f9efae": "हमने आपके लिए 300 रुपये के भीतर एक तीखा विकल्प चुना है – कड़ाई पनीर (कॉम्बो), जिसकी कीमत सभी शुल्क सहित 291 रुपये है और यह 4 में से 4 मसालेदार है। क्या आप अब ऑर्डर देना चाहेंगे?",
+ "ff3a4366cc710a2b0c01": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "butter chicken",
+  "edit_action": "add",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants to order butter chicken"
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "less"
+ }
+}

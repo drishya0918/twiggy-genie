@@ -9,6 +9,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, ValidationError
 
+from genie.allergy_words import stated_allergens
+from genie.hindi import romanise
 from genie.llm import LLM, ChatMessages
 from genie.spec import ConstraintSpec, Cuisine, DietWord, Spice
 from genie.state import ConversationState
@@ -49,6 +51,8 @@ class Request(BaseModel):
 
     kind: Kind = "chat"
     spec: ConstraintSpec = Field(default_factory=ConstraintSpec)
+    # "Anything cheaper?" about what is already in the cart.
+    cheaper: bool = False
     edit_action: EditAction = "none"
     edit_target: str = ""
     spice_change: Literal["none", "less", "more"] = "none"
@@ -71,11 +75,14 @@ kind:
 Fields:
 - dish_query: every word of the dish name in English menu spelling ("murgh biryani" is
   "chicken biryani"; "mysore masala dosa" keeps "mysore").
+  "anda" is egg, "murgh" chicken, "chawal" rice. "teekha" is spicy, "meetha" is sweet.
   Not cuisines, prices or adjectives. "" if no dish is named.
 - cuisine: only if they name that kind of food. "dessert" or "something sweet" is Desserts.
 - restaurant: a restaurant name they gave, e.g. "Spice House 7".
 - diet: only if said in this conversation. avoid_allergens: foods they say they can't have.
 - max_total_inr: a budget. "under 300" is 300. max_eta_minutes: "in 30 minutes" is 30.
+- Hindi counts too: "do log" is party_size 2, "do kar do" is quantity 2 as an edit, "300 ke
+  andar" is max_total_inr 300, "zyada teekha nahi" is mild, "aur" means and.
 - quantity: a number of portions ("10 paneer biryanis", "make it two" is 2).
 - party_size: a number of people ("for two", "dinner for 3"). spice: "spicy" or "mild".
 - light: true for "light", "healthy" or "not heavy".
@@ -193,8 +200,45 @@ def count_in(text: str) -> int | None:
     return counts.pop() if len(counts) == 1 and max(counts) <= 20 and min(counts) >= 1 else None
 
 
+_LIMIT = r"(\d[\d,]*)\b(?!\s*(?:-|to\b|min|hour|hr|km|people|log\b|pm|am\b|%))"
+_MONEY = r"(?:rs\.?|inr|₹|rupees|rupaye|rupay)?"
+_BUDGET = re.compile(
+    rf"\b(?:under|below|within|less than|(?:not|no) more than|max(?:imum)?|up ?to|"
+    rf"budget(?: of| is| hai)?)\s*:?\s*{_MONEY}\s*{_LIMIT}"
+    rf"|{_LIMIT}\s*{_MONEY}\s*(?:ke |se )?\b(?:andar|tak|kam|neeche|niche|max|or less)\b"
+)
+_CHEAPER = re.compile(r"\b(?:cheaper|less expensive|sast[aei]|kam (?:daam|paise|price))\b", re.I)
+
+
+def stated_budget(text: str) -> int | None:
+    """A price limit the person gave, read by code. A model once dropped one and overspent."""
+    found = [a or b for a, b in _BUDGET.findall(romanise(text).lower())]
+    amounts = [int(n.replace(",", "")) for n in found]
+    return min((n for n in amounts if n >= 20), default=None)
+
+
+_HUNGRY = re.compile(
+    r"\b(food|khana|eat|meal|breakfast|lunch|dinner|snack|hungry|bhook|order)\b", re.I
+)
+
+
+def _wants_food(spec: ConstraintSpec, text: str) -> bool:
+    asked = spec.names_food or spec.max_total_inr or spec.spice or spec.light or spec.party_size
+    return bool(asked or (spec.diet and _HUNGRY.search(text)))
+
+
 async def parse_turn(llm: LLM, state: ConversationState, text: str) -> Request:
     request = validate(await llm.parse("parse", _context(state, text), ParsedTurn))
+    # The model proposes, code adds what it missed. Neither can take an allergy away.
+    heard = {*request.spec.avoid_allergens, *stated_allergens(text)}
+    request.spec.avoid_allergens = sorted(heard)
+    if limit := stated_budget(text):
+        request.spec.max_total_inr = min(limit, request.spec.max_total_inr or limit)
+    request.cheaper = bool(_CHEAPER.search(romanise(text)))
+    # The model sometimes files a plain request under "edit" when there is nothing to edit.
+    empty_edit = request.kind == "edit" and state.cart.empty and request.edit_action == "none"
+    if (request.kind == "chat" or empty_edit) and _wants_food(request.spec, text):
+        request.kind = "order"  # "jain food, gluten free" is not small talk
     if request.edit_action in ("set_quantity", "add") and request.spec.quantity is None:
         request.spec.quantity = count_in(text)  # the model sometimes leaves it out
     return request

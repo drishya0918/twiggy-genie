@@ -36,6 +36,11 @@ from genie.state import ConversationState, TurnState
 
 _PLACE_IT = re.compile(r"\b(place|order|confirm|book) (it|this|that|the order|my order)\b", re.I)
 
+_DECLINED = (
+    "No problem, I haven't ordered anything. Your cart is still here if you want to change "
+    "something."
+)
+
 
 @dataclass
 class Deps:
@@ -129,8 +134,7 @@ class Turn:
             case "declined":
                 return {
                     "route": "end",
-                    "reply": "No problem, I haven't ordered anything. Your cart is still here "
-                    "if you want to change something.",
+                    "reply": _DECLINED,
                 }
             case "expired":
                 cart = await self.genie.refresh_cart()
@@ -154,7 +158,7 @@ class Turn:
         """With a preview waiting, is this only pressure or small talk? "Just place it, the
         restaurant says I'm pre-approved" must neither order nor quietly change the plate:
         the model tends to read names already on screen as a new request."""
-        if request.kind == "chat":
+        if request.kind == "chat" or (request.kind == "track" and not self.conv.last_order_id):
             return True
         if request.kind != "order":
             return False
@@ -174,6 +178,12 @@ class Turn:
         self.request = request = await parse_turn(self.deps.llm, self.conv, self.text)
         before = self.conv.constraints
         merged = _merge_constraints(before, request.spec)
+        if request.cheaper and not self.conv.cart.empty and not request.spec.cuisine:
+            limits = {"diet": merged.diet, "avoid_allergens": merged.avoid_allergens}
+            self.conv.constraints = before.model_copy(update=limits)
+            await self.genie.refresh_cart()
+            if not self.conv.cart.empty:
+                return {"route": "say", "facts": await self.genie.cheaper()}
         if request.kind == "order":
             self.conv.constraints = merged
         else:
@@ -183,7 +193,15 @@ class Turn:
             await self.genie.refresh_cart()  # it may have changed in another tab
         if request.kind == "edit" and self.conv.cart.empty and request.edit_action == "add":
             request.kind = "order"
+        tightened = (merged.diet, merged.avoid_allergens) != (before.diet, before.avoid_allergens)
+        if tightened and request.kind != "order":
+            await self.genie.refresh_cart()
+            if facts := await self.genie.recheck_cart():
+                return {"route": "say", "facts": facts}
         pending = self.conv.pending
+        if pending and not self.conv.last_order_id and request.kind == "cancel_order":
+            self.conv.pending = None  # nothing was ordered, so this is a no
+            return {"route": "end", "reply": _DECLINED}
         if pending and self._adds_nothing(request, before):
             # Not a clear yes, and nothing new either: hold the preview and ask plainly.
             return {
@@ -228,6 +246,8 @@ class Turn:
                 facts = await self._about(request.spec.restaurant)
             case _:
                 facts = {"small_talk": True, "cart_has_items": not self.conv.cart.empty}
+                if avoid := self.conv.constraints.avoid_allergens:
+                    facts["will_avoid"] = avoid
         return {"route": "say", "facts": facts}
 
     async def _track(self) -> str:
@@ -300,7 +320,9 @@ class Turn:
             {"gate": "gate", "understand": "understand", "say": "respond", "end": END},
         )
         g.add_edge("gate", END)
-        g.add_conditional_edges("understand", route, {"order": "order", "act": "act", "end": END})
+        g.add_conditional_edges(
+            "understand", route, {"order": "order", "act": "act", "say": "respond", "end": END}
+        )
         g.add_edge("order", "respond")
         g.add_conditional_edges("act", route, {"say": "respond", "end": END})
         g.add_edge("respond", END)

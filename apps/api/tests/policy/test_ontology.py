@@ -12,6 +12,7 @@ from twiggy_api.policy.ontology import (
     SYNONYMS,
     dish_allergens,
     infer_from_name,
+    resolve,
     resolve_user_allergens,
 )
 
@@ -99,3 +100,8 @@ def test_resolution_is_monotone(terms: list[str]) -> None:
     base = resolve_user_allergens(terms).codes
     more = resolve_user_allergens([*terms, "peanut"]).codes
     assert base <= more
+
+
+def test_blank_terms_are_ignored_and_a_phrase_inside_a_sentence_is_found() -> None:
+    assert resolve(["", "   "]).codes == frozenset()
+    assert resolve(["severe tree nut allergy"]).codes == {"tree_nut"}

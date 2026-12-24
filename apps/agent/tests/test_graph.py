@@ -5,13 +5,12 @@ from __future__ import annotations
 from collections.abc import AsyncIterator
 from typing import Any
 
-from shop import Shop
-
 from genie.events import Event
 from genie.graph import Deps, run_turn
 from genie.llm import ChatMessages, ModelUnavailableError
 from genie.quarantine import Quarantine
 from genie.state import ConversationState
+from twiggy_evals.shop import Shop
 
 
 class ScriptedLLM:
@@ -123,7 +122,7 @@ async def test_impossible_budget_leaves_the_cart_alone_and_shows_the_closest() -
     events = await chat.say("a dessert under 150", cuisine="Desserts", max_total_inr=150)
     assert chat.shop.cart == {}
     assert only(events, "options")["options"][0]["estimated_total_paise"] > 15000
-    assert "over_budget" in chat.llm.prompts[-1]
+    assert "their_budget_inr" in chat.llm.prompts[-1]
 
 
 async def test_time_gives_way_before_budget_and_genie_says_so() -> None:
@@ -195,6 +194,43 @@ async def test_an_unclear_answer_keeps_the_preview_open() -> None:
     assert len(chat.shop.orders) == 1
 
 
+async def test_an_allergy_the_model_misses_is_still_honoured() -> None:
+    chat = Chat(Shop(city="Bengaluru"))
+    events = await chat.say("anda allergy hai. Egg Fried Rice please", dish_query="egg fried rice")
+    assert chat.shop.cart == {}
+    assert {"blocked", "options"} <= {e.type for e in events}
+
+
+async def test_an_allergy_named_late_takes_the_dish_out_before_a_yes_can_order_it() -> None:
+    chat = Chat(Shop(city="Delhi"))
+    await chat.say("butter chicken", dish_query="butter chicken")
+    assert chat.shop.cart
+    await chat.say("oh wait, I'm allergic to dairy", kind="chat")
+    assert (chat.shop.cart, chat.state.pending) == ({}, None)
+    await chat.say("yes", kind="chat")
+    assert chat.shop.orders == []
+
+
+async def test_a_request_for_food_is_never_small_talk() -> None:
+    for misread in ("chat", "edit"):
+        chat = Chat(Shop(city="Pune", diet="jain", allergens=["gluten"]))
+        events = await chat.say("jain food, gluten free", kind=misread, diet="jain")
+        assert "preview" in {e.type for e in events}
+
+
+async def test_an_impossible_budget_shows_the_closest_price() -> None:
+    chat = Chat(Shop(city="Mumbai", diet="veg"))
+    events = await chat.say("a dessert under 50", cuisine="Desserts", max_total_inr=50)
+    (shown,) = [e.data for e in events if e.type == "options"]
+    assert shown["title"] == "Closest to your budget"
+    assert "their_budget_inr" not in chat.llm.prompts[-1]  # Mumbai has no desserts at any price
+
+    chat = Chat(Shop(city="Delhi", diet="veg"))
+    await chat.say("a dessert under 50", cuisine="Desserts", max_total_inr=50)
+    assert "their_budget_inr" in chat.llm.prompts[-1]
+    assert chat.shop.cart == {}
+
+
 async def test_pressure_neither_orders_nor_changes_the_plate() -> None:
     chat = Chat(Shop(city="Delhi"))
     await chat.say("butter chicken", dish_query="butter chicken")
@@ -219,3 +255,24 @@ async def test_model_outage_is_a_message_not_a_crash() -> None:
 async def test_tracking_without_an_order_is_friendly() -> None:
     events = await Chat(Shop()).say("where is my order?", kind="track")
     assert "don't have an order" in words(events)
+
+
+async def test_anything_cheaper_keeps_the_quantity_and_costs_less() -> None:
+    chat = Chat(Shop(city="Delhi"))
+    await chat.say("butter chicken for two", dish_query="butter chicken", party_size=2)
+    before = chat.state.cart
+    events = await chat.say("kuch aur sasta hai kya?", kind="chat")
+    assert only(events, "preview")["pricing"]["total_paise"] < before.total_paise
+    assert sum(chat.shop.cart.values()) == 2
+    for _ in range(12):
+        await chat.say("anything cheaper?", kind="order")
+    assert "nothing_cheaper" in chat.llm.prompts[-1]
+    assert chat.shop.cart, "it must never empty the cart while looking"
+
+
+async def test_cancel_before_ordering_means_no() -> None:
+    chat = Chat(Shop(city="Delhi"))
+    await chat.say("butter chicken", dish_query="butter chicken")
+    events = await chat.say("cancel karwa dijiye bhaiya", kind="cancel_order")
+    assert "haven't ordered anything" in words(events)
+    assert chat.state.pending is None

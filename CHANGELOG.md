@@ -1,0 +1,12 @@
+# Changelog
+
+## 1.0.0 (25 December 2026)
+
+The first complete release.
+
+- **Safety core.** Policy kernel with a diet lattice and allergen families, enforced at search, cart and order. Signed, single-use confirmations. A second yes above ₹2,000 or the person's budget.
+- **MCP server.** Eight tools over Streamable HTTP with a token per user, usable by any client.
+- **Genie.** Streaming chat that understands English, Hindi and Hinglish, picks carts with a constraint solver, and can't place an order without a clear yes.
+- **Web app.** Chat with visible checks, live cart, confirmation, order tracking, voice in and out, group orders by link, and suggestions for the time and weather.
+- **Evals.** 40 sample intents, 55 attacks and 20 Hindi and Hinglish conversations, judged in code and replayed on every pull request.
+- **Operations.** Spending caps, rate limits, audit log, tracing, secret scanning, uptime checks and a production smoke test.

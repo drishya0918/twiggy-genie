@@ -18,6 +18,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request, status
 from fastapi.responses import StreamingResponse
 from openai import AsyncOpenAI
+from opentelemetry import trace
+from opentelemetry.context import Context
 from pydantic import BaseModel, Field, model_validator
 
 from genie.events import Event
@@ -102,6 +104,15 @@ _busy: set[uuid.UUID] = set()
 _running: set[asyncio.Task[None]] = set()  # keeps turns alive after a disconnect
 
 
+async def turn_span() -> AsyncIterator[trace.Span]:
+    # A request-scoped dependency exits after streaming, including on disconnect.
+    span = trace.get_tracer(__name__).start_span("genie.turn", context=Context())
+    try:
+        yield span
+    finally:
+        span.end()
+
+
 @router.post("/chat")
 async def chat(
     body: ChatIn,
@@ -109,6 +120,7 @@ async def chat(
     user: CurrentUser,
     models: Annotated[ModelFactory, Depends(get_models)],
     connect_mcp: Annotated[Connect, Depends(get_connect)],
+    span: Annotated[trace.Span, Depends(turn_span, scope="request")],
 ) -> StreamingResponse:
     await ledger.check_budget(user.id)
     if user.id in _busy:
@@ -150,7 +162,9 @@ async def chat(
             queue.put_nowait(None)
             await ledger.record(user.id, meter)
 
-    task = asyncio.create_task(turn())
+    # create_task copies this context. Never hold a context token across an SSE yield.
+    with trace.use_span(span, record_exception=False, set_status_on_exception=False):
+        task = asyncio.create_task(turn())
     _running.add(task)
     task.add_done_callback(_running.discard)
 
