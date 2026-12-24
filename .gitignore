@@ -47,3 +47,6 @@ packages/evals/.cache/
 Thumbs.db
 
 next-env.d.ts
+
+# eval output (published reports live in docs/evals)
+/.evals/
