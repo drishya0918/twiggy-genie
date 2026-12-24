@@ -11,6 +11,7 @@ from collections.abc import AsyncIterator, Callable
 from typing import Any, Protocol
 
 from openai import AsyncOpenAI, OpenAIError
+from opentelemetry import trace
 from pydantic import BaseModel
 
 ChatMessages = list[dict[str, str]]
@@ -54,23 +55,39 @@ class OpenAICompatible:
         self._model = model
         self._on_usage = on_usage
 
-    def _report(self, purpose: str, usage: Any, started: float) -> None:
-        extra = (getattr(usage, "model_extra", None) or {}) if usage else {}
-        self._on_usage(
-            Usage(
-                purpose=purpose,
-                model=self._model,
-                input_tokens=getattr(usage, "prompt_tokens", 0) or 0,
-                output_tokens=getattr(usage, "completion_tokens", 0) or 0,
-                cost_usd=float(extra.get("cost") or 0.0),  # OpenRouter reports real cost
-                latency_ms=round((time.perf_counter() - started) * 1000),
-            )
+    def _span(self, purpose: str) -> trace.Span:
+        # A detached span can safely outlive a stream yield. Never record SDK exceptions.
+        return trace.get_tracer(__name__).start_span(
+            "genie.llm",
+            attributes={
+                "purpose": purpose,
+                "model": self._model,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "cost_usd": 0.0,
+            },
         )
+
+    def _report(self, purpose: str, usage: Any, started: float, span: trace.Span) -> None:
+        extra = (getattr(usage, "model_extra", None) or {}) if usage else {}
+        report = Usage(
+            purpose=purpose,
+            model=self._model,
+            input_tokens=getattr(usage, "prompt_tokens", 0) or 0,
+            output_tokens=getattr(usage, "completion_tokens", 0) or 0,
+            cost_usd=float(extra.get("cost") or 0.0),  # OpenRouter reports real cost
+            latency_ms=round((time.perf_counter() - started) * 1000),
+        )
+        span.set_attribute("input_tokens", report.input_tokens)
+        span.set_attribute("output_tokens", report.output_tokens)
+        span.set_attribute("cost_usd", report.cost_usd)
+        self._on_usage(report)
 
     async def parse(
         self, purpose: str, messages: ChatMessages, schema: type[BaseModel]
     ) -> dict[str, Any]:
         started = time.perf_counter()
+        span = self._span(purpose)
         try:
             request: dict[str, Any] = {
                 "model": self._model,
@@ -87,16 +104,19 @@ class OpenAICompatible:
                 "extra_body": {"reasoning": {"effort": "low"}},
             }
             done = await self._client.chat.completions.create(**request)
-            self._report(purpose, done.usage, started)
+            self._report(purpose, done.usage, started, span)
             parsed = json.loads(done.choices[0].message.content or "")
         except (OpenAIError, json.JSONDecodeError, IndexError, TypeError) as exc:
             raise ModelUnavailableError(type(exc).__name__) from exc
+        finally:
+            span.end()
         if not isinstance(parsed, dict):
             raise ModelUnavailableError("not an object")
         return parsed
 
     async def stream(self, purpose: str, messages: ChatMessages) -> AsyncIterator[str]:
         started = time.perf_counter()
+        span = self._span(purpose)
         try:
             request: dict[str, Any] = {
                 "model": self._model,
@@ -109,11 +129,13 @@ class OpenAICompatible:
             chunks = await self._client.chat.completions.create(**request)
             async for chunk in chunks:
                 if chunk.usage:
-                    self._report(purpose, chunk.usage, started)
+                    self._report(purpose, chunk.usage, started, span)
                 if chunk.choices and chunk.choices[0].delta.content:
                     yield chunk.choices[0].delta.content
         except OpenAIError as exc:
             raise ModelUnavailableError(type(exc).__name__) from exc
+        finally:
+            span.end()
 
 
 def strict_schema(model: type[BaseModel]) -> dict[str, Any]:

@@ -17,6 +17,7 @@ from time import monotonic_ns
 
 from mcp.server.auth.middleware.auth_context import get_access_token
 from mcp.server.mcpserver.exceptions import ToolError
+from opentelemetry import trace
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from twiggy_api.db.engine import session_factory
@@ -76,6 +77,7 @@ def tool_errors[**P, R](fn: Callable[P, Awaitable[R]]) -> Callable[P, Awaitable[
         started = monotonic_ns()
         outcome: AuditOutcome = "error"
         code: str | None = None
+        span = trace.get_tracer(__name__).start_span("mcp.tool")
         try:
             result = await fn(*args, **kwargs)
             outcome = "ok"
@@ -85,6 +87,10 @@ def tool_errors[**P, R](fn: Callable[P, Awaitable[R]]) -> Callable[P, Awaitable[
             code = err.code
             raise ToolError(_error_json(err)) from err
         finally:
+            span.set_attributes(
+                {"tool": fn.__name__, "ok": outcome == "ok", "code": code or outcome.upper()}
+            )
+            span.end()
             duration_ms = (monotonic_ns() - started) // 1_000_000
             try:
                 token = get_access_token()

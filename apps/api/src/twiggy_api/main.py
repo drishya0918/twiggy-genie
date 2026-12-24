@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -22,6 +23,7 @@ from twiggy_api.genie_api.router import router as genie_router
 from twiggy_api.mcp_server.server import build_mcp, build_mcp_app
 from twiggy_api.memory.router import router as taste_router
 from twiggy_api.ops.ratelimit import RateLimitMiddleware
+from twiggy_api.ops.tracing import MCPTraceContext, configure
 from twiggy_api.orders.router import router as orders_router
 from twiggy_api.profile.router import router as profile_router
 from twiggy_api.suggest.router import router as suggest_router
@@ -31,11 +33,17 @@ def create_app() -> FastAPI:
     settings = get_settings()
     mcp = build_mcp()
     mcp_app = build_mcp_app(mcp)
+    mcp_app.add_middleware(MCPTraceContext)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-        async with mcp.session_manager.run():
-            yield
+        provider = configure()
+        try:
+            async with mcp.session_manager.run():
+                yield
+        finally:
+            if provider is not None:
+                await asyncio.to_thread(provider.force_flush)
 
     app = FastAPI(
         lifespan=lifespan,

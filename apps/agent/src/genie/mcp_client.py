@@ -18,6 +18,8 @@ from typing import Any, Protocol
 import httpx2
 from mcp.client import Client
 from mcp.client.streamable_http import streamable_http_client
+from opentelemetry import trace
+from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
 
 from genie.events import Event
 from genie.firewall import Firewall
@@ -166,13 +168,20 @@ class Tools:
             body = {"id": call_id, "tool": tool, "ok": ok, "duration_ms": ms, **data}
             self._emit(Event(type="tool_finished", data=body))
 
+        span = trace.get_tracer(__name__).start_span("genie.tool")
+        code = "ERROR"
         try:
             raw = await self._with_retries(tool, args)
             self.untrusted |= find_untrusted(raw)
             result = strip_untrusted(raw)
+            code = "OK"
         except ToolCallError as failure:
+            code = failure.code
             finish(False, code=failure.code, message=failure.message)
             raise
+        finally:
+            span.set_attributes({"tool": tool, "ok": code == "OK", "code": code})
+            span.end()
         new_ids = collect_ids(result)
         self.seen_ids |= new_ids
         self.firewall.learn(new_ids)
@@ -185,6 +194,7 @@ async def mcp_caller(url: str, bearer: str) -> AsyncIterator[RawCaller]:
     """Connect to an MCP endpoint as one user. The token is the user's own, so Genie has
     exactly the rights that user has and no others."""
     headers = {"Authorization": f"Bearer {bearer}"}
+    TraceContextTextMapPropagator().inject(headers)
     async with (
         httpx2.AsyncClient(headers=headers, timeout=15) as http,
         Client(streamable_http_client(url, http_client=http)) as client,

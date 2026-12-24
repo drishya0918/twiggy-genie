@@ -22,6 +22,9 @@ dependencies = [
   "pyjwt>=2.10",
   "httpx>=0.28",
   "mcp>=2.4,<3",
+  "opentelemetry-api>=1.28",
+  "opentelemetry-sdk>=1.28",
+  "opentelemetry-exporter-otlp-proto-http>=1.28",
   "sse-starlette>=2.1",
   "tzdata>=2024.1",
 ]
