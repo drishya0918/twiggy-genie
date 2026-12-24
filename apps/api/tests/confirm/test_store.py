@@ -6,7 +6,8 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from twiggy_api.confirm.store import issue_confirmation, redeem
+from twiggy_api.confirm import tokens
+from twiggy_api.confirm.store import _secret, ensure_unused, issue_confirmation, redeem
 from twiggy_api.db.models import Cart, User
 from twiggy_api.errors import ApiError
 
@@ -90,3 +91,36 @@ async def test_high_value_flag_and_expiry(db: async_sessionmaker[AsyncSession]) 
     async with db.begin() as s:
         claims = await redeem(s, token, user_id=user.id, current_cart_hash="h" * 64, now=NOW)
     assert claims.high_value is True
+
+
+async def test_ensure_unused_reports_a_replay_before_anything_else(
+    db: async_sessionmaker[AsyncSession],
+) -> None:
+    user, token = await _setup(db)
+    async with db.begin() as s:
+        await ensure_unused(s, token, user_id=user.id)
+        await redeem(s, token, user_id=user.id, current_cart_hash="h" * 64, now=NOW)
+    async with db.begin() as s:
+        with pytest.raises(ApiError) as e:
+            await ensure_unused(s, token, user_id=user.id)
+    assert e.value.code == "CONFIRMATION_USED"
+
+
+async def test_a_genuine_signature_the_database_never_saw_is_refused(
+    db: async_sessionmaker[AsyncSession],
+) -> None:
+    """Signed by us in a transaction that rolled back: valid on paper, but never issued."""
+    user, _ = await _setup(db)
+    ghost, _ = tokens.issue(
+        _secret(),
+        user_id=user.id,
+        cart_hash="h" * 64,
+        total_paise=100,
+        high_value=False,
+        now=NOW,
+        ttl=timedelta(minutes=5),
+    )
+    async with db.begin() as s:
+        with pytest.raises(ApiError) as e:
+            await redeem(s, ghost, user_id=user.id, current_cart_hash="h" * 64, now=NOW)
+    assert e.value.code == "CONFIRMATION_INVALID"

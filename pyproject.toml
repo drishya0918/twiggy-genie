@@ -89,3 +89,5 @@ markers = ["db: needs a Postgres database (TEST_DATABASE_URL)"]
 [tool.coverage.run]
 source = ["twiggy_api", "genie", "twiggy_evals"]
 branch = true
+# SQLAlchemy runs database code in greenlets; without this, tested lines look untested.
+concurrency = ["thread", "greenlet"]

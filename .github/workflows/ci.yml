@@ -58,6 +58,9 @@ jobs:
         run: mypy
       - name: Pytest
         run: pytest --cov --cov-report=term-missing:skip-covered
+      - name: Safety code stays at 95% coverage or more
+        run: >-
+          coverage report --fail-under=95 --include="*/twiggy_api/policy/*,*/twiggy_api/confirm/*,*/genie/gate.py,*/genie/firewall.py,*/genie/allergy_words.py,*/genie/hindi.py"
 
   evals:
     name: Evals (recorded model answers, free)

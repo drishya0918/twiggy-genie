@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import json
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -9,7 +10,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from twiggy_api.confirm.canonical import CartLine, CartSnapshot, cart_hash
-from twiggy_api.confirm.tokens import issue, verify, verify_signature
+from twiggy_api.confirm.tokens import PREFIX, VERSION, _sign, issue, verify, verify_signature
 from twiggy_api.errors import ApiError
 
 SECRET = b"k" * 32
@@ -119,3 +120,16 @@ def test_any_single_character_tamper_is_rejected(data: st.DataObject) -> None:
         return
     # Accepted only if the edit hit base64 padding bits and decodes to identical bytes.
     assert _decoded(tampered) == _decoded(token)
+
+
+@pytest.mark.parametrize("body", [{"v": 99}, {"v": VERSION}, {"v": VERSION, "n": "x", "u": "?"}])
+def test_a_signed_body_we_do_not_understand_is_refused(body: dict[str, object]) -> None:
+    """Even our own signature doesn't excuse an old version or a missing field."""
+
+    def b64(raw: bytes) -> str:
+        return base64.urlsafe_b64encode(raw).decode().rstrip("=")
+
+    raw = json.dumps(body).encode()
+    with pytest.raises(ApiError) as e:
+        verify_signature(SECRET, f"{PREFIX}{b64(raw)}.{b64(_sign(SECRET, raw))}")
+    assert code(e) == "CONFIRMATION_INVALID"
