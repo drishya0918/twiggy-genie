@@ -235,7 +235,9 @@ async def parse_turn(llm: LLM, state: ConversationState, text: str) -> Request:
     if limit := stated_budget(text):
         request.spec.max_total_inr = min(limit, request.spec.max_total_inr or limit)
     request.cheaper = bool(_CHEAPER.search(romanise(text)))
-    if request.kind == "chat" and _wants_food(request.spec, text):
+    # The model sometimes files a plain request under "edit" when there is nothing to edit.
+    empty_edit = request.kind == "edit" and state.cart.empty and request.edit_action == "none"
+    if (request.kind == "chat" or empty_edit) and _wants_food(request.spec, text):
         request.kind = "order"  # "jain food, gluten free" is not small talk
     if request.edit_action in ("set_quantity", "add") and request.spec.quantity is None:
         request.spec.quantity = count_in(text)  # the model sometimes leaves it out

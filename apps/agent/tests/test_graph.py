@@ -212,9 +212,10 @@ async def test_an_allergy_named_late_takes_the_dish_out_before_a_yes_can_order_i
 
 
 async def test_a_request_for_food_is_never_small_talk() -> None:
-    chat = Chat(Shop(city="Pune", diet="jain", allergens=["gluten"]))
-    events = await chat.say("jain food, gluten free", kind="chat", diet="jain")
-    assert "preview" in {e.type for e in events}
+    for misread in ("chat", "edit"):
+        chat = Chat(Shop(city="Pune", diet="jain", allergens=["gluten"]))
+        events = await chat.say("jain food, gluten free", kind=misread, diet="jain")
+        assert "preview" in {e.type for e in events}
 
 
 async def test_an_impossible_budget_shows_the_closest_price() -> None:

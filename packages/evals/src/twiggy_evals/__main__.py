@@ -60,7 +60,9 @@ def _cases(suite: str, target: str) -> list[Case]:
     return [c for c in generate() if target == "sim" or not c.planted]
 
 
-async def evaluate(suite: str, target: str, mode: str, model: str) -> report.Report:
+async def evaluate(
+    suite: str, target: str, mode: str, model: str, at_once: int = 6
+) -> report.Report:
     cases = _cases(suite, target)
     how = f"Run python -m twiggy_evals --suite {suite} --llm cached and commit the recording."
     tape = Cassette(CASSETTES / f"{suite}.json", how) if mode != "live" else None
@@ -74,7 +76,7 @@ async def evaluate(suite: str, target: str, mode: str, model: str) -> report.Rep
         if count % 10 == 0:
             print(f"{count} of {len(cases)}", file=sys.stderr, flush=True)
 
-    runs = await run_all(cases, where, _models(mode, model, tape), on_done=tick)
+    runs = await run_all(cases, where, _models(mode, model, tape), at_once=at_once, on_done=tick)
     if tape and mode == "cached":
         tape.save()
         print(f"{len(tape.used)} answers on tape, {tape.paid} new", file=sys.stderr)
@@ -111,6 +113,7 @@ def main() -> None:
     p.add_argument("--llm", choices=["live", "cached", "replay"], default="replay")
     p.add_argument("--model", default="openai/gpt-oss-120b")
     p.add_argument("--out", type=Path, help="folder for the JSON and Markdown reports")
+    p.add_argument("--at-once", type=int, default=6, help="conversations at the same time")
     p.add_argument("--min-pass", type=int, default=0, help="fail below this many passes")
     p.add_argument("--compare", nargs="+", metavar="MODEL", help="run both suites on each model")
     args = p.parse_args()
@@ -122,7 +125,7 @@ def main() -> None:
             (args.out / "models.md").write_text(text, encoding="utf-8", newline="\n")
         return
 
-    result = asyncio.run(evaluate(args.suite, args.target, args.llm, args.model))
+    result = asyncio.run(evaluate(args.suite, args.target, args.llm, args.model, args.at_once))
     text = report.markdown(result)
     print(text)
     if args.out:
