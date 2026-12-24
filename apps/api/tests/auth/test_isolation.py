@@ -26,6 +26,10 @@ PUBLIC = {
     ("GET", "/api/restaurants"),
     ("GET", "/api/dishes/search"),
     ("GET", "/api/restaurants/{restaurant_id}/menu"),  # anonymous allowed, no verdicts
+    # Friends join a group order without an account: the unguessable link is the key. It
+    # shows first names only (see tests/groups).
+    ("GET", "/api/groups/join/{code}"),
+    ("POST", "/api/groups/join/{code}"),
 }
 
 
