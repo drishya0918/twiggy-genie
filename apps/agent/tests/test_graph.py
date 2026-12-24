@@ -5,13 +5,12 @@ from __future__ import annotations
 from collections.abc import AsyncIterator
 from typing import Any
 
-from shop import Shop
-
 from genie.events import Event
 from genie.graph import Deps, run_turn
 from genie.llm import ChatMessages, ModelUnavailableError
 from genie.quarantine import Quarantine
 from genie.state import ConversationState
+from twiggy_evals.shop import Shop
 
 
 class ScriptedLLM:

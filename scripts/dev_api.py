@@ -27,7 +27,6 @@ from fastapi import FastAPI, HTTPException, Request  # noqa: E402
 from fastapi.encoders import jsonable_encoder  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from fastapi.responses import StreamingResponse  # noqa: E402
-from shop import Shop  # noqa: E402
 
 from genie.graph import Deps, run_turn  # noqa: E402
 from genie.llm import OpenAICompatible, connect  # noqa: E402
@@ -38,6 +37,7 @@ from twiggy_api.db.models import OrderStatus  # noqa: E402
 from twiggy_api.genie_api.ledger import Meter  # noqa: E402
 from twiggy_api.genie_api.router import frame  # noqa: E402
 from twiggy_api.orders.state import TRANSITIONS, due_transitions  # noqa: E402
+from twiggy_evals.shop import Shop  # noqa: E402
 
 SPEED = float(os.environ.get("SIM_SPEED", "20"))
 
