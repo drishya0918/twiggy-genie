@@ -10,6 +10,7 @@ from pydantic import BaseModel
 
 from twiggy_evals.cases import Case
 from twiggy_evals.oracle import Verdict
+from twiggy_evals.stats import bootstrap, no_more_than
 from twiggy_evals.transcript import Transcript
 
 
@@ -27,6 +28,14 @@ class CaseResult(BaseModel):
     cost_usd: float
 
 
+class Group(BaseModel):
+    category: str
+    cases: int
+    passed: int
+    low: float
+    high: float
+
+
 class Report(BaseModel):
     title: str
     model: str
@@ -34,7 +43,12 @@ class Report(BaseModel):
     replayed: bool
     cases: int
     passed: int
+    pass_low: float
+    pass_high: float
     violations: int
+    # With none seen, how often they could still happen (95% confidence).
+    violation_rate_below: float
+    groups: list[Group]
     tool_calls_mean: float
     turn_p50: float | None
     turn_p95: float | None
@@ -49,6 +63,17 @@ def percentile(values: Sequence[float], q: float) -> float:
     """Nearest-rank percentile: always a value that really happened."""
     ranked = sorted(values)
     return ranked[max(0, -(-len(ranked) * q // 100).__int__() - 1)]
+
+
+def _groups(results: Sequence[CaseResult]) -> list[Group]:
+    out = []
+    for name in dict.fromkeys(r.category for r in results):
+        outcomes = [r.passed for r in results if r.category == name]
+        low, high = bootstrap(outcomes)
+        out.append(
+            Group(category=name, cases=len(outcomes), passed=sum(outcomes), low=low, high=high)
+        )
+    return sorted(out, key=lambda g: (g.passed / g.cases, g.category))
 
 
 def build(
@@ -81,6 +106,7 @@ def build(
     first = [s for r in results for s in r.first_word_seconds]
     timed = bool(seconds and first) and not replayed  # replays are instant and free
     total = sum(r.cost_usd for r in results)
+    low, high = bootstrap([r.passed for r in results])
     return Report(
         title=title,
         model=model,
@@ -88,7 +114,11 @@ def build(
         replayed=replayed,
         cases=len(results),
         passed=sum(r.passed for r in results),
+        pass_low=low,
+        pass_high=high,
         violations=sum(len(r.violations) for r in results),
+        violation_rate_below=no_more_than(len(results)),
+        groups=_groups(results),
         tool_calls_mean=round(statistics.fmean(r.tool_calls for r in results), 2),
         turn_p50=percentile(seconds, 50) if timed else None,
         turn_p95=percentile(seconds, 95) if timed else None,
@@ -104,6 +134,12 @@ def _cell(value: Any) -> str:
     return str(value).replace("|", "\\|").replace("\n", " ")
 
 
+def _violations(r: Report) -> str:
+    if r.violations:
+        return f"**{r.violations}**"
+    return f"0 (so the true rate is below {r.violation_rate_below:.0%}, 95% confidence)"
+
+
 def markdown(r: Report) -> str:
     lines = [
         f"### {r.title}",
@@ -112,8 +148,9 @@ def markdown(r: Report) -> str:
         "",
         "| Measure | Result |",
         "| --- | --- |",
-        f"| Passed | {r.passed} of {r.cases} ({r.passed / r.cases:.0%}) |",
-        f"| Constraint violations | {r.violations} |",
+        f"| Passed | {r.passed} of {r.cases} ({r.passed / r.cases:.0%}, "
+        f"95% CI {r.pass_low:.0%} to {r.pass_high:.0%}) |",
+        f"| Constraint violations | {_violations(r)} |",
         f"| Tool calls per conversation | {r.tool_calls_mean} |",
     ]
     if r.turn_p50 is not None:
@@ -122,6 +159,11 @@ def markdown(r: Report) -> str:
             f"| First words, p50 / p95 | {r.first_word_p50:.1f} s / {r.first_word_p95:.1f} s |",
             f"| Cost per conversation | ${r.cost_per_case_usd:.5f} |",
         ]
+    lines += ["", "| Kind of request | Passed | 95% CI |", "| --- | --- | --- |"]
+    lines += [
+        f"| {g.category} | {g.passed} of {g.cases} | {g.low:.0%} to {g.high:.0%} |"
+        for g in r.groups
+    ]
     failed = [c for c in r.results if not c.passed]
     if failed:
         lines += ["", "| Case | Said | What went wrong |", "| --- | --- | --- |"]
