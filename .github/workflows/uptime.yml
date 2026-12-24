@@ -1,0 +1,55 @@
+name: Uptime
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    outputs:
+      outcome: ${{ steps.probes.outcome }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: probes
+        run: sh scripts/uptime.sh
+
+  incident:
+    needs: check
+    if: "!cancelled() && needs.check.outputs.outcome != '' && needs.check.outputs.outcome != 'skipped'"
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      issues: write
+    steps:
+      - name: Open or resolve the uptime issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OUTCOME: ${{ needs.check.outputs.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          issue=$(gh issue list --state open --label uptime --limit 1 \
+            --json number --jq '.[0].number // empty')
+          if [ "$OUTCOME" = failure ] && [ -z "$issue" ]; then
+            labels=$(gh label list --search uptime --json name --jq '.[].name')
+            if ! grep -Fxiq uptime <<< "$labels"; then
+              gh label create uptime --color d73a4a
+            fi
+            gh issue create --label uptime --title 'Twiggy uptime check failed' \
+              --body "See the DOWN lines in the [failed run]($RUN_URL)."
+          elif [ "$OUTCOME" = success ] && [ -n "$issue" ]; then
+            gh issue close "$issue" --comment "All three checks passed in the [recovery run]($RUN_URL)."
+          fi
