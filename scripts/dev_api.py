@@ -15,7 +15,7 @@ import os
 import secrets
 import sys
 from collections.abc import AsyncIterator
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -26,16 +26,17 @@ import uvicorn  # noqa: E402
 from fastapi import FastAPI, HTTPException, Request  # noqa: E402
 from fastapi.encoders import jsonable_encoder  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
-from fastapi.responses import StreamingResponse  # noqa: E402
+from fastapi.responses import JSONResponse, StreamingResponse  # noqa: E402
 
 from genie.graph import Deps, run_turn  # noqa: E402
 from genie.llm import OpenAICompatible, connect  # noqa: E402
 from genie.quarantine import Quarantine  # noqa: E402
 from genie.state import ConversationState  # noqa: E402
 from twiggy_api.config import get_settings  # noqa: E402
-from twiggy_api.db.models import OrderStatus, VegType  # noqa: E402
+from twiggy_api.db.models import Diet, OrderStatus, VegType  # noqa: E402
 from twiggy_api.genie_api.ledger import Meter  # noqa: E402
 from twiggy_api.genie_api.router import frame  # noqa: E402
+from twiggy_api.groups.planner import Member, Option, Place, plan  # noqa: E402
 from twiggy_api.orders.state import TRANSITIONS, due_transitions  # noqa: E402
 from twiggy_api.policy.kernel import DishFacts  # noqa: E402
 from twiggy_api.policy.ontology import dish_allergens  # noqa: E402
@@ -184,18 +185,96 @@ async def profile(request: Request) -> dict[str, Any]:
     }
 
 
+def city_menu(shop: Shop, restaurant_id: str) -> list[tuple[DishFacts, float]]:
+    return [
+        (DishFacts(d["id"], d["name"], VegType(d["veg_type"]), d["jain_friendly"],
+                   dish_allergens(d["allergens"], d["name"])), d["rating"])
+        for d in shop.dishes.values() if d["restaurant_id"] == restaurant_id
+    ]  # fmt: skip
+
+
 @app.get("/api/suggestions")
 async def suggestions(request: Request) -> dict[str, Any]:
     shop = who(request).shop
-    menu = [
-        (DishFacts(d["id"], d["name"], VegType(d["veg_type"]), d["jain_friendly"],
-                   dish_allergens(d["allergens"], d["name"])), d["rating"])
-        for d in shop.dishes.values()
-        if shop.places[d["restaurant_id"]]["city"] == shop.city
-    ]  # fmt: skip
+    menu = [d for r in shop.places.values() if r["city"] == shop.city
+            for d in city_menu(shop, r["id"])]  # fmt: skip
     part = part_of_day(datetime.now(UTC))
     chips = pick(ranked(City(shop.city), part, None), menu, shop.profile)
     return {"part_of_day": part, "weather": None, "headline": "Good right now", "chips": chips}
+
+
+groups: dict[str, tuple[Person, list[dict[str, Any]]]] = {}
+
+
+def group_of(person: Person) -> str | None:
+    return next((code for code, (host, _) in groups.items() if host is person), None)
+
+
+def show_group(person: Person) -> dict[str, Any] | None:
+    code = group_of(person)
+    if code is None:
+        return None
+    members = groups[code][1]
+    own = set(person.shop.profile.allergens)
+    return {
+        "code": code,
+        "expires_at": (datetime.now(UTC) + timedelta(hours=3)).isoformat(),
+        "members": members,
+        "avoiding": sorted(own.union(*(m["allergens"] for m in members))),
+    }
+
+
+@app.post("/api/groups")
+async def start_group(request: Request) -> dict[str, Any] | None:
+    person = who(request)
+    if group_of(person) is None:
+        groups[secrets.token_urlsafe(10)] = (person, [])
+    return show_group(person)
+
+
+@app.get("/api/groups/mine")
+async def my_group(request: Request) -> dict[str, Any] | None:
+    return show_group(who(request))
+
+
+@app.delete("/api/groups/mine", status_code=204)
+async def end_group(request: Request) -> None:
+    groups.pop(group_of(who(request)) or "", None)
+
+
+@app.get("/api/groups/join/{code}")
+@app.post("/api/groups/join/{code}")
+async def join_group(request: Request, code: str) -> Any:
+    if code not in groups:
+        body = {"code": "GROUP_NOT_FOUND", "message": "This group order has ended.",
+                "hint": "Ask for a new link."}  # fmt: skip
+        return JSONResponse({"error": body}, 404)
+    members = groups[code][1]
+    if request.method == "GET":
+        return {"host": "A friend", "names": [m["name"] for m in members]}
+    members.append({"id": secrets.token_hex(4), **await request.json()})
+    return None
+
+
+@app.post("/api/groups/mine/plan")
+async def plan_group(request: Request) -> Any:
+    person = who(request)
+    shop, code = person.shop, group_of(person)
+    assert code is not None
+    people = [
+        Member("You", shop.profile.diet, shop.profile.allergens),
+        *(Member(m["name"], Diet(m["diet"]), frozenset(m["allergens"])) for m in groups[code][1]),
+    ]
+    found = plan(people, [
+        Place(r["id"], r["name"], r["rating"], shop._distance(r["id"]),
+              [Option(f, rating) for f, rating in city_menu(shop, r["id"])])
+        for r in shop.places.values() if r["city"] == shop.city
+    ])  # fmt: skip
+    assert found is not None
+    shop.cart = {}
+    for choice in found.picks:
+        shop.add_to_cart(choice.dish_id)
+    return found
 
 
 @app.get("/api/cart")

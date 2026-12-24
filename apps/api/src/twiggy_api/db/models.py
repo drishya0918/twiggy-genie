@@ -46,9 +46,11 @@ __all__ = [
     "Diet",
     "Dish",
     "GenieTurn",
+    "GroupMember",
     "OpeningHours",
     "Order",
     "OrderEvent",
+    "OrderGroup",
     "OrderStatus",
     "Profile",
     "RefreshToken",
@@ -443,6 +445,44 @@ class GenieTurn(Base):
     input_tokens: Mapped[int] = mapped_column(Integer)
     output_tokens: Mapped[int] = mapped_column(Integer)
     cost_micro_usd: Mapped[int] = mapped_column(Integer)
+
+
+# ---------------------------------------------------------------- group orders
+
+
+class OrderGroup(Base):
+    """One open group per host. Deleted when it ends, and its members with it."""
+
+    __tablename__ = "order_groups"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    code: Mapped[str] = mapped_column(String(32), unique=True, nullable=False)
+    host_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False
+    )
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    created_at: Mapped[datetime] = _created_at()
+
+    members: Mapped[list[GroupMember]] = relationship(
+        order_by="GroupMember.created_at", passive_deletes=True
+    )
+
+
+class GroupMember(Base):
+    """A friend who joined by link. They have no account."""
+
+    __tablename__ = "group_members"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    group_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("order_groups.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    name: Mapped[str] = mapped_column(String(30), nullable=False)
+    diet: Mapped[Diet] = mapped_column(_enum(Diet, "diet"), nullable=False)
+    allergens: Mapped[list[str]] = mapped_column(
+        ARRAY(String(32)), default=list, server_default="{}", nullable=False
+    )
+    created_at: Mapped[datetime] = _created_at()
 
 
 # ---------------------------------------------------------------- confirmations

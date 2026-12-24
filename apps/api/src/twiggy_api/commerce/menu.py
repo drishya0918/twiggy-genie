@@ -17,7 +17,15 @@ from sqlalchemy.orm import selectinload
 
 from twiggy_api.auth.deps import OptionalUser, SessionDep
 from twiggy_api.commerce.hours import OpenStatus, Window, restaurant_status
-from twiggy_api.db.models import Diet, Dish, Profile, Restaurant, User
+from twiggy_api.db.models import (
+    Diet,
+    Dish,
+    GroupMember,
+    OrderGroup,
+    Profile,
+    Restaurant,
+    User,
+)
 from twiggy_api.errors import ApiError
 from twiggy_api.policy.envelope import UntrustedText, wrap
 from twiggy_api.policy.kernel import DietaryProfile, DishFacts, decide
@@ -67,10 +75,18 @@ def dish_facts(d: Dish) -> DishFacts:
 
 
 async def dietary_profile(session: AsyncSession, user: User) -> DietaryProfile:
+    """What this person's food must satisfy, at all three checkpoints. While they host a
+    group order, that includes every friend's allergies, however late the friend joined."""
     profile = await session.get(Profile, user.id)
+    rows = await session.scalars(
+        select(GroupMember.allergens)
+        .join(OrderGroup)
+        .where(OrderGroup.host_id == user.id, OrderGroup.expires_at > datetime.now(UTC))
+    )
+    friends = {code for allergens in rows for code in allergens}
     if profile is None:
-        return DietaryProfile(Diet.NONVEG)
-    return DietaryProfile.of(profile.diet, profile.allergens)
+        return DietaryProfile.of(Diet.NONVEG, friends)
+    return DietaryProfile.of(profile.diet, friends.union(profile.allergens))
 
 
 async def build_menu(

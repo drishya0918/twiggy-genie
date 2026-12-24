@@ -8,6 +8,7 @@ import { Nav } from "@/components/nav";
 import { Notice } from "@/components/notice";
 import { OrderCard } from "@/components/order-card";
 import { Thread } from "@/components/thread";
+import { Together } from "@/components/together";
 import { api, type ApiError } from "@/lib/api";
 import { takeAsk } from "@/lib/dishes";
 import { useRequireSession } from "@/lib/session";
@@ -92,19 +93,20 @@ export function Room() {
           </div>
           <div className="shrink-0 pb-5">
             <Composer busy={state.busy} reply={finishedReply(state.turns)} onSend={send} />
-            <p className="mt-3 flex flex-wrap justify-between gap-x-6 px-2 text-sm text-haze">
-              Nothing is ordered until you say yes.
+            <div className="mt-1 flex flex-wrap items-center justify-between gap-x-6 px-2 text-sm text-haze">
+              <Together ready={ready} onChosen={review} />
+              <span className="max-sm:hidden">Nothing is ordered until you say yes.</span>
               {state.turns.length > 0 && (
                 <button
                   type="button"
-                  className="underline underline-offset-4 hover:text-cloud"
+                  className="min-h-11 underline underline-offset-4 hover:text-cloud"
                   disabled={state.busy}
                   onClick={reset}
                 >
                   Start over
                 </button>
               )}
-            </p>
+            </div>
           </div>
         </div>
         {side && (

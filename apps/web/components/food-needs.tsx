@@ -3,17 +3,19 @@
 import { Check } from "lucide-react";
 import { ALLERGENS, CITIES, DIETS, type ProfileForm } from "@/lib/profile";
 
-/** Diet, allergies, budget and address: the limits the server enforces on every dish. */
-export function FoodNeeds({
-  form,
+export type Eats = Pick<ProfileForm, "diet" | "allergens">;
+
+/** Diet and allergies: what a dish has to respect, for the account owner or a guest. */
+export function EatFields<T extends Eats>({
+  value,
   onChange,
 }: {
-  form: ProfileForm;
-  onChange: (form: ProfileForm) => void;
+  value: T;
+  onChange: (value: T) => void;
 }) {
-  const set = (patch: Partial<ProfileForm>) => onChange({ ...form, ...patch });
+  const set = (patch: Partial<Eats>) => onChange({ ...value, ...patch });
   return (
-    <div className="space-y-9">
+    <>
       <fieldset>
         <legend className="mb-3 font-medium">What do you eat?</legend>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -26,7 +28,7 @@ export function FoodNeeds({
                 type="radio"
                 name="diet"
                 className="size-4 accent-ember"
-                checked={form.diet === id}
+                checked={value.diet === id}
                 onChange={() => set({ diet: id })}
               />
               <span className="leading-snug">
@@ -41,7 +43,7 @@ export function FoodNeeds({
         <legend className="mb-3 font-medium">Anything you&apos;re allergic to?</legend>
         <div className="flex flex-wrap gap-2.5">
           {Object.entries(ALLERGENS).map(([id, label]) => {
-            const on = form.allergens.includes(id);
+            const on = value.allergens.includes(id);
             return (
               <label
                 key={id}
@@ -54,8 +56,8 @@ export function FoodNeeds({
                   onChange={() =>
                     set({
                       allergens: on
-                        ? form.allergens.filter((a) => a !== id)
-                        : [...form.allergens, id],
+                        ? value.allergens.filter((a) => a !== id)
+                        : [...value.allergens, id],
                     })
                   }
                 />
@@ -66,6 +68,22 @@ export function FoodNeeds({
           })}
         </div>
       </fieldset>
+    </>
+  );
+}
+
+/** Diet, allergies, budget and address: the limits the server enforces on every dish. */
+export function FoodNeeds({
+  form,
+  onChange,
+}: {
+  form: ProfileForm;
+  onChange: (form: ProfileForm) => void;
+}) {
+  const set = (patch: Partial<ProfileForm>) => onChange({ ...form, ...patch });
+  return (
+    <div className="space-y-9">
+      <EatFields value={form} onChange={onChange} />
       <div className="grid gap-5 sm:grid-cols-[1fr_1fr]">
         <label>
           <span className="mb-2 block font-medium">City</span>

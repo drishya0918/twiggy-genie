@@ -101,7 +101,7 @@ async def _restaurant(session: AsyncSession, restaurant_id: str) -> Restaurant:
     return restaurant
 
 
-def _open_status(restaurant: Restaurant, user: User) -> OpenStatus:
+def open_status(restaurant: Restaurant, user: User) -> OpenStatus:
     return restaurant_status(
         operator_open=restaurant.is_open,
         windows=[Window(h.opens_at, h.closes_at, h.weekday) for h in restaurant.hours],
@@ -136,7 +136,7 @@ async def _check_increase(
                 "violations": [violation.model_dump() for violation in verdict.violations],
             },
         )
-    status = _open_status(restaurant, user)
+    status = open_status(restaurant, user)
     if not status.is_open:
         raise ApiError(
             409,
@@ -362,24 +362,26 @@ async def undo(session: AsyncSession, user: User, *, actor: str) -> Cart:
     return cart
 
 
-async def _distance(
-    session: AsyncSession, user: User, profile: Profile | None, restaurant: Restaurant
-) -> float:
+async def delivery_point(
+    session: AsyncSession, user: User, profile: Profile | None
+) -> tuple[float, float] | None:
+    """Where their food goes: the default address, or else the middle of their city."""
     address = await session.scalar(
         select(Address)
         .where(Address.user_id == user.id, Address.is_default.is_(True))
         .order_by(Address.created_at.desc(), Address.id)
         .limit(1)
     )
-    destination = (restaurant.lat, restaurant.lng)
     if address is not None:
-        origin = (address.lat, address.lng)
-    else:
-        city = profile.city if profile and profile.city else ""
-        origin = CITY_CENTROIDS.get(city.strip().casefold()) or CITY_CENTROIDS.get(
-            restaurant.city.strip().casefold(), destination
-        )
-    return haversine_km(*origin, *destination)
+        return address.lat, address.lng
+    city = profile.city if profile and profile.city else ""
+    return CITY_CENTROIDS.get(city.strip().casefold())
+
+
+def distance_km(origin: tuple[float, float] | None, restaurant: Restaurant) -> float:
+    destination = (restaurant.lat, restaurant.lng)
+    start = origin or CITY_CENTROIDS.get(restaurant.city.strip().casefold(), destination)
+    return haversine_km(*start, *destination)
 
 
 async def cart_view(session: AsyncSession, user: User) -> CartView:
@@ -391,9 +393,9 @@ async def cart_view(session: AsyncSession, user: User) -> CartView:
     if cart.restaurant_id is not None:
         restaurant = await _restaurant(session, cart.restaurant_id)
         restaurant_view = CartRestaurant(
-            id=restaurant.id, name=restaurant.name, open_status=_open_status(restaurant, user)
+            id=restaurant.id, name=restaurant.name, open_status=open_status(restaurant, user)
         )
-        distance = await _distance(session, user, profile, restaurant)
+        distance = distance_km(await delivery_point(session, user, profile), restaurant)
 
     dietary = await dietary_profile(session, user)
     lines = []
