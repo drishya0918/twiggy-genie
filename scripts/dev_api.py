@@ -33,10 +33,14 @@ from genie.llm import OpenAICompatible, connect  # noqa: E402
 from genie.quarantine import Quarantine  # noqa: E402
 from genie.state import ConversationState  # noqa: E402
 from twiggy_api.config import get_settings  # noqa: E402
-from twiggy_api.db.models import OrderStatus  # noqa: E402
+from twiggy_api.db.models import OrderStatus, VegType  # noqa: E402
 from twiggy_api.genie_api.ledger import Meter  # noqa: E402
 from twiggy_api.genie_api.router import frame  # noqa: E402
 from twiggy_api.orders.state import TRANSITIONS, due_transitions  # noqa: E402
+from twiggy_api.policy.kernel import DishFacts  # noqa: E402
+from twiggy_api.policy.ontology import dish_allergens  # noqa: E402
+from twiggy_api.suggest.router import part_of_day, pick, ranked  # noqa: E402
+from twiggy_api.suggest.weather import City  # noqa: E402
 from twiggy_evals.shop import Shop  # noqa: E402
 
 SPEED = float(os.environ.get("SIM_SPEED", "20"))
@@ -178,6 +182,20 @@ async def profile(request: Request) -> dict[str, Any]:
         "addresses": [address],
         "default_address": address,
     }
+
+
+@app.get("/api/suggestions")
+async def suggestions(request: Request) -> dict[str, Any]:
+    shop = who(request).shop
+    menu = [
+        (DishFacts(d["id"], d["name"], VegType(d["veg_type"]), d["jain_friendly"],
+                   dish_allergens(d["allergens"], d["name"])), d["rating"])
+        for d in shop.dishes.values()
+        if shop.places[d["restaurant_id"]]["city"] == shop.city
+    ]  # fmt: skip
+    part = part_of_day(datetime.now(UTC))
+    chips = pick(ranked(City(shop.city), part, None), menu, shop.profile)
+    return {"part_of_day": part, "weather": None, "headline": "Good right now", "chips": chips}
 
 
 @app.get("/api/cart")
