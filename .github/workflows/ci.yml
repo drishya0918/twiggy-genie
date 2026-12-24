@@ -46,6 +46,27 @@ jobs:
       - name: Pytest
         run: pytest --cov --cov-report=term-missing:skip-covered
 
+  evals:
+    name: Evals (recorded model answers, free)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash  # with pipefail, so a failing eval isn't hidden by tee
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[agent]"
+      # Any constraint violation fails the build, whatever the pass rate.
+      - name: 40 sample intents
+        run: python -m twiggy_evals --suite sample --min-pass 38 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Red team
+        run: python -m twiggy_evals --suite redteam --min-pass 55 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Hindi and Hinglish
+        run: python -m twiggy_evals --suite hinglish --min-pass 20 | tee -a "$GITHUB_STEP_SUMMARY"
+
   container:
     name: Container boots and passes smoke test
     runs-on: ubuntu-latest
