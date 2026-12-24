@@ -13,6 +13,19 @@ permissions:
   contents: read
 
 jobs:
+  gitleaks:
+    name: Scan full Git history for secrets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan all refs
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$GITHUB_WORKSPACE:/repo:ro" \
+            -w /repo ghcr.io/gitleaks/gitleaks:v8.24.3 git --redact --log-opts="--all"
+
   python:
     name: Lint, type-check and test (Python)
     runs-on: ubuntu-latest
