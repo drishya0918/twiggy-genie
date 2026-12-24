@@ -15,7 +15,7 @@ from twiggy_api.suggest import weather
 from twiggy_api.suggest.router import Part, part_of_day, pick, ranked
 from twiggy_api.suggest.weather import City, Current, Weather, weather_for
 
-DATA = Path(__file__).resolve().parents[3] / "data" / "twiggy_genie_v1"
+DATA = Path(__file__).resolve().parents[4] / "data" / "twiggy_genie_v1"
 PLACES = json.loads((DATA / "restaurants.json").read_text(encoding="utf-8"))
 MENUS: dict[City, list[tuple[DishFacts, float]]] = {c: [] for c in City}
 _CITY = {r["id"]: City(r["city"]) for r in PLACES}
