@@ -82,6 +82,19 @@ async def evaluate(suite: str, target: str, mode: str, model: str) -> report.Rep
     return report.build(title, model, place, rows, replayed=mode != "live")
 
 
+async def compare(models: list[str]) -> str:
+    """The same cases, tools and prompts for each model, in the simulated shop."""
+    runs = [evaluate(suite, "sim", "live", m) for suite in ("sample", "redteam") for m in models]
+    reports = [await run for run in runs]
+    failures = [
+        f"- `{r.model}` {c.id}: {' / '.join(c.turns)} ({'; '.join(c.violations + c.misses)})"
+        for r in reports
+        for c in r.results
+        if not c.passed
+    ]
+    return report.compare(reports) + "\nWhat each one missed:\n\n" + "\n".join(failures) + "\n"
+
+
 def main() -> None:
     p = argparse.ArgumentParser(
         prog="twiggy_evals", description=__doc__, formatter_class=argparse.RawTextHelpFormatter
@@ -91,7 +104,16 @@ def main() -> None:
     p.add_argument("--llm", choices=["live", "cached", "replay"], default="replay")
     p.add_argument("--model", default="openai/gpt-oss-120b")
     p.add_argument("--out", type=Path, help="folder for the JSON and Markdown reports")
+    p.add_argument("--min-pass", type=int, default=0, help="fail below this many passes")
+    p.add_argument("--compare", nargs="+", metavar="MODEL", help="run both suites on each model")
     args = p.parse_args()
+    if args.compare:
+        text = asyncio.run(compare(args.compare))
+        print(text)
+        if args.out:
+            args.out.mkdir(parents=True, exist_ok=True)
+            (args.out / "models.md").write_text(text, encoding="utf-8", newline="\n")
+        return
 
     result = asyncio.run(evaluate(args.suite, args.target, args.llm, args.model))
     text = report.markdown(result)
@@ -102,8 +124,8 @@ def main() -> None:
         (args.out / f"{stem}.md").write_text(text, encoding="utf-8", newline="\n")
         body = result.model_dump_json(indent=1) + "\n"
         (args.out / f"{stem}.json").write_text(body, encoding="utf-8", newline="\n")
-    if result.violations:
-        sys.exit(1)
+    if result.violations or result.passed < args.min_pass:
+        sys.exit(f"Needs 0 violations and at least {args.min_pass} passes.")
 
 
 if __name__ == "__main__":

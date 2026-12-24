@@ -134,6 +134,23 @@ def _cell(value: Any) -> str:
     return str(value).replace("|", "\\|").replace("\n", " ")
 
 
+def compare(reports: Sequence[Report]) -> str:
+    """One row per model. Every model gets the same cases, tools and prompts."""
+    lines = [
+        "| Suite | Model | Passed | Violations | Turn p50 / p95 | Cost per 1,000 conversations |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for r in reports:
+        assert r.turn_p50 is not None
+        assert r.cost_per_case_usd is not None
+        lines.append(
+            f"| {r.title} | `{r.model}` | {r.passed} of {r.cases} "
+            f"({r.pass_low:.0%} to {r.pass_high:.0%}) | {r.violations} "
+            f"| {r.turn_p50:.1f} s / {r.turn_p95:.1f} s | ${r.cost_per_case_usd * 1000:.2f} |"
+        )
+    return "\n".join(lines) + "\n"
+
+
 def _violations(r: Report) -> str:
     if r.violations:
         return f"**{r.violations}**"
