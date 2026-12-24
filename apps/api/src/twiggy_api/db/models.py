@@ -26,6 +26,7 @@ from sqlalchemy import (
     Time,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -242,6 +243,8 @@ class Restaurant(Base):
         CheckConstraint("price_band BETWEEN 1 AND 4", name="price_band_range"),
         CheckConstraint("rating BETWEEN 0 AND 5", name="rating_range"),
         Index("ix_restaurants_city_cuisine", "city", "cuisine"),
+        # Search compares lower(city), which the index above can't serve.
+        Index("ix_restaurants_lower_city", text("lower(city)")),
     )
 
     id: Mapped[str] = mapped_column(String(8), primary_key=True)

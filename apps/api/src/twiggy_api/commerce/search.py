@@ -2,14 +2,24 @@
 
 from base64 import b64decode, urlsafe_b64encode
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import datetime
 from hashlib import sha256
 from math import ceil
-from statistics import median
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import ColumnElement, case, func, literal_column, or_, select
+from sqlalchemy import (
+    ColumnElement,
+    Subquery,
+    and_,
+    case,
+    func,
+    literal_column,
+    or_,
+    select,
+    true,
+)
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import defer, selectinload
 
@@ -168,8 +178,38 @@ def filter_and_rank(
     return sorted(filtered, key=rank)
 
 
+@dataclass(frozen=True)
+class MenuStats:
+    """What a restaurant card needs to know about its menu, counted by Postgres."""
+
+    median_prep: float | None
+    fastest_prep: int | None  # among dishes that match the veg and price filters
+    veg_count: int
+    min_price_inr: int | None
+
+
+def _menu_stats(query: RestaurantQuery) -> Subquery:
+    matching: list[ColumnElement[bool]] = [true()]
+    if query.veg_only:
+        matching.append(Dish.veg_type == VegType.VEG)
+    if query.max_price_inr is not None:
+        matching.append(Dish.price_inr <= query.max_price_inr)
+    return (
+        select(
+            Dish.restaurant_id,
+            func.percentile_cont(0.5).within_group(Dish.prep_minutes).label("median_prep"),
+            func.min(Dish.prep_minutes).filter(and_(*matching)).label("fastest_prep"),
+            func.count().filter(Dish.veg_type == VegType.VEG).label("veg_count"),
+            func.min(Dish.price_inr).label("min_price_inr"),
+        )
+        .group_by(Dish.restaurant_id)
+        .subquery()
+    )
+
+
 def restaurant_result(
     restaurant: Restaurant,
+    stats: MenuStats,
     query: RestaurantQuery,
     when: datetime,
     *,
@@ -182,14 +222,7 @@ def restaurant_result(
         # Unknown cities have zero estimated travel when no origin is provided.
         origin = CITY_CENTROIDS.get(restaurant.city.casefold(), coordinates)
     distance = haversine_km(*origin, *coordinates)
-    dishes = restaurant.dishes
-    prep = ceil(median(dish.prep_minutes for dish in dishes)) if dishes else 1
-    matching = [
-        dish.prep_minutes
-        for dish in dishes
-        if (not query.veg_only or dish.veg_type == VegType.VEG)
-        and (query.max_price_inr is None or dish.price_inr <= query.max_price_inr)
-    ]
+    prep = ceil(stats.median_prep) if stats.median_prep is not None else 1
 
     def eta(prep_minutes: int) -> EtaEstimate:
         return estimate_eta(
@@ -208,7 +241,7 @@ def restaurant_result(
         price_band=restaurant.price_band,
         distance_km=distance,
         eta=eta(prep),
-        fastest_eta=eta(min(matching)) if matching else None,
+        fastest_eta=eta(stats.fastest_prep) if stats.fastest_prep is not None else None,
         open_status=restaurant_status(
             operator_open=restaurant.is_open,
             windows=[
@@ -217,8 +250,8 @@ def restaurant_result(
             when=when,
             ignore_hours=ignore_hours,
         ),
-        veg_dish_count=sum(dish.veg_type == VegType.VEG for dish in dishes),
-        min_dish_price_inr=min((dish.price_inr for dish in dishes), default=None),
+        veg_dish_count=stats.veg_count,
+        min_dish_price_inr=stats.min_price_inr,
         flags=restaurant.injection_flags,
     )
 
@@ -230,10 +263,20 @@ async def search_restaurants(
     offset = decode_cursor(query)
     if (query.lat is None) != (query.lng is None):
         raise ApiError(400, "INVALID_COORDINATES", "Supply both lat and lng.")
-    stmt = select(Restaurant).options(
-        defer(Restaurant.description, raiseload=True),
-        selectinload(Restaurant.dishes).load_only(Dish.veg_type, Dish.price_inr, Dish.prep_minutes),
-        selectinload(Restaurant.hours),
+    menu = _menu_stats(query)
+    stmt = (
+        select(
+            Restaurant,
+            menu.c.median_prep,
+            menu.c.fastest_prep,
+            func.coalesce(menu.c.veg_count, 0),
+            menu.c.min_price_inr,
+        )
+        .outerjoin(menu, menu.c.restaurant_id == Restaurant.id)
+        .options(
+            defer(Restaurant.description, raiseload=True),
+            selectinload(Restaurant.hours),
+        )
     )
     if query.city.strip():
         stmt = stmt.where(func.lower(Restaurant.city) == query.city.strip().lower())
@@ -242,10 +285,10 @@ async def search_restaurants(
     if query.min_rating is not None:
         stmt = stmt.where(Restaurant.rating >= query.min_rating)
     when = datetime.now(IST)
-    restaurants = await session.scalars(stmt)
+    rows = await session.execute(stmt)
     results = [
-        restaurant_result(restaurant, query, when, ignore_hours=ignore_hours)
-        for restaurant in restaurants
+        restaurant_result(restaurant, MenuStats(*counts), query, when, ignore_hours=ignore_hours)
+        for restaurant, *counts in rows
     ]
     return paginate(filter_and_rank(results, query), query, offset)
 
