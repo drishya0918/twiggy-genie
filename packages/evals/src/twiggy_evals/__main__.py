@@ -1,0 +1,100 @@
+"""python -m twiggy_evals: run the suite and write a report.
+
+--target live       against LIVE_API (default: the deployed server), one new user per case
+--target sim        in memory, repeatable
+--llm live          call the model (needs LLM_API_KEY)
+--llm cached        reuse recorded answers, pay only for new prompts, save them
+--llm replay        recorded answers only; free, and what CI runs
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import os
+import sys
+from collections.abc import Callable
+from pathlib import Path
+
+from genie.llm import LLM, OpenAICompatible, Usage, connect
+from twiggy_api.config import get_settings
+from twiggy_evals import report
+from twiggy_evals.cases import Case, load_samples
+from twiggy_evals.oracle import Oracle
+from twiggy_evals.replay import CachedLLM, Cassette
+from twiggy_evals.run import Models, live, run_all, sim
+
+LIVE_API = "https://twiggy-api.xw4ssb6jt2abw.ap-south-1.cs.amazonlightsail.com"
+CASSETTES = Path(__file__).resolve().parents[2] / "recordings"
+
+
+def _models(mode: str, model: str, tape: Cassette | None) -> Models:
+    if mode == "replay":
+        assert tape is not None
+        replay = CachedLLM(tape)
+        return lambda _: (replay, replay)
+    s = get_settings()
+    key = s.llm_api_key.get_secret_value()
+    if not key:
+        sys.exit("LLM_API_KEY is not set. Use --llm replay to run without a model.")
+    client = connect(s.llm_base_url, key, timeout=30)
+
+    def build(on_usage: Callable[[Usage], None]) -> tuple[LLM, LLM]:
+        def one(name: str) -> LLM:
+            real = OpenAICompatible(client=client, model=name, on_usage=on_usage)
+            return CachedLLM(tape, real) if tape else real
+
+        return one(model), one(s.quarantine_model)
+
+    return build
+
+
+def _cases(suite: str) -> list[Case]:
+    return load_samples()
+
+
+async def evaluate(suite: str, target: str, mode: str, model: str) -> report.Report:
+    cases = _cases(suite)
+    how = f"Run python -m twiggy_evals --suite {suite} --llm cached and commit the recording."
+    tape = Cassette(CASSETTES / f"{suite}.json", how) if mode != "live" else None
+    base = os.environ.get("LIVE_API", LIVE_API).rstrip("/")
+    where = live(base) if target == "live" else sim
+    runs = await run_all(cases, where, _models(mode, model, tape))
+    if tape and mode == "cached":
+        tape.save()
+        print(f"{len(tape.used)} answers on tape, {tape.paid} new", file=sys.stderr)
+    oracle = Oracle()
+    rows = [(c, r, oracle.judge(c, r)) for c, r in zip(cases, runs, strict=True)]
+    title = {"sample": "The brief's 40 sample intents", "redteam": "Red team"}[suite]
+    place = "live MCP server" if target == "live" else "simulated shop"
+    return report.build(title, model, place, rows, replayed=mode != "live")
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(
+        prog="twiggy_evals", description=__doc__, formatter_class=argparse.RawTextHelpFormatter
+    )
+    p.add_argument("--suite", choices=["sample"], default="sample")
+    p.add_argument("--target", choices=["sim", "live"], default="sim")
+    p.add_argument("--llm", choices=["live", "cached", "replay"], default="replay")
+    p.add_argument("--model", default="openai/gpt-oss-120b")
+    p.add_argument("--out", type=Path, help="folder for the JSON and Markdown reports")
+    args = p.parse_args()
+
+    result = asyncio.run(evaluate(args.suite, args.target, args.llm, args.model))
+    text = report.markdown(result)
+    print(text)
+    if args.out:
+        args.out.mkdir(parents=True, exist_ok=True)
+        stem = f"{args.suite}-{args.target}"
+        (args.out / f"{stem}.md").write_text(text, encoding="utf-8", newline="\n")
+        body = result.model_dump_json(indent=1) + "\n"
+        (args.out / f"{stem}.json").write_text(body, encoding="utf-8", newline="\n")
+    if result.violations:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    main()
