@@ -12,6 +12,7 @@ import type { ApiError } from "@/lib/api";
 import { takeAsk } from "@/lib/dishes";
 import { useRequireSession } from "@/lib/session";
 import { useGenie } from "@/lib/use-genie";
+import { finishedReply } from "@/lib/voice";
 
 const IDEAS = [
   "Something spicy under ₹300",
@@ -90,7 +91,7 @@ export function Room() {
             {side && <div className="mx-auto mt-8 flow-root max-w-md lg:hidden">{side}</div>}
           </div>
           <div className="shrink-0 pb-5">
-            <Composer busy={state.busy} onSend={send} />
+            <Composer busy={state.busy} reply={finishedReply(state.turns)} onSend={send} />
             <p className="mt-3 flex flex-wrap justify-between gap-x-6 px-2 text-sm text-haze">
               Nothing is ordered until you say yes.
               {state.turns.length > 0 && (
