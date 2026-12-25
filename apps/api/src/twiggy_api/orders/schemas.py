@@ -23,6 +23,16 @@ class StepUp(BaseModel):
     message: str
 
 
+class ShareOut(BaseModel):
+    """One person's part of a group order."""
+
+    name: str
+    dish: str | None
+    items_paise: int
+    fees_and_taxes_paise: int
+    total_paise: int
+
+
 class OrderPreview(BaseModel):
     confirmation_id: str = Field(description="Pass to place_order after the user says yes.")
     expires_at: datetime
@@ -37,6 +47,9 @@ class OrderPreview(BaseModel):
         description="True when the user must confirm the amount a second time."
     )
     step_up_reasons: list[StepUp]
+    shares: list[ShareOut] = Field(
+        default_factory=list, description="Group orders only: what each person owes."
+    )
     next_step: str
 
 
@@ -74,3 +87,4 @@ class OrderView(BaseModel):
     minutes_remaining_p90: int
     can_cancel: bool
     timeline: list[OrderEventOut]
+    shares: list[ShareOut] = Field(default_factory=list)

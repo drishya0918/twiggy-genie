@@ -30,6 +30,8 @@ PUBLIC = {
     # shows first names only (see tests/groups).
     ("GET", "/api/groups/join/{code}"),
     ("POST", "/api/groups/join/{code}"),
+    # A friend's own share, by the random id only they were given.
+    ("GET", "/api/groups/join/{code}/share/{member_id}"),
 }
 
 

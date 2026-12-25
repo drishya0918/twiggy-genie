@@ -40,12 +40,14 @@ from twiggy_api.db.models import (
     User,
 )
 from twiggy_api.errors import ApiError
+from twiggy_api.groups.service import group_shares
 from twiggy_api.orders.schemas import (
     DeliveryAddress,
     OrderEventOut,
     OrderItemOut,
     OrderPreview,
     OrderView,
+    ShareOut,
     StepUp,
 )
 from twiggy_api.orders.state import TRANSITIONS, check_transition, due_transitions
@@ -161,6 +163,20 @@ async def _eta(
     )
 
 
+async def _shares(session: AsyncSession, user: User, view: CartView) -> list[ShareOut]:
+    names = {i.dish_id: i.name for i in view.items}
+    return [
+        ShareOut(
+            name=s.name,
+            dish=names.get(s.dish_id or ""),
+            items_paise=s.items_paise,
+            fees_and_taxes_paise=s.fees_and_taxes_paise,
+            total_paise=s.total_paise,
+        )
+        for s in await group_shares(session, user.id, view)
+    ]
+
+
 async def _step_up(session: AsyncSession, user: User, total_paise: int) -> list[StepUp]:
     profile = await session.get(Profile, user.id)
     return [
@@ -211,6 +227,7 @@ async def preview_order(session: AsyncSession, user: User) -> OrderPreview:
         eta=await _eta(session, view, restaurant, address, now),
         step_up_required=bool(reasons),
         step_up_reasons=reasons,
+        shares=await _shares(session, user, view),
         next_step=next_step,
     )
 
@@ -261,6 +278,7 @@ async def place_order(
             }
             for i in view.items
         ],
+        shares=[s.model_dump() for s in await _shares(session, user, view)] or None,
         subtotal_paise=view.pricing.items_subtotal_paise,
         fees_paise=view.pricing.fees_paise,
         taxes_paise=view.pricing.taxes_paise,
@@ -335,6 +353,7 @@ async def _view(session: AsyncSession, order: Order, now: datetime) -> OrderView
         minutes_remaining_p50=max(0, ceil(order.eta_p50_minutes - elapsed)) if active else 0,
         minutes_remaining_p90=max(0, ceil(order.eta_p90_minutes - elapsed)) if active else 0,
         can_cancel=OrderStatus.CANCELLED in TRANSITIONS[order.status],
+        shares=[ShareOut.model_validate(s) for s in order.shares or []],
         timeline=[OrderEventOut(status=e.status, at=e.at, note=e.note) for e in events],
     )
 

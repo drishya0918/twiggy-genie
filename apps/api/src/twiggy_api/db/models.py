@@ -463,6 +463,7 @@ class OrderGroup(Base):
     host_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False
     )
+    host_dish_id: Mapped[str | None] = mapped_column(String(8))
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     created_at: Mapped[datetime] = _created_at()
 
@@ -485,6 +486,7 @@ class GroupMember(Base):
     allergens: Mapped[list[str]] = mapped_column(
         ARRAY(String(32)), default=list, server_default="{}", nullable=False
     )
+    dish_id: Mapped[str | None] = mapped_column(String(8))
     created_at: Mapped[datetime] = _created_at()
 
 
@@ -539,6 +541,8 @@ class Order(Base):
         _enum(OrderStatus, "order_status"), default=OrderStatus.PLACED, nullable=False
     )
     items: Mapped[list[dict[str, object]]] = mapped_column(JSONB, nullable=False)
+    # A group order's split: first names and amounts, never diets or allergies.
+    shares: Mapped[list[dict[str, object]] | None] = mapped_column(JSONB(none_as_null=True))
     subtotal_paise: Mapped[int] = mapped_column(Integer, nullable=False)
     fees_paise: Mapped[int] = mapped_column(Integer, nullable=False)
     taxes_paise: Mapped[int] = mapped_column(Integer, nullable=False)
