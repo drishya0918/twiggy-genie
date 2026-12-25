@@ -85,7 +85,7 @@ export function Room() {
       <Nav />
       <main className="mx-auto grid min-h-0 w-full max-w-[90rem] grow lg:grid-cols-[1fr_auto]">
         <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-col px-5 sm:px-10">
-          <div className="min-h-0 grow overflow-y-auto pb-8 pt-4">
+          <div className="-mr-4 min-h-0 grow overflow-y-auto pb-8 pr-4 pt-4">
             {state.turns.length ? (
               <Thread turns={state.turns} onSend={send} />
             ) : (
