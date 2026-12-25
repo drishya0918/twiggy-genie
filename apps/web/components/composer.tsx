@@ -4,6 +4,8 @@ import { ArrowUp, Mic, Square, Volume2, VolumeX } from "lucide-react";
 import { type KeyboardEvent, useState } from "react";
 import type { GenieTurn } from "@/lib/genie";
 import { useVoice } from "@/lib/use-voice";
+import { LANGUAGES } from "@/lib/voice";
+import { voiceLabel } from "@/lib/voices";
 import { Notice } from "./notice";
 
 type Props = {
@@ -80,6 +82,27 @@ export function Composer({ busy, reply, onSend }: Props) {
               <Speaker aria-hidden className="size-5" />
               Spoken replies
             </button>
+          )}
+          {voice.spoken && voice.voice && (
+            <label className="flex w-full items-center justify-end gap-3 text-haze">
+              Genie&apos;s voice
+              <select
+                className="min-h-11 min-w-0 max-w-64 rounded-full bg-raised px-3 text-cloud"
+                value={voice.voice.voiceURI}
+                onChange={(e) => voice.chooseVoice(e.target.value)}
+              >
+                {voice.voices.map((v) => (
+                  <option key={v.voiceURI} value={v.voiceURI}>
+                    {voiceLabel(v)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {voice.spoken && voice.voicesLoaded && !voice.voice && (
+            <p className="basis-full px-2 text-right text-haze">
+              This browser has no {LANGUAGES[voice.language]} voice installed.
+            </p>
           )}
           {voice.mayDownload && (
             <p className="basis-full px-2 text-haze">
