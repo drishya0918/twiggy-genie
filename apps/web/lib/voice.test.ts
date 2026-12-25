@@ -45,7 +45,7 @@ test("only Firefox gets the note about a speech model", () => {
 
 test("microphone notices distinguish permissions, silence and connectivity", () => {
   expect(micError("not-allowed")).toContain("Allow microphone");
-  expect(micError("service-not-allowed")).toBe(micError("not-allowed"));
+  expect(micError("service-not-allowed", "hi-IN")).toContain("speech model for Hindi");
   expect(micError("no-speech")).toContain("hear");
   expect(micError("network")).toContain("network");
 });

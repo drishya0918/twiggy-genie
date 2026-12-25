@@ -5,9 +5,11 @@ type Results = ArrayLike<ArrayLike<{ transcript: string }>>;
 export type Recognition = {
   lang: string;
   interimResults: boolean;
+  continuous: boolean;
   onresult: (event: { results: Results }) => void;
   onerror: (event: { error: string }) => void;
   onend: () => void;
+  onaudiostart: () => void;
   start(): void;
   stop(): void;
   abort(): void;
@@ -30,16 +32,19 @@ export function dictation(draft: string, results: Results) {
  * download one. That request comes from Firefox: we never ask for a download. */
 export const listensOnDevice = (userAgent: string) => /\bFirefox\/\d/.test(userAgent);
 
-export function micError(code: string) {
+export const LANGUAGES: Record<string, string> = { "en-IN": "English", "hi-IN": "Hindi" };
+
+export function micError(code: string, language = "en-IN") {
   switch (code) {
     case "not-allowed":
-    case "service-not-allowed":
     case "NotAllowedError":
       return "Allow microphone access in your browser to use voice input.";
+    // Not about the microphone: the browser has no speech recognition for this language.
+    case "service-not-allowed":
     case "language-not-supported":
-      return "Your browser has no speech model for this language yet. Allow its download if it asks, or type instead.";
+      return `Your browser needs its speech model for ${LANGUAGES[language] ?? "this language"} first. Allow the download if it asks, or type instead.`;
     case "no-speech":
-      return "I didn’t hear anything. Try speaking again.";
+      return "I didn’t hear anything, so I turned the microphone off.";
     case "network":
       return "Voice input lost connection. Check your network and try again.";
     default:
