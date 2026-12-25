@@ -9,4 +9,4 @@ FastAPI service that owns every safety-critical decision.
 | `policy` | Diet lattice, allergen ontology, budget step-up — pure functions |
 | `confirm` | HMAC confirmation tokens bound to a canonical cart hash |
 | `sim` | Order simulator PLACED → DELIVERED |
-| `mcp` | Streamable HTTP MCP server at `/mcp` exposing the 8 required tools and `schedule_order` |
+| `mcp` | Streamable HTTP MCP server at `/mcp` with the 8 required tools, and at `/mcp/extended` with `schedule_order` as well |

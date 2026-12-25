@@ -42,7 +42,7 @@ class Settings(BaseSettings):
     # Spending limits. Sign-up is public, so a per-user cap alone would not be enough.
     genie_daily_budget_usd: float = Field(default=0.25, ge=0)
     genie_user_daily_budget_usd: float = Field(default=0.05, ge=0)
-    mcp_internal_url: str = "http://127.0.0.1:8000/mcp"
+    mcp_internal_url: str = "http://127.0.0.1:8000/mcp/extended"
 
     rate_limit_enabled: bool = True
     rate_limit_per_minute: int = Field(default=240, gt=0)

@@ -30,7 +30,6 @@ TOOLS = {
     "track_order",
     "cancel_order",
 }
-EXTRA_TOOLS = {"schedule_order"}
 
 
 async def _token(base: str, **profile: Any) -> str:
@@ -41,11 +40,11 @@ async def _token(base: str, **profile: Any) -> str:
 
 
 @asynccontextmanager
-async def _mcp(base: str, token: str) -> AsyncIterator[Client]:
+async def _mcp(base: str, token: str, path: str = "/mcp") -> AsyncIterator[Client]:
     headers = {"Authorization": f"Bearer {token}"}
     async with (
         httpx2.AsyncClient(headers=headers, timeout=20) as http,
-        Client(streamable_http_client(f"{base}/mcp", http_client=http)) as client,
+        Client(streamable_http_client(f"{base}{path}", http_client=http)) as client,
     ):
         yield client
 
@@ -79,7 +78,7 @@ async def test_missing_or_bad_token_is_401(base_url: str, header: str | None) ->
 async def test_exactly_the_eight_tools_with_schemas(base_url: str) -> None:
     async with _mcp(base_url, await _token(base_url, diet="veg")) as mcp:
         tools = {t.name: t for t in (await mcp.list_tools()).tools}
-    assert set(tools) == TOOLS | EXTRA_TOOLS
+    assert set(tools) == TOOLS
     for tool in tools.values():
         assert tool.description
         assert tool.output_schema, tool.name
@@ -226,8 +225,18 @@ async def test_search_can_return_more_dishes_per_restaurant(base_url: str) -> No
     assert max(len(r["suggested_dishes"]) for r in many["restaurants"]) > 10
 
 
+async def test_our_own_tool_lives_only_at_the_extended_address(base_url: str) -> None:
+    token = await _token(base_url, diet="veg")
+    async with _mcp(base_url, token, "/mcp/extended") as mcp:
+        names = {t.name for t in (await mcp.list_tools()).tools}
+    assert names == TOOLS | {"schedule_order"}
+    async with httpx.AsyncClient() as http:
+        assert (await http.post(f"{base_url}/mcp/extended", json={})).status_code == 401
+
+
 async def test_schedule_order_needs_the_same_confirmation_as_ordering_now(base_url: str) -> None:
-    async with _mcp(base_url, await _token(base_url, diet="veg", city="Delhi")) as mcp:
+    token = await _token(base_url, diet="veg", city="Delhi")
+    async with _mcp(base_url, token, "/mcp/extended") as mcp:
         found = await _ok(mcp, "search_restaurants", open_now=True)
         dish = found["restaurants"][0]["suggested_dishes"][0]["dish_id"]
         await _ok(mcp, "add_to_cart", dish_id=dish)
