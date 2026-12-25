@@ -4,6 +4,8 @@ An AI agent that orders food for you, and an MCP server that lets any other agen
 
 **The model proposes, the server disposes.** Diet, allergies, budget and "did they say yes?" are decided by code on the server, never by a language model.
 
+**Created by [Drishya Kumar](https://github.com/drishya0918)**, who planned, directed and tested it, with Claude and Codex as coding agents. [Who did what](docs/AI_USAGE.md)
+
 **Try it:** <https://twiggy-genie-topaz-five.vercel.app>. Pick a demo seat, no sign-up needed, and ask for `something spicy under 300` or `kuch meetha chahiye`.
 
 | | |
@@ -184,6 +186,8 @@ Genie's chat needs `LLM_API_KEY` for any OpenAI-compatible endpoint. Everything 
 
 ## AI usage log
 
-One person directed two coding agents. Claude built the safety core, the agent, the evals and the web app, and reviewed everything. Codex built well-specified pieces such as pricing, search, rate limits and tracing. Every commit names its author.
+**Drishya Kumar led the project**: brought the plan that set the architecture, made the product and hosting decisions, set the visual direction, and tested the live app, which found bugs the automated tests had missed.
+
+Two coding agents wrote the code under that direction. Claude built the safety core, the agent, the evals and the web app, and reviewed everything. Codex built well-specified pieces such as pricing, search, rate limits and tracing. Every commit names its author.
 
 The [full log](docs/AI_USAGE.md) lists who did what, and what the AI got wrong and what caught it. The rules both agents worked under are in [AGENTS.md](AGENTS.md).

@@ -9,6 +9,7 @@ description = "Twiggy Genie: safe AI food ordering — policy kernel, MCP server
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
+authors = [{ name = "Drishya Kumar" }]
 dependencies = [
   "fastapi>=0.115",
   "uvicorn[standard]>=0.32",
