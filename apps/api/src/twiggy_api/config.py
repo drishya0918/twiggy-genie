@@ -37,6 +37,8 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr = SecretStr("")
     llm_model: str = "openai/gpt-oss-120b"
     quarantine_model: str = "openai/gpt-oss-20b"
+    # Takes over when the main model's providers are down. Scored the same in our evals.
+    llm_backup_model: str = "openai/gpt-6-luna"
     # Spending limits. Sign-up is public, so a per-user cap alone would not be enough.
     genie_daily_budget_usd: float = Field(default=0.25, ge=0)
     genie_user_daily_budget_usd: float = Field(default=0.05, ge=0)

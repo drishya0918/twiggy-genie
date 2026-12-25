@@ -49,11 +49,16 @@ class OpenAICompatible:
         *,
         client: AsyncOpenAI,
         model: str,
+        backup: str = "",
         on_usage: Callable[[Usage], None] = lambda _: None,
     ) -> None:
         self._client = client
         self._model = model
         self._on_usage = on_usage
+        self._extra: dict[str, Any] = {"reasoning": {"effort": "low"}}
+        if backup and "openrouter.ai" in str(client.base_url):
+            # OpenRouter moves on to the next model by itself when one is down or limited.
+            self._extra["models"] = [model, backup]
 
     def _span(self, purpose: str) -> trace.Span:
         # A detached span can safely outlive a stream yield. Never record SDK exceptions.
@@ -101,7 +106,7 @@ class OpenAICompatible:
                     },
                 },
                 "max_tokens": 900,
-                "extra_body": {"reasoning": {"effort": "low"}},
+                "extra_body": self._extra,
             }
             # About one answer in a hundred is cut off or malformed. Asking again fixes it.
             # (Connection errors are already retried by the SDK.)
@@ -126,7 +131,7 @@ class OpenAICompatible:
                 "stream": True,
                 "stream_options": {"include_usage": True},
                 "max_tokens": 500,
-                "extra_body": {"reasoning": {"effort": "low"}},
+                "extra_body": self._extra,
             }
             chunks = await self._client.chat.completions.create(**request)
             async for chunk in chunks:

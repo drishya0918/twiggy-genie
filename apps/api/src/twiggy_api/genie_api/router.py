@@ -55,10 +55,12 @@ def get_models() -> ModelFactory:
         raise resting("Genie's chat isn't set up on this server.")
 
     def build(on_usage: OnUsage) -> tuple[LLM, LLM]:
-        client = _client()
+        client, backup = _client(), s.llm_backup_model
         return (
-            OpenAICompatible(client=client, model=s.llm_model, on_usage=on_usage),
-            OpenAICompatible(client=client, model=s.quarantine_model, on_usage=on_usage),
+            OpenAICompatible(client=client, model=s.llm_model, backup=backup, on_usage=on_usage),
+            OpenAICompatible(
+                client=client, model=s.quarantine_model, backup=backup, on_usage=on_usage
+            ),
         )
 
     return build
