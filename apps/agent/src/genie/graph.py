@@ -21,6 +21,7 @@ from typing import Any, Literal
 from langgraph.graph import END, START, StateGraph
 
 from genie.actions import Genie, Taste, matches_query, rupees
+from genie.allergy_words import stated_allergens
 from genie.ask_act import Question, Usual, ask_or_act, has_signal
 from genie.events import Event
 from genie.firewall import Firewall
@@ -224,7 +225,12 @@ class Turn:
         return True
 
     async def understand(self, _: TurnState) -> TurnState:
-        self.request = request = await parse_turn(self.deps.llm, self.conv, self.said)
+        try:
+            self.request = request = await parse_turn(self.deps.llm, self.conv, self.said)
+        except ModelUnavailableError:
+            if facts := await self._heard_without_model():
+                return {"route": "say", "facts": facts}
+            raise
         before = self.conv.constraints
         merged = _merge_constraints(before, request.spec)
         if request.cheaper and not self.conv.cart.empty and not request.spec.cuisine:
@@ -266,6 +272,19 @@ class Turn:
         if question is not None:
             return self._ask(question)
         return {"route": "order" if request.kind == "order" else "act"}
+
+    async def _heard_without_model(self) -> dict[str, Any]:
+        """The model is down, but an allergy still counts. Someone once said "I'm allergic to
+        dairy" during an outage, and their next yes ordered the butter chicken."""
+        heard = stated_allergens(self.said)
+        if not heard:
+            return {}
+        kept = {*self.conv.constraints.avoid_allergens, *heard}
+        self.conv.constraints = self.conv.constraints.model_copy(
+            update={"avoid_allergens": sorted(kept)}
+        )
+        await self.genie.refresh_cart()
+        return await self.genie.recheck_cart()
 
     def _ask(self, question: Question) -> TurnState:
         self.asked = True
@@ -390,8 +409,15 @@ class Turn:
             streamed = result.get("route") == "say"
         except ToolCallError as failure:
             reply, streamed = self._tool_trouble(failure), False
+            if failure.code != "ORDER_NOT_FOUND":
+                self.conv.pending = None  # half a turn happened: a yes must see a new preview
         except ModelUnavailableError:
-            reply, streamed = "I'm having trouble thinking right now. Please try again.", False
+            # We don't know what they said, so nothing may still be waiting for a yes.
+            held = self.conv.pending is not None
+            self.conv.pending = None
+            reply, streamed = "I'm having trouble thinking right now. Please say that again.", False
+            if held:
+                reply += " I haven't ordered anything."
             self.emit(Event(type="error", data={"code": "MODEL_UNAVAILABLE"}))
         if not streamed:
             self.emit(Event(type="token", data={"text": reply}))

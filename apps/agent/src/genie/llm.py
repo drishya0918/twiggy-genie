@@ -103,16 +103,18 @@ class OpenAICompatible:
                 "max_tokens": 900,
                 "extra_body": {"reasoning": {"effort": "low"}},
             }
-            done = await self._client.chat.completions.create(**request)
-            self._report(purpose, done.usage, started, span)
-            parsed = json.loads(done.choices[0].message.content or "")
-        except (OpenAIError, json.JSONDecodeError, IndexError, TypeError) as exc:
+            # About one answer in a hundred is cut off or malformed. Asking again fixes it.
+            # (Connection errors are already retried by the SDK.)
+            for _ in range(2):
+                done = await self._client.chat.completions.create(**request)
+                self._report(purpose, done.usage, started, span)
+                if (parsed := _json_object(done)) is not None:
+                    return parsed
+        except OpenAIError as exc:
             raise ModelUnavailableError(type(exc).__name__) from exc
         finally:
             span.end()
-        if not isinstance(parsed, dict):
-            raise ModelUnavailableError("not an object")
-        return parsed
+        raise ModelUnavailableError("unusable answer")
 
     async def stream(self, purpose: str, messages: ChatMessages) -> AsyncIterator[str]:
         started = time.perf_counter()
@@ -136,6 +138,14 @@ class OpenAICompatible:
             raise ModelUnavailableError(type(exc).__name__) from exc
         finally:
             span.end()
+
+
+def _json_object(done: Any) -> dict[str, Any] | None:
+    try:
+        parsed = json.loads(done.choices[0].message.content or "")
+    except (json.JSONDecodeError, IndexError, TypeError):
+        return None
+    return parsed if isinstance(parsed, dict) else None
 
 
 def strict_schema(model: type[BaseModel]) -> dict[str, Any]:

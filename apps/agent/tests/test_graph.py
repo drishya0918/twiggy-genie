@@ -9,6 +9,7 @@ from typing import Any
 from genie.events import Event
 from genie.graph import Deps, run_turn
 from genie.llm import ChatMessages, ModelUnavailableError
+from genie.mcp_client import ToolCallError
 from genie.quarantine import Quarantine
 from genie.state import ConversationState
 from genie.times import IST
@@ -258,7 +259,46 @@ async def test_model_outage_is_a_message_not_a_crash() -> None:
     chat.llm.reading = None
     events = [e async for e in run_turn(chat.deps, chat.state, "biryani")]
     assert only(events, "error")["code"] == "MODEL_UNAVAILABLE"
-    assert "try again" in words(events)
+    assert "say that again" in words(events)
+
+
+async def _during_an_outage(chat: Chat, text: str) -> list[Event]:
+    chat.llm.reading = None
+    return [e async for e in run_turn(chat.deps, chat.state, text)]
+
+
+async def test_an_allergy_told_during_an_outage_still_protects_them() -> None:
+    chat = Chat(Shop(city="Delhi"))
+    await chat.say("butter chicken", dish_query="butter chicken")
+    events = await _during_an_outage(chat, "oh wait, I'm allergic to dairy")
+    assert chat.shop.cart == {}
+    assert "blocked" in {e.type for e in events}
+    await chat.say("yes", kind="chat")
+    assert chat.shop.orders == []
+    assert chat.state.constraints.avoid_allergens == ["dairy"]
+
+
+async def test_a_message_nobody_understood_withdraws_the_preview() -> None:
+    chat = Chat(Shop(city="Delhi"))
+    await chat.say("butter chicken", dish_query="butter chicken")
+    events = await _during_an_outage(chat, "actually my brother can't have that")
+    assert "haven't ordered anything" in words(events)
+    await chat.say("yes", kind="chat")
+    assert chat.shop.orders == []
+
+
+async def test_a_failed_tool_also_withdraws_the_preview() -> None:
+    chat = Chat(Shop(city="Delhi"))
+    await chat.say("butter chicken", dish_query="butter chicken")
+
+    async def broken(tool: str, args: dict[str, Any]) -> dict[str, Any]:
+        raise ToolCallError(tool, {"code": "POLICY_BLOCKED", "message": "No."})
+
+    chat.deps.call_tool = broken
+    await chat.say("I'm allergic to dairy", kind="chat")
+    chat.deps.call_tool = chat.shop
+    await chat.say("yes", kind="chat")
+    assert chat.shop.orders == []
 
 
 async def test_tracking_without_an_order_is_friendly() -> None:
