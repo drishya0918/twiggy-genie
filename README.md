@@ -52,6 +52,7 @@ Streamable HTTP, with `Authorization: Bearer tg_...` on every request. Copy-past
 | `view_cart` | Items, fees, taxes, total and budget status |
 | `preview_order` | Prices the cart and returns a `confirmation_id` valid for 5 minutes |
 | `place_order` | Needs that `confirmation_id`; works once, and only if nothing changed |
+| `schedule_order` | Our addition: the same confirmation, plus a time. Everything is checked again when it comes |
 | `track_order` | Status, timeline and remaining time |
 | `cancel_order` | Works until the kitchen starts preparing |
 
@@ -100,8 +101,9 @@ CI replays all 115 cases on every pull request and fails on any violation.
 - **Refuses clearly**, with the reason and safe alternatives.
 - **Chooses** with a constraint solver, so "dinner for three under ₹900" includes every fee.
 - **Asks twice** above ₹2,000 or your budget.
-- **Orders for a group**: share a link, everyone says what they eat, and each person gets a safe dish from one restaurant.
+- **Orders for a group**: share a link, everyone says what they eat, and each person gets a safe dish from one restaurant. The bill splits itself, exact to the paisa.
 - **Suggests** by time of day and weather, already checked against your diet.
+- **Orders for later**: "kal raat 8 baje", "dinner at 8". Prices, hours and allergies are checked again at that time, and it cancels with a reason rather than ordering something you didn't agree to.
 - **Tracks** the order live.
 
 ## Run it yourself

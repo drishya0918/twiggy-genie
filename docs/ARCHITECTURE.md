@@ -8,7 +8,7 @@ flowchart TB
   web -- "cart, orders, groups" --> api
   ext["Any MCP client<br/>Claude Desktop, Cursor, Inspector"] -- "bearer token" --> mcp
   subgraph server["One container on Lightsail"]
-    genie["Genie agent<br/>LangGraph"] -- "the user's own token" --> mcp["MCP server at /mcp<br/>8 tools"]
+    genie["Genie agent<br/>LangGraph"] -- "the user's own token" --> mcp["MCP server at /mcp<br/>9 tools"]
     mcp --> api["Commerce services<br/>search, cart, orders, ETA"]
     api --> policy["Policy kernel"]
     api --> confirm["Confirmations"]
@@ -18,7 +18,7 @@ flowchart TB
   api --> db[("Postgres 16")]
 ```
 
-Genie has no private door. It uses the same eight tools, with the user's own token, as any outside client. So everything below protects a third-party agent's users too.
+Genie has no private door. It uses the same tools, with the user's own token, as any outside client. So everything below protects a third-party agent's users too.
 
 ## How is an unsafe or unwanted order prevented?
 
@@ -106,13 +106,32 @@ Money is stored in integer paise. Dataset ids are kept as they are. Orders are s
 
 **Group orders** needed no new safety code. Friends' allergies are added to the one profile that all three checks read, so a friend who joins late with a peanut allergy blocks an order that is already waiting for its yes.
 
+**Split bills** are worked out in whole paise. Each person pays for their own dish, anything the host adds is shared equally, and fees and taxes follow what each dish costs. The odd paise go to whoever rounding cut most, so shares always add up to the exact total. A friend can see only their own share.
+
+## Orders for later
+
+A yes given now has to still be true at eight o'clock, so a scheduled order is checked twice:
+
+```mermaid
+stateDiagram-v2
+  [*] --> SCHEDULED: a yes to this cart, total and time
+  SCHEDULED --> CANCELLED: the person changes their mind
+  SCHEDULED --> PLACED: its time comes, and everything still holds
+  SCHEDULED --> CANCELLED: its time comes, and something changed
+  PLACED --> DELIVERED: as any other order
+```
+
+When the time comes the server checks opening hours, the menu, today's prices, and the person's diet and allergies as they are now, plus any allergies the group had. If the total moved by a single paisa, the order is cancelled with the reason, because nobody agreed to the new one. It is never sent more than 15 minutes late.
+
+A timer sends due orders, and simply looking at an order does too, so a restart loses nothing. Genie reads the time in code, in English, Hindi and Hinglish, and takes it out of the message before the model sees it. A new time always needs a new yes.
+
 ## Trade-offs we chose
 
 | Choice | What we gave up | Why |
 | --- | --- | --- |
 | Code reads allergies and budgets as well as the model | Some over-blocking: "allergic to nuts" also removes peanuts | The other mistake can hurt someone |
 | One container, one process | Rate limits and caches aren't shared across machines | Enough for this load, and nothing to coordinate. Money and orders rely on Postgres locks, not on memory |
-| Order status is computed from elapsed time when read | No background worker | Survives restarts and can't drift or stall |
+| Order status is computed from elapsed time when read | Status is only as fresh as the last look | Survives restarts and can't drift or stall. The one timer, for scheduled orders, is a convenience and not a dependency |
 | The agent talks to MCP over HTTP, even in the same container | A few milliseconds a call | One path to secure and test, and it's the path outsiders use |
 | Whole messages must match to count as a yes | People sometimes have to repeat themselves | An order nobody asked for is worse |
 | A daily spending cap | Chat can rest for the day. Search, cart, orders and MCP keep working | Must run unattended until 31 January |
