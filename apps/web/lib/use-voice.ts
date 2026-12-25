@@ -4,10 +4,36 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { GenieTurn } from "./genie";
 import { listen, type Listening } from "./listen";
 import { listensOnDevice, micError, spokenText, type VoiceWindow } from "./voice";
+import { pickVoice, SAMPLE, spokenLanguage, voicesFor } from "./voices";
 
 const KEY = "twiggy.spokenReplies";
 const HEARD = "twiggy.voiceWorked";
+const CHOSEN = "twiggy.voice."; // one choice per language
+const NONE: SpeechSynthesisVoice[] = [];
 const subscribe = () => () => {};
+
+let known = NONE;
+/** The same array until the list really changes, which is what React needs. */
+function currentVoices() {
+  const now = window.speechSynthesis?.getVoices() ?? NONE;
+  if (now.length !== known.length || now.some((v, i) => v.voiceURI !== known[i]?.voiceURI))
+    known = now;
+  return known;
+}
+/** Browsers load their voices late, and tell us when they have them. */
+function onVoices(notify: () => void) {
+  const synth = window.speechSynthesis;
+  synth?.addEventListener?.("voiceschanged", notify);
+  return () => synth?.removeEventListener?.("voiceschanged", notify);
+}
+
+function choice(language: string) {
+  try {
+    return (typeof window !== "undefined" && localStorage.getItem(CHOSEN + language)) || undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 function stored(key: string) {
   try {
@@ -15,6 +41,20 @@ function stored(key: string) {
   } catch {
     return false;
   }
+}
+
+function say(
+  synth: SpeechSynthesis,
+  text: string,
+  chosenLanguage: string,
+  voices: SpeechSynthesisVoice[],
+  choices: Record<string, string | undefined>,
+) {
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = spokenLanguage(text, chosenLanguage);
+  const voice = pickVoice(voices, utterance.lang, choices[utterance.lang]);
+  if (voice) utterance.voice = voice;
+  synth.speak(utterance);
 }
 
 export function useVoice(busy: boolean, reply: GenieTurn | undefined, setText: (s: string) => void) {
@@ -25,6 +65,11 @@ export function useVoice(busy: boolean, reply: GenieTurn | undefined, setText: (
   const [spoken, setSpoken] = useState(() => stored(KEY));
   const [worked, setWorked] = useState(() => stored(HEARD));
   const [language, setLanguage] = useState("en-IN");
+  const allVoices = useSyncExternalStore(onVoices, currentVoices, () => NONE);
+  const [choices, setChoices] = useState<Record<string, string | undefined>>(() => ({
+    "en-IN": choice("en-IN"),
+    "hi-IN": choice("hi-IN"),
+  }));
   const [listening, setListening] = useState<"off" | "starting" | "on">("off");
   const [problem, setProblem] = useState("");
   const active = useRef<Listening | null>(null);
@@ -61,10 +106,21 @@ export function useVoice(busy: boolean, reply: GenieTurn | undefined, setText: (
     if (!synth || !spoken || active.current) return;
     const text = spokenText(reply.text);
     if (!text) return;
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = language;
-    synth.speak(utterance);
-  }, [busy, reply, synth, spoken, language]);
+    say(synth, text, language, allVoices, choices);
+  }, [busy, reply, synth, spoken, language, allVoices, choices]);
+
+  function chooseVoice(voiceURI: string) {
+    const next = { ...choices, [language]: voiceURI };
+    setChoices(next);
+    try {
+      localStorage.setItem(CHOSEN + language, voiceURI);
+    } catch {
+      // The choice still holds for this visit.
+    }
+    if (!synth) return;
+    synth.cancel();
+    say(synth, SAMPLE[language] ?? SAMPLE["en-IN"]!, language, allVoices, next);
+  }
 
   function toggleReplies() {
     if (spoken && synth) synth.cancel();
@@ -117,6 +173,10 @@ export function useVoice(busy: boolean, reply: GenieTurn | undefined, setText: (
   return {
     canListen: !!Mic,
     canSpeak: !!synth,
+    voicesLoaded: allVoices.length > 0,
+    voices: voicesFor(allVoices, language),
+    voice: pickVoice(allVoices, language, choices[language]),
+    chooseVoice,
     mayDownload: !!Mic && !worked && listensOnDevice(navigator.userAgent),
     language,
     setLanguage,
