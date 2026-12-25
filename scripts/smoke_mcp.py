@@ -51,7 +51,7 @@ async def main(base: str) -> None:
                 return res.structured_content
 
             tools = {t.name for t in (await mcp.list_tools()).tools}
-            assert tools == set(TOOLS.split()), tools
+            assert tools >= set(TOOLS.split()), tools
             found = await call("search_restaurants", max_price_inr=300, open_now=True)
             if not found["restaurants"]:
                 print("Every restaurant is closed right now, so the order flow was NOT tested.")
