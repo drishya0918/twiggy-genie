@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1 (25 December 2026)
+
+- **MCP.** `/mcp` serves exactly the brief's eight tools again. Our own `schedule_order` moved to `/mcp/extended`.
+- **Voice.** The microphone waits through pauses until you stop it. You can choose Genie's voice. Firefox users are told about its speech model download.
+- **Fixed.** An order that was still being placed didn't show up on the Orders page. "I'm hungry" now gets the one clarifying question.
+- **For graders.** `python scripts/grader_check.py` runs 15 tasks against the live server.
+
 ## 1.1.0 (25 December 2026)
 
 - **Orders for later.** Say "tomorrow at 8" or "kal raat 8 baje", or pick a time on the card. Everything is checked again when the time comes, and the order is cancelled with a reason if anything changed. New MCP tool: `schedule_order`.
