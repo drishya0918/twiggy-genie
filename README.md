@@ -52,7 +52,6 @@ Streamable HTTP, with `Authorization: Bearer tg_...` on every request. Copy-past
 | `view_cart` | Items, fees, taxes, total and budget status |
 | `preview_order` | Prices the cart and returns a `confirmation_id` valid for 5 minutes |
 | `place_order` | Needs that `confirmation_id`; works once, and only if nothing changed |
-| `schedule_order` | Our addition: the same confirmation, plus a time. Everything is checked again when it comes |
 | `track_order` | Status, timeline and remaining time |
 | `cancel_order` | Works until the kitchen starts preparing |
 
@@ -96,6 +95,35 @@ python -m twiggy_evals --suite sample --target live --llm live   # against the l
 ```
 
 CI replays all 125 cases on every pull request and fails on any violation.
+
+To check the live server as a grader would, with 15 tasks and new users each time:
+
+```sh
+python scripts/grader_check.py
+```
+
+## Feature status
+
+✅ works and is tested · 🟡 works, with a limit you should know · ❌ not built
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Eight MCP tools over Streamable HTTP, a token per user | ✅ | Exactly the brief's names at `/mcp` |
+| Diet, allergen and budget rules at search, cart and order | ✅ | 99% test coverage, enforced in CI |
+| Signed, single-use confirmations, second yes above ₹2,000 | ✅ | |
+| Accounts, profiles, addresses, eval tokens | ✅ | |
+| Search, menus, opening hours, delivery estimates | 🟡 | Broad searches take about 300 ms. Estimates don't use live traffic |
+| Cart with undo, order tracking, cancelling | ✅ | Orders and payment are simulated |
+| Genie: multi-turn edits, one question when unsure | ✅ | Slower when many people chat at once |
+| Planted instructions in menus ignored | ✅ | All eight in the dataset, checked live |
+| English, Hindi and Hinglish | ✅ | Other languages rely on the model alone |
+| Voice in and out | 🟡 | Depends on the browser. Tested with simulated speech, not many real voices |
+| Group orders and split bills | ✅ | |
+| Orders for later | ✅ | In the app and at `/mcp/extended` |
+| Suggestions by time and weather | ✅ | |
+| Learning taste from past orders | 🟡 | A simple profile. We didn't train a model: the dataset has no orders to learn from |
+| Ordering from a photo | ❌ | Left out: a photo can't show allergens |
+| Real payments and restaurants | ❌ | |
 
 ## What it does
 
@@ -154,4 +182,8 @@ Genie's chat needs `LLM_API_KEY` for any OpenAI-compatible endpoint. Everything 
 - `data/twiggy_genie_v1/`: the dataset
 - `docs/`: architecture, MCP guide, eval reports, AI usage
 
-Built by Claude and Codex under one person's direction. See the [AI usage log](docs/AI_USAGE.md) and the [coding agreement](AGENTS.md).
+## AI usage log
+
+One person directed two coding agents. Claude built the safety core, the agent, the evals and the web app, and reviewed everything. Codex built well-specified pieces such as pricing, search, rate limits and tracing. Every commit names its author.
+
+The [full log](docs/AI_USAGE.md) lists who did what, and what the AI got wrong and what caught it. The rules both agents worked under are in [AGENTS.md](AGENTS.md).
