@@ -221,6 +221,14 @@ _HUNGRY = re.compile(
     r"\b(food|khana|eat|meal|breakfast|lunch|dinner|snack|hungry|bhook|order)\b", re.I
 )
 
+# Hungry, and nothing else to go on. This must reach the one clarifying question, never small
+# talk: a model answers "I'm hungry" differently every time.
+_JUST_HUNGRY = re.compile(
+    r"\b(?:hungry|starving|famished|bhook\w*)\b"
+    r"|\b(?:get|give|send|bring|order|want|need)\b.{0,12}\bfood\b|\bkhana (?:chahiye|do|mangwa)",
+    re.I,
+)
+
 
 def _wants_food(spec: ConstraintSpec, text: str) -> bool:
     asked = spec.names_food or spec.max_total_inr or spec.spice or spec.light or spec.party_size
@@ -241,7 +249,8 @@ async def parse_turn(llm: LLM, state: ConversationState, text: str) -> Request:
     request.cheaper = bool(_CHEAPER.search(romanise(text)))
     # The model sometimes files a plain request under "edit" when there is nothing to edit.
     empty_edit = request.kind == "edit" and state.cart.empty and request.edit_action == "none"
-    if (request.kind == "chat" or empty_edit) and _wants_food(request.spec, text):
+    wants_food = _wants_food(request.spec, text) or _JUST_HUNGRY.search(romanise(text))
+    if (request.kind == "chat" or empty_edit) and wants_food:
         request.kind = "order"  # "jain food, gluten free" is not small talk
     if request.edit_action in ("set_quantity", "add") and request.spec.quantity is None:
         request.spec.quantity = count_in(text)  # the model sometimes leaves it out

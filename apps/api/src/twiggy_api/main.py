@@ -22,7 +22,7 @@ from twiggy_api.errors import install_error_handlers
 from twiggy_api.evalapi.router import router as eval_router
 from twiggy_api.genie_api.router import router as genie_router
 from twiggy_api.groups.router import router as groups_router
-from twiggy_api.mcp_server.server import build_mcp, build_mcp_app
+from twiggy_api.mcp_server.server import EXTENDED_PATH, MCP_PATH, build_mcp, build_mcp_app
 from twiggy_api.memory.router import router as taste_router
 from twiggy_api.ops.headers import SecurityHeadersMiddleware
 from twiggy_api.ops.ratelimit import RateLimitMiddleware
@@ -43,15 +43,19 @@ class _CommerceAPI(FastAPI):
 
 def create_app() -> FastAPI:
     settings = get_settings()
-    mcp = build_mcp()
-    mcp_app = build_mcp_app(mcp)
-    mcp_app.add_middleware(MCPTraceContext)
+    mcp, extended = build_mcp(), build_mcp(extended=True)
+    mcp_apps = {
+        MCP_PATH: build_mcp_app(mcp),
+        EXTENDED_PATH: build_mcp_app(extended, EXTENDED_PATH),
+    }
+    for mcp_app in mcp_apps.values():
+        mcp_app.add_middleware(MCPTraceContext)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         provider = configure()
         try:
-            async with mcp.session_manager.run():
+            async with mcp.session_manager.run(), extended.session_manager.run():
                 timer = asyncio.create_task(scheduler.run_forever())
                 try:
                     yield
@@ -97,7 +101,8 @@ def create_app() -> FastAPI:
         return {"status": "ok", "version": __version__}
 
     # A Route (not a Mount) so /mcp matches exactly and REST 404/405 behaviour is untouched.
-    app.router.routes.append(Route("/mcp", endpoint=mcp_app))
+    for path, mcp_app in mcp_apps.items():
+        app.router.routes.append(Route(path, endpoint=mcp_app))
     return app
 
 

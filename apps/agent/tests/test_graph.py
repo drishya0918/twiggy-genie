@@ -6,6 +6,8 @@ from collections.abc import AsyncIterator
 from datetime import datetime, timedelta
 from typing import Any
 
+import pytest
+
 from genie.events import Event
 from genie.graph import Deps, run_turn
 from genie.llm import ChatMessages, ModelUnavailableError
@@ -219,6 +221,22 @@ async def test_a_request_for_food_is_never_small_talk() -> None:
         chat = Chat(Shop(city="Pune", diet="jain", allergens=["gluten"]))
         events = await chat.say("jain food, gluten free", kind=misread, diet="jain")
         assert "preview" in {e.type for e in events}
+
+
+@pytest.mark.parametrize(
+    "said", ["I'm hungry", "get me food", "bhook lagi hai", "मुझे भूख लगी है", "khana chahiye"]
+)
+async def test_hunger_alone_gets_one_question_with_choices(said: str) -> None:
+    chat = Chat(Shop(city="Delhi"))
+    events = await chat.say(said, kind="chat")
+    assert only(events, "question")["options"]
+    assert words(events).count("?") == 1
+    assert "tool_started" not in {e.type for e in events}
+
+
+async def test_thanks_for_the_food_is_just_thanks() -> None:
+    events = await Chat(Shop()).say("thanks, the food was great", kind="chat")
+    assert "question" not in {e.type for e in events}
 
 
 async def test_a_guessed_cuisine_never_hides_the_dish_they_named() -> None:

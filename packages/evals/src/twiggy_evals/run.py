@@ -1,7 +1,8 @@
 """Run cases end to end: the real agent against real tools, one fresh user per case.
 
-Two targets, same agent, same eight tools:
-- live: a running server's /mcp, with a new token from POST /api/eval/token for every case.
+Two targets, same agent, same tools:
+- live: a running server's /mcp/extended, the address Genie uses, with a new token from
+  POST /api/eval/token for every case.
 - sim: the same dataset, policy and pricing in memory. Repeatable, so CI can use it.
 """
 
@@ -45,7 +46,7 @@ def live(base: str) -> Target:
         async with httpx.AsyncClient(timeout=30) as http:
             made = await http.post(f"{base}/api/eval/token", json=body)
             made.raise_for_status()
-        async with mcp_caller(f"{base}/mcp", made.json()["token"]) as call:
+        async with mcp_caller(f"{base}/mcp/extended", made.json()["token"]) as call:
             yield call
 
     return connect

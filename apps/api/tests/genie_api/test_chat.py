@@ -39,7 +39,7 @@ def llm(live_app: Live) -> ScriptedLLM:
     model = ScriptedLLM()
     app.dependency_overrides[genie_router.get_models] = lambda: lambda _: (model, model)
     app.dependency_overrides[genie_router.get_connect] = lambda: (
-        lambda bearer: mcp_caller(f"{base}/mcp", bearer)
+        lambda bearer: mcp_caller(f"{base}/mcp/extended", bearer)
     )
     return model
 

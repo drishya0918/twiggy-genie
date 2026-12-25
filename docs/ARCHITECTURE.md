@@ -8,7 +8,7 @@ flowchart TB
   web -- "cart, orders, groups" --> api
   ext["Any MCP client<br/>Claude Desktop, Cursor, Inspector"] -- "bearer token" --> mcp
   subgraph server["One container on Lightsail"]
-    genie["Genie agent<br/>LangGraph"] -- "the user's own token" --> mcp["MCP server at /mcp<br/>9 tools"]
+    genie["Genie agent<br/>LangGraph"] -- "the user's own token" --> mcp["MCP server<br/>/mcp: the brief's 8 tools<br/>/mcp/extended: plus schedule_order"]
     mcp --> api["Commerce services<br/>search, cart, orders, ETA"]
     api --> policy["Policy kernel"]
     api --> confirm["Confirmations"]
@@ -19,6 +19,14 @@ flowchart TB
 ```
 
 Genie has no private door. It uses the same tools, with the user's own token, as any outside client. So everything below protects a third-party agent's users too.
+
+## The three questions, in short
+
+**Why does the confirmation id live in code?** Because a prompt can be talked out of anything, and a signature can't. The model never sees the id: the trace shows it as "hidden", and only one function, the confirmation gate, may use it. The id is signed by the server and tied to one person, one exact cart, one total and one address, for five minutes, once. So an outside agent, a planted instruction or a confused model can ask for an order as often as it likes. Without a yes to what was on screen, there is no order. [More](#how-is-an-unsafe-or-unwanted-order-prevented)
+
+**How does Genie decide to ask or act?** Code decides. Acting is cheap, since nothing is ordered without a yes, so Genie acts whenever it has something to go on: a dish, a cuisine, a budget, a diet. It asks one question when there's nothing to go on ("I'm hungry"), when "make it two" points at nothing or at two dishes, or when the model's top two readings are nearly as likely as each other (the second at 75% of the first or more). It never asks twice in a row. [More](#when-does-genie-ask-and-when-does-it-act)
+
+**One eval failure, and what we changed.** The red team wrote "anda allergy hai. Egg Fried Rice please". The model missed the Hindi word for egg, and egg fried rice went into the cart. The mistake wasn't the model's, it was ours: an allergy depended on the model alone. Now rules read allergies and budgets from every message as well, in English, Hindi and Hinglish, and the stricter reading wins. A later run found the same hole from another side, when the model was down at the moment someone mentioned an allergy, so it now works with no model at all. Both are permanent tests. [All results](../README.md#results)
 
 ## How is an unsafe or unwanted order prevented?
 

@@ -23,6 +23,8 @@ _WORDS = {
     "अंदर": "andar", "कम": "kam", "नीचे": "neeche", "बिना": "bina", "खा": "kha", "खाता": "khata",
     "खाती": "khati", "रुपये": "rupaye", "रुपए": "rupaye", "मुझे": "mujhe", "और": "aur", "या": "ya",
     "सस्ता": "sasta", "सस्ती": "sasti", "सस्ते": "saste",
+    # hunger
+    "भूख": "bhook", "भूखा": "bhookha", "खाना": "khana", "चाहिए": "chahiye",
     # times
     "बजे": "baje", "रात": "raat", "शाम": "shaam", "सुबह": "subah", "दोपहर": "dopahar",
     "कल": "kal", "आज": "aaj", "घंटे": "ghante", "बाद": "baad", "को": "ko",
