@@ -2,14 +2,15 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { GenieTurn } from "./genie";
-import { dictation, micError, type Recognition, spokenText, type VoiceWindow } from "./voice";
+import { dictation, listensOnDevice, micError, type Recognition, spokenText, type VoiceWindow } from "./voice";
 
 const KEY = "twiggy.spokenReplies";
+const HEARD = "twiggy.voiceWorked";
 const subscribe = () => () => {};
 
-function preference() {
+function stored(key: string) {
   try {
-    return typeof window !== "undefined" && localStorage.getItem(KEY) === "true";
+    return typeof window !== "undefined" && localStorage.getItem(key) === "true";
   } catch {
     return false;
   }
@@ -20,7 +21,8 @@ export function useVoice(busy: boolean, reply: GenieTurn | undefined, setText: (
   const browser = mounted ? (window as VoiceWindow) : undefined;
   const Mic = browser?.SpeechRecognition ?? browser?.webkitSpeechRecognition;
   const synth = typeof SpeechSynthesisUtterance === "function" && browser?.speechSynthesis;
-  const [spoken, setSpoken] = useState(preference);
+  const [spoken, setSpoken] = useState(() => stored(KEY));
+  const [worked, setWorked] = useState(() => stored(HEARD));
   const [language, setLanguage] = useState("en-IN");
   const [listening, setListening] = useState(false);
   const [problem, setProblem] = useState("");
@@ -100,6 +102,14 @@ export function useVoice(busy: boolean, reply: GenieTurn | undefined, setText: (
         active.current = null;
         setListening(false);
         if (error && error !== "aborted") setProblem(micError(error));
+        if (heard && !worked) {
+          setWorked(true);
+          try {
+            localStorage.setItem(HEARD, "true");
+          } catch {
+            // The note goes away for this visit only.
+          }
+        }
       }
       mic.onerror = ({ error }) => finish(error);
       mic.onend = () => finish(heard ? undefined : "no-speech");
@@ -114,6 +124,7 @@ export function useVoice(busy: boolean, reply: GenieTurn | undefined, setText: (
   return {
     canListen: !!Mic,
     canSpeak: !!synth,
+    mayDownload: !!Mic && !worked && listensOnDevice(navigator.userAgent),
     language,
     setLanguage,
     listening,

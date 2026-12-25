@@ -139,7 +139,7 @@ function Welcome({ ready, onSend }: { ready: boolean; onSend: (text: string) => 
   }, [ready]);
 
   return (
-    <div className="flex h-full flex-col justify-center gap-8">
+    <div className="flex min-h-full flex-col justify-center gap-8">
       <h1 className="max-w-[12ch] text-5xl sm:text-6xl">What are you craving?</h1>
       <Ideas ideas={IDEAS} onSend={onSend} />
       <section aria-label="Suggestions for now" className="min-h-40 sm:min-h-24">

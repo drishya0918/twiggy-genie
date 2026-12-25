@@ -26,12 +26,18 @@ export function dictation(draft: string, results: Results) {
   return words ? [draft.trimEnd(), words].filter(Boolean).join(" ").slice(0, 1000) : draft;
 }
 
+/** Firefox recognises speech only on the device, so it needs a model first and may ask to
+ * download one. That request comes from Firefox: we never ask for a download. */
+export const listensOnDevice = (userAgent: string) => /\bFirefox\/\d/.test(userAgent);
+
 export function micError(code: string) {
   switch (code) {
     case "not-allowed":
     case "service-not-allowed":
     case "NotAllowedError":
       return "Allow microphone access in your browser to use voice input.";
+    case "language-not-supported":
+      return "Your browser has no speech model for this language yet. Allow its download if it asks, or type instead.";
     case "no-speech":
       return "I didn’t hear anything. Try speaking again.";
     case "network":
