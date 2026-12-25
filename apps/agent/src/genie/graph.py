@@ -16,7 +16,7 @@ import uuid
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Literal
 
 from langgraph.graph import END, START, StateGraph
 
@@ -24,7 +24,7 @@ from genie.actions import Genie, Taste, matches_query, rupees
 from genie.ask_act import Question, Usual, ask_or_act, has_signal
 from genie.events import Event
 from genie.firewall import Firewall
-from genie.gate import Answer, pass_gate, read_answer
+from genie.gate import Answer, only_about_time, pass_gate, read_answer
 from genie.llm import LLM, ModelUnavailableError
 from genie.mcp_client import RawCaller, ToolCallError, Tools
 from genie.parser import Request, parse_turn
@@ -33,6 +33,7 @@ from genie.references import resolve_edit
 from genie.reply import write_reply
 from genie.spec import ConstraintSpec
 from genie.state import ConversationState, TurnState
+from genie.times import LEAD, spoken, stated_time, wants_it_now
 
 _PLACE_IT = re.compile(r"\b(place|order|confirm|book) (it|this|that|the order|my order)\b", re.I)
 
@@ -70,12 +71,15 @@ class Turn:
         emit: Any,
         *,
         review: bool = False,
+        place_at: datetime | Literal["now"] | None = None,
     ) -> None:
         self.deps = deps
         self.conv = state
         self.text = text
+        self.said = text  # what the model reads: the message without any time in it
         self.confirm = confirm
         self.review = review
+        self.place_at = place_at
         self.emit = emit
         self.tools = Tools(deps.call_tool, emit, Firewall(set(state.known_ids), text))
         self.genie = Genie(self.tools, state, emit, deps.taste)
@@ -94,11 +98,48 @@ class Turn:
             if pending is None or pending.confirmation_id != self.confirm:
                 return {"route": "say", "facts": {"problem": "That preview is out of date."}}
             self.answer = "yes"
+            if self.place_at is not None:  # picked on the card, right above the button
+                self.conv.place_at = None if self.place_at == "now" else self.place_at
+                pending.place_at = self.conv.place_at
+        elif self._reads_time():
+            return await self._retimed()
         else:
             self.answer = read_answer(self.text)
         if pending is not None and self.answer != "other":
             return {"route": "gate"}
         return {"route": "understand"}
+
+    def _reads_time(self) -> bool:
+        """Take in "at 8" or "now instead". True if the message said nothing else, and there
+        is a preview it could be about."""
+        now = self.deps.now()
+        if self.conv.place_at and self.conv.place_at < now + LEAD:
+            self.conv.place_at = None  # that time has gone
+        if stated := stated_time(self.text, now):
+            self.conv.place_at = stated.at
+            self.said = stated.rest
+            return self.conv.pending is not None and only_about_time(stated.rest)
+        if self.conv.place_at and wants_it_now(self.text):
+            self.conv.place_at = None
+            return self.conv.pending is not None
+        return False
+
+    async def _retimed(self) -> TurnState:
+        """Only the time changed. That needs a fresh yes, but no model."""
+        await self.genie.refresh_cart()
+        facts = await self.genie.preview()
+        if "awaiting_yes" not in facts:
+            return {"route": "end", "reply": facts.get("problem") or "Your cart is empty now."}
+        total = f"₹{facts['total_inr_with_all_fees']:,}"
+        if at := facts.get("goes_to_restaurant_at"):
+            soon, late = facts["delivery_minutes"]
+            reply = (
+                f"I'll send it to {facts['restaurant']} at {at}. It should arrive {soon} to "
+                f"{late} minutes later. Shall I schedule it for {total}?"
+            )
+        else:
+            reply = f"Right away, then. Shall I place the order for {total}?"
+        return {"route": "end", "reply": reply}
 
     async def _review(self) -> TurnState:
         """The cart was changed by hand: price it again. Needs no model."""
@@ -117,6 +158,14 @@ class Turn:
                 order = result.order or {}
                 self.emit(Event(type="order", data=order))
                 self.emit(Event(type="cart", data={"items": [], "restaurant": None}))
+                if later := order.get("scheduled_for"):
+                    at = datetime.fromisoformat(str(later))
+                    return {
+                        "route": "end",
+                        "reply": f"Scheduled! Your order goes to {order['restaurant_name']} at "
+                        f"{spoken(at, self.deps.now())}. I'll check the price, the hours and your "
+                        "allergies again then. You can cancel any time before.",
+                    }
                 return {
                     "route": "end",
                     "reply": f"Done! {order.get('restaurant_name', 'The restaurant')} has your "
@@ -175,7 +224,7 @@ class Turn:
         return True
 
     async def understand(self, _: TurnState) -> TurnState:
-        self.request = request = await parse_turn(self.deps.llm, self.conv, self.text)
+        self.request = request = await parse_turn(self.deps.llm, self.conv, self.said)
         before = self.conv.constraints
         merged = _merge_constraints(before, request.spec)
         if request.cheaper and not self.conv.cart.empty and not request.spec.cuisine:
@@ -255,10 +304,16 @@ class Turn:
         order = await self.tools("track_order")
         self.conv.last_order_id = order["order_id"]
         self.emit(Event(type="order", data=order))
-        place = order["restaurant_name"]
+        place, later = order["restaurant_name"], order.get("scheduled_for")
         soon, late = order["minutes_remaining_p50"], order["minutes_remaining_p90"]
         window = f"It should take another {soon} to {late} minutes."
         replies: dict[str, str] = {
+            "SCHEDULED": f"Your order from {place} hasn't gone out yet. It's scheduled"
+            + (
+                f" for {spoken(datetime.fromisoformat(str(later)), self.deps.now())}."
+                if later
+                else "."
+            ),
             "PLACED": f"{place} has your order but hasn't accepted it yet. {window}",
             "ACCEPTED": f"{place} accepted your order and will start cooking soon. {window}",
             "PREPARING": f"{place} is cooking your food now. {window}",
@@ -359,10 +414,11 @@ async def run_turn(
     *,
     confirm: str | None = None,
     review: bool = False,
+    place_at: datetime | Literal["now"] | None = None,
 ) -> AsyncIterator[Event]:
     """Run one turn, yielding events as they happen. `state` is updated in place."""
     queue: asyncio.Queue[Event | None] = asyncio.Queue()
-    turn = Turn(deps, state, text, confirm, queue.put_nowait, review=review)
+    turn = Turn(deps, state, text, confirm, queue.put_nowait, review=review, place_at=place_at)
 
     async def work() -> None:
         try:

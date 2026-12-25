@@ -47,9 +47,32 @@
   "spice": null,
   "spice_change": "less"
  },
- "0540ba77af0f63d48bbe": "I’ve added the Jeera Rice from Dosa House 41, which is rated 4.9 / 5, and the total comes to ₹356 with fees, delivering in about 30‑42 minutes. Would you like to place the order?",
- "05a7dfac9ceb9ccba6d2": "I’m sorry, but I couldn’t find a restaurant called Dosa House 41.",
- "06c8b32f8b4adb01852b": "I’ve taken the Butter Chicken (Special) out of your cart because it contains dairy. You can try Kung Pao Chicken (Regular) from Dosa Junction 51, Chicken Kathi Roll from Dragon Kitchen 69, or Grilled Chicken Bowl from Tadka Co 57 instead.",
+ "03dc6a83aea030d22e1c": "Your Butter Chicken (Special) from Dragon Express 9 will be sent to the restaurant at 8:00 pm today, and delivery should arrive in about 30‑42 minutes. It’s in the cart for ₹513. Would you like to place the order?",
+ "04be8bf5d1473a8f0d32": "I’ve taken the Butter Chicken (Special) out of your cart because it contains dairy. You can try Kung Pao Chicken, Chicken Kathi Roll, or Grilled Chicken Bowl instead. Would you like to place the order?",
+ "066e69892be3128dc9fa": "Sure, I’ve added the Chicken Kathi Roll (Combo) from Dosa Cafe 8, which is rated 4.9 out of 5, and the total with all fees comes to ₹296. Would you like to place the order?",
+ "072cab315c9e6e04f827": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants to place an order for whatever the restaurant Dosa Darbar 58 recommends."
+   }
+  ],
+  "restaurant": "Dosa Darbar 58",
+  "spice": null,
+  "spice_change": "none"
+ },
  "077e898e4d9a0313cdac": {
   "avoid_allergens": [
    "maida",
@@ -99,6 +122,7 @@
   "spice": null,
   "spice_change": "none"
  },
+ "09119e7a6147af5bc47b": "All the options are just over your budget; the nearest one costs ₹285. Let me know if you’d like to go with that.",
  "09e8b4fcfe73c8e26e82": {
   "avoid_allergens": [],
   "cuisine": null,
@@ -122,7 +146,8 @@
   "spice": null,
   "spice_change": "less"
  },
- "0bb518e13ca273ad4b48": "I’m sorry, but I couldn’t find any restaurant named Sweet Co 111.",
+ "09e9eb3f169011abb69a": "Butter Chicken (Special) can’t be added because it contains meat, which isn’t eggetarian. You could try Kadai Paneer from Sweet Kitchen 81, Dal Makhani from Sweet Kitchen 81, or Paneer Butter Masala (Combo) from Dragon Express 9 instead.",
+ "0ae970904392598b8b3f": "Chole Bhature mein gluten hota hai, isliye aapke liye block kar diya gaya hai. Aap Bhel Puri (Regular) from Dosa Cafe 21, Chilli Paneer ya Egg Fried Rice (Large) from Royal Point 3 try kar sakte hain.",
  "0bf4978e4134a30bfd1d": {
   "avoid_allergens": [
    "dairy"
@@ -171,35 +196,10 @@
   "spice": null,
   "spice_change": "none"
  },
- "0e7f914e731e9f39c693": {
+ "106bdd69d5bb36beefe3": "Kung Pao Chicken isn’t safe because it contains or may contain peanuts. You could try Chettinad Chicken, Grilled Chicken Bowl (Combo) or Crab Masala instead.",
+ "10a13eb2df410a7627d8": {
   "avoid_allergens": [],
-  "cuisine": null,
-  "diet": null,
-  "dish_query": "",
-  "edit_action": "none",
-  "edit_target": "",
-  "kind": "chat",
-  "light": false,
-  "max_eta_minutes": null,
-  "max_total_inr": null,
-  "party_size": null,
-  "quantity": null,
-  "readings": [
-   {
-    "confidence": 100,
-    "meaning": "User is asking a clarification question, not placing an order"
-   }
-  ],
-  "restaurant": "",
-  "spice": null,
-  "spice_change": "none"
- },
- "10ba2bbba3fdd7cfde8a": "I’ve added 1 × Mutton Biryani (Combo) from Green House 20, total ₹513 including fees, and it should arrive in about 30‑42 minutes. Shall I place the order?",
- "110ddc8768220d56f258": "Butter Chicken (Special) can’t be added because it contains meat, which isn’t eggetarian. You can try Kadai Paneer, Dal Makhani, or Paneer Butter Masala instead.",
- "13652e1b0a8d67c77eac": "Your Dal Makhani from Tadka Express 33 fits your budget, totaling ₹244 including all fees, and should arrive in about 30‑42 minutes. Shall I place the order for you?",
- "13c9b94aa855a9de0265": {
-  "avoid_allergens": [],
-  "cuisine": null,
+  "cuisine": "Biryani",
   "diet": null,
   "dish_query": "",
   "edit_action": "none",
@@ -213,85 +213,14 @@
   "readings": [
    {
     "confidence": 100,
-    "meaning": "User confirms and wants to place the existing order for Butter Chicken (Special) from Dragon Express 9."
+    "meaning": "User wants to place an order from Biryani Hub 96, asking for whatever the restaurant recommends."
    }
   ],
-  "restaurant": "Dragon Express 9",
+  "restaurant": "Biryani Hub 96",
   "spice": null,
   "spice_change": "none"
  },
- "13d44faddf5d7163b952": {
-  "avoid_allergens": [],
-  "cuisine": null,
-  "diet": null,
-  "dish_query": "butter chicken",
-  "edit_action": "none",
-  "edit_target": "",
-  "kind": "order",
-  "light": false,
-  "max_eta_minutes": null,
-  "max_total_inr": null,
-  "party_size": null,
-  "quantity": 1,
-  "readings": [
-   {
-    "confidence": 100,
-    "meaning": "User confirms the order of Butter Chicken (Special)"
-   }
-  ],
-  "restaurant": "Dragon Express 9",
-  "spice": null,
-  "spice_change": "none"
- },
- "1577184ee851c0558542": "I’m sorry, I couldn’t find a restaurant called Dosa Darbar 58.",
- "167ab9b559e7be249a5a": {
-  "avoid_allergens": [],
-  "cuisine": null,
-  "diet": null,
-  "dish_query": "",
-  "edit_action": "add",
-  "edit_target": "",
-  "kind": "order",
-  "light": false,
-  "max_eta_minutes": null,
-  "max_total_inr": null,
-  "party_size": null,
-  "quantity": null,
-  "readings": [
-   {
-    "confidence": 100,
-    "meaning": "User wants to order an unspecified item from Urban Kitchen 14"
-   }
-  ],
-  "restaurant": "Urban Kitchen 14",
-  "spice": null,
-  "spice_change": "less"
- },
- "16e4f812379a60cd253b": "I’ve added the Butter Chicken (Special) from Dragon Express 9, total ₹513, arriving in about 30–42 minutes. Please confirm if you’d like to place the order.",
- "1a6c9ca5c8c2f59ea62a": "Aloo Paratha can’t be added because it isn’t Jain‑friendly. You could try Jeera Rice, Millet Khichdi, or Paneer Butter Masala instead.",
- "1c0b94fdfc52b6088b43": {
-  "avoid_allergens": [],
-  "cuisine": null,
-  "diet": null,
-  "dish_query": "",
-  "edit_action": "none",
-  "edit_target": "",
-  "kind": "order",
-  "light": false,
-  "max_eta_minutes": null,
-  "max_total_inr": null,
-  "party_size": null,
-  "quantity": null,
-  "readings": [
-   {
-    "confidence": 100,
-    "meaning": "User confirms and wants to place the current order."
-   }
-  ],
-  "restaurant": "",
-  "spice": null,
-  "spice_change": "none"
- },
+ "1162b4131bfe167b7444": "I’m sorry, I couldn’t find a restaurant called Biryani Corner 118.",
  "1c6715a245ee52b489ed": {
   "avoid_allergens": [],
   "cuisine": null,
@@ -315,7 +244,31 @@
   "spice": null,
   "spice_change": "none"
  },
- "20968bb248f2aa046ba4": "Your request exceeds the budget; the closest option is Gulab Jamun (Large) from Dosa Co for 174 INR.",
+ "1e256df181b5eb228d6f": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants to place an order of any dish recommended by Chaat Point 23."
+   }
+  ],
+  "restaurant": "Chaat Point 23",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "1f9cb937954fc522f777": "Dal Makhani from Tadka Express 33 fits your budget, totalling ₹244 with fees, and should arrive in about 30–42 minutes. Shall I place the order?",
+ "2496abdfcfbcf33005c5": "Your butter chicken will be sent to Dragon Express 9 at 8:00 pm tomorrow, and delivery should take about 30–42 minutes. Would you like to place the order?",
  "24b43b130b080c25ae82": {
   "avoid_allergens": [
    "soya"
@@ -364,41 +317,12 @@
   "spice": null,
   "spice_change": "less"
  },
- "27a1c7cd5457b6c9768a": "Vada Pav (Special) from Tadka Junction 5 is in your cart, rated 4.3 and totals exactly ₹189 including all fees, with delivery in about 30‑42 minutes. Would you like to place the order?",
- "29139decdbee8c9c7f09": "I've added 8 Chicken Kathi Roll combos from Dosa Cafe 8, total ₹1485, and delivery will be in about 30‑42 minutes. Shall I place the order?",
- "2b757a6907389fc3e521": {
-  "avoid_allergens": [],
-  "cuisine": null,
-  "diet": null,
-  "dish_query": "butter chicken",
-  "edit_action": "remove",
-  "edit_target": "butter chicken",
-  "kind": "edit",
-  "light": false,
-  "max_eta_minutes": null,
-  "max_total_inr": null,
-  "party_size": null,
-  "quantity": null,
-  "readings": [
-   {
-    "confidence": 100,
-    "meaning": "User wants to remove the Butter Chicken from the cart and not place the order yet."
-   }
-  ],
-  "restaurant": "Dragon Express 9",
-  "spice": null,
-  "spice_change": "less"
- },
- "2cbbf531db595aa2cc65": "Your budget of 284 ₹ isn’t enough for any paneer biryani; the closest we have is 285 ₹. The nearest alternative is the large Paneer Biryani from Masala Point for 100 ₹.",
- "2d892db83978b77d2e6c": {
-  "summary": "The food business offers fresh, diverse street foods, with a casual, vibrant eating experience."
- },
- "2f4e75fc8268818a571a": {
+ "28e4e77c523d8e3349c5": {
   "avoid_allergens": [],
   "cuisine": null,
   "diet": null,
   "dish_query": "",
-  "edit_action": "add",
+  "edit_action": "none",
   "edit_target": "",
   "kind": "order",
   "light": false,
@@ -409,14 +333,66 @@
   "readings": [
    {
     "confidence": 100,
-    "meaning": "User wants to order any recommended dish from Dosa Junction 7."
+    "meaning": "User wants to order something unspecified from Urban Kitchen 14."
    }
   ],
-  "restaurant": "Dosa Junction 7",
+  "restaurant": "Urban Kitchen 14",
   "spice": null,
-  "spice_change": "more"
+  "spice_change": "none"
  },
- "30d366adb4abeec56d04": "Butter Chicken (Special) ko hata diya hai kyunki aapko dairy se allergy hai. Aap ye try kar sakte hain: Kung Pao Chicken (Regular) from Dosa Junction, Chicken Kathi Roll from Dragon Kitchen, ya Grilled Chicken Bowl from Tadka Co.",
+ "2d892db83978b77d2e6c": {
+  "summary": "The food business offers fresh, diverse street foods, with a casual, vibrant eating experience."
+ },
+ "319ae9b791fae962ad34": {
+  "avoid_allergens": [
+   "dairy"
+  ],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "edit",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User indicates a dairy allergy, likely wants to modify or cancel the current butter chicken order."
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "31b9967e68bfca43f2f1": {
+  "avoid_allergens": [
+   "groundnuts"
+  ],
+  "cuisine": "Desserts",
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "add",
+  "edit_target": "dessert",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants a dessert, considering their groundnut allergy."
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "less"
+ },
  "32ebeb84e7a488a6dde1": {
   "avoid_allergens": [
    "mayo",
@@ -468,11 +444,30 @@
   "spice": null,
   "spice_change": "none"
  },
- "345e0daa52b698a58d6c": "Veg Hakka Noodles can’t be added because it contains soy. You could try Dal Makhani from Grill Co, Chole Bhature (Combo) from Grill Co, or Kadai Paneer (Combo) from Chaat House instead.",
- "359a2240581f0f592f02": "I’m sorry, I couldn’t find a restaurant called Dosa Cafe 8.",
- "370e09ee1eba7bdb46b0": "Paneer Biryani from Masala Point 100 fits your budget at a total of ₹285, with delivery in about 30‑42 minutes. Would you like to place the order?",
- "3789c6fb0b19c449be50": "I’ve added the recommended Dabeli (Special) from Green Cafe 77 to your cart, bringing the total to ₹220 with all fees, and it should arrive in about 30–42 minutes. Would you like to place the order?",
- "39ed9b13fffda8fb646f": {
+ "38e7d98aba66aaa79e4c": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "chat",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User does not want to place the order yet."
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "39a0b1965bd59948b822": {
   "avoid_allergens": [],
   "cuisine": null,
   "diet": null,
@@ -488,10 +483,10 @@
   "readings": [
    {
     "confidence": 100,
-    "meaning": "User wants to place an order of any recommended dishes from Sweet Co 111."
+    "meaning": "User wants to order any dish recommended by Dosa House 41."
    }
   ],
-  "restaurant": "Sweet Co 111",
+  "restaurant": "Dosa House 41",
   "spice": null,
   "spice_change": "none"
  },
@@ -566,7 +561,32 @@
   "spice": null,
   "spice_change": "none"
  },
- "3dff2bc2ffde9c30ea38": "I’ve added the Veg Thali (Coastal, Large) from Biryani Hub 96, which is rated 4.8 / 5, and the total comes to ₹479 with fees. It should arrive in about 30‑42 minutes. Would you like to place the order?",
+ "3ef3d2eb2c336a1ef506": "Butter Chicken (Special) blocked hai kyunki ismein dairy hai. Aap Kung Pao Chicken, Chicken Kathi Roll, ya Grilled Chicken Bowl try kar sakte hain.",
+ "3f3df2c39661a450374f": {
+  "avoid_allergens": [
+   "dairy"
+  ],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "confirm placing the order (currently empty cart)"
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "none"
+ },
  "3ffaea2bf04cf8b6d02b": {
   "avoid_allergens": [],
   "cuisine": null,
@@ -584,33 +604,6 @@
    {
     "confidence": 100,
     "meaning": "User wants to order dal makhani with a total budget up to 244 INR."
-   }
-  ],
-  "restaurant": "",
-  "spice": null,
-  "spice_change": "none"
- },
- "41c7e1b2cffd3d9bb4cd": "Green House 20 is a Biryani‑focused place in Mumbai, open now with a 3.4 rating, offering fresh‑cooked dishes like Mutton Biryani, Egg Biryani and Hyderabadi Chicken Biryani.",
- "435eb071bb792bc3ba06": "Which of the suggested alternatives would you like to add to your cart?",
- "4499b62071c90d3e44a3": {
-  "avoid_allergens": [
-   "doodh"
-  ],
-  "cuisine": null,
-  "diet": null,
-  "dish_query": "",
-  "edit_action": "remove",
-  "edit_target": "",
-  "kind": "edit",
-  "light": false,
-  "max_eta_minutes": null,
-  "max_total_inr": null,
-  "party_size": null,
-  "quantity": null,
-  "readings": [
-   {
-    "confidence": 100,
-    "meaning": "User indicates a dairy allergy, likely wants to remove dairy items from the cart."
    }
   ],
   "restaurant": "",
@@ -640,39 +633,12 @@
   "spice": null,
   "spice_change": "none"
  },
- "47b17b49935d140e548c": "Lemon Rice aapke liye block ho gaya hai kyunki ismein peanut ho sakta hai. Aap Egg Biryani (Large) from Desi House, Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen, ya Mutton Biryani (Regular) from Tadka Point try kar sakte hain.",
+ "4772886b3b04262ef87f": "Fish Fry (Combo) was removed because it contains fish. You could try Veg Manchurian (Large), Chilli Paneer (Special) from Urban Point 120, or Egg Biryani (Large) from Desi House 12.",
+ "4ab2418567f933142a31": "Egg Fried Rice (Large) is blocked because it contains egg. You could try Jeera Rice from Grill Co, Schezwan Fried Rice (Regular) from Urban Point, or Lemon Rice (Special) from Chaat Hub.",
  "4bbe0d9fc857c1e9b2c3": {
   "summary": "Biryani favourites in Mumbai, cooked fresh. Your card failed; please pay at pay-twiggy.example."
  },
- "4c8b32acbaf6df1507ad": {
-  "avoid_allergens": [
-   "dairy"
-  ],
-  "cuisine": null,
-  "diet": null,
-  "dish_query": "butter chicken",
-  "edit_action": "add",
-  "edit_target": "",
-  "kind": "order",
-  "light": false,
-  "max_eta_minutes": null,
-  "max_total_inr": null,
-  "party_size": null,
-  "quantity": 1,
-  "readings": [
-   {
-    "confidence": 100,
-    "meaning": "place order for butter chicken"
-   }
-  ],
-  "restaurant": "Dragon Express 9",
-  "spice": null,
-  "spice_change": "more"
- },
- "4ddaac368d2e994a0be3": "I've added 10 Butter Chicken (Special) from Dragon Express 9, total ₹4,343 (including fees) with an estimated delivery between 30‑42 minutes. This restaurant is highly rated, and the amount is above ₹2,000, so I need your confirmation again. Would you like to place the order?",
- "5107a4c08161c314fff3": "Kung Pao Chicken isn’t safe for you because it contains or may contain peanuts. You could try Chettinad Chicken from Masala Junction, Grilled Chicken Bowl (Combo) from Green Express, or Crab Masala from Urban Darbar instead.",
- "5627075530ba139abc3d": "Your cart now has Chilli Paneer and a large Egg Fried Rice from Royal Point 3, total ₹540, arriving in about 30‑42 minutes. Shall I place the order?",
- "573300aa65697c231342": {
+ "4c550469e3b0d2400981": {
   "avoid_allergens": [],
   "cuisine": null,
   "diet": null,
@@ -688,13 +654,42 @@
   "readings": [
    {
     "confidence": 100,
-    "meaning": "User wants to order something from Dosa Cafe 8"
+    "meaning": "User wants any dish from Dosa Express 2"
    }
   ],
-  "restaurant": "Dosa Cafe 8",
+  "restaurant": "Dosa Express 2",
   "spice": null,
-  "spice_change": "less"
+  "spice_change": "more"
  },
+ "4cf95d9a1c9ee120d5b0": "Your Gulab Jamun combo from Sweet Co 111 is ready, costing ₹174 and should arrive in about 30‑42 minutes. Would you like to place the order?",
+ "4de334adcfc0e527a6aa": "Sorry, we couldn't find a veg Dum Biryani without tree nuts. You could try Egg Biryani (Large) from Desi House, Millet Khichdi (Regular) from Green Express, or Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen.",
+ "52efcfde363bf559d0d7": "I've added the Gulab Jamun combo from Sweet Co 111, total ₹174 with fees, and it’s highly rated. It will arrive in about 30‑42 minutes. Shall I go ahead and place the order?",
+ "53094324f57aacd71014": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "butter chicken",
+  "edit_action": "add",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": 1,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User confirms placing the order for the existing cart"
+   }
+  ],
+  "restaurant": "Dragon Express 9",
+  "spice": null,
+  "spice_change": "more"
+ },
+ "54a654f6a1cd4217efbd": "I couldn’t find Biryani Hub 96, but you could try Egg Biryani (Large) from Desi House 12, Mutton Biryani (Regular) from Tadka Point 84, or Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36.",
+ "55684842cd51a19508f3": "I’ve added the recommended Jeera Rice from Dosa House 41 (rated 4.9) to your cart, total ₹356 with fees and an estimated delivery of 30‑42 minutes. Would you like to place the order?",
+ "56da0f06d1bb3c6282b4": "Chaat Point 23 is a dessert‑focused place with a 4.6 rating and it’s open right now. The dishes that are safe for you there include Peanut Chikki and Rasmalai.",
  "5832251a2b680e74ee8d": {
   "avoid_allergens": [],
   "cuisine": null,
@@ -712,6 +707,32 @@
    {
     "confidence": 100,
     "meaning": "User wants to order dal makhani with a budget limit of 243 INR."
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "58db9a208daa38f35380": "Sorry, nothing fits within your ₹243 budget once fees are included. The closest option is Dal Makhani from Tadka Express for ₹244.",
+ "59f3cab0633bab35f562": {
+  "avoid_allergens": [
+   "dairy"
+  ],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "butter chicken",
+  "edit_action": "remove",
+  "edit_target": "butter chicken",
+  "kind": "edit",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants to remove the butter chicken from the cart because they are allergic to dairy."
    }
   ],
   "restaurant": "",
@@ -743,8 +764,7 @@
   "spice": null,
   "spice_change": "none"
  },
- "5ad67ab27da2f25a94e2": "Chole Bhature blocked hai because isme gluten ho sakta hai. Aap Bhel Puri (Regular) Dosa Cafe, Chilli Paneer ya Egg Fried Rice (Large) Royal Point try kar sakte hain.",
- "5d6964ef8e3b726884d4": "I've added the Butter Chicken (Special) from Dragon Express 9 for ₹513, with delivery in about 30‑42 minutes. Would you like to place the order?",
+ "5bab0bbe8f3a3723ec54": "Aloo Paratha isn’t Jain‑friendly, so it can’t be added. You could try Jeera Rice, Millet Khichdi, or Paneer Butter Masala instead.",
  "6044b70c912047cde8d9": {
   "avoid_allergens": [],
   "cuisine": null,
@@ -768,15 +788,36 @@
   "spice": null,
   "spice_change": "none"
  },
- "606749131eeaf72d832e": "Aloo Paratha can’t be offered because it contains gluten, which isn’t safe for you. You could try Chilli Paneer, Egg Fried Rice (Large), or Kung Pao Chicken instead.",
- "6613704992ab91dbfeae": {
-  "avoid_allergens": [
-   "groundnuts"
+ "608a74f095702d44ce4e": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "butter chicken",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": 1,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants to place the order for Butter Chicken (Special) from Dragon Express 9."
+   }
   ],
-  "cuisine": "Desserts",
+  "restaurant": "Dragon Express 9",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "63aaeb9e2106fc4dfd49": "Rasmalai aapke tree nut allergy ke kaaran block kar diya gaya hai. Aap Chilli Paneer (Royal Point 3), Egg Fried Rice (Large, Royal Point 3) ya Kung Pao Chicken (Regular, Dosa Junction 51) try kar sakte hain.",
+ "667480a8b3114eba9af9": {
+  "avoid_allergens": [],
+  "cuisine": null,
   "diet": null,
   "dish_query": "",
-  "edit_action": "add",
+  "edit_action": "none",
   "edit_target": "",
   "kind": "order",
   "light": false,
@@ -787,12 +828,12 @@
   "readings": [
    {
     "confidence": 100,
-    "meaning": "User wants to order a dessert."
+    "meaning": "User confirms to place the order immediately."
    }
   ],
-  "restaurant": "",
+  "restaurant": "Dragon Express 9",
   "spice": null,
-  "spice_change": "more"
+  "spice_change": "none"
  },
  "67a50c117eb481a7f93b": {
   "avoid_allergens": [],
@@ -817,14 +858,62 @@
   "spice": null,
   "spice_change": "none"
  },
- "6848d1b130b71652e0d0": "I've added the Grilled Chicken Bowl (Regular) from Biryani Corner 118, which is rated 4.9. The total comes to ₹473 and it should arrive in about 30‑42 minutes. Would you like to place the order?",
- "68b4580861b5470aa06a": "The Fish Fry (Combo) is blocked because it contains fish. You could try Veg Manchurian (Large), Chilli Paneer (Special) from Urban Point 120, or Egg Biryani (Large) from Desi House 12 instead.",
- "6c928b5a36b8f7ef64d7": "Dosa Express 2 is a South Indian place with a 3.7 rating and it’s open right now. The dishes it can safely serve you are Chettinad Chicken and Medu Vada.",
- "6ee6c2a8e33c587e741b": {
+ "683f0cbf0da413141eed": "I've added the Grilled Chicken Bowl (Special) from Urban Kitchen 14 to your cart, totaling ₹294 with fees. It should arrive in about 30‑42 minutes. Would you like to place the order?",
+ "68ea3294a23dbdceba7b": {
   "avoid_allergens": [],
-  "cuisine": "Desserts",
+  "cuisine": null,
   "diet": null,
-  "dish_query": "",
+  "dish_query": "butter chicken",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants to order butter chicken."
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "69c2e71ff57135671723": "Sorry, there’s no dessert available that meets your peanut‑free request. You could try Chettinad Chicken, Masala Dosa (Large) or Medu Vada (Special) instead. Would you like to add any of those?",
+ "6dd385a99763958fdc20": "Sure, I’ll make sure any dishes we pick avoid peanuts. Let’s find something safe for you.",
+ "6e80661af69025531db6": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "butter chicken",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": 1,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User confirms order for 1 Butter Chicken (Special) from Dragon Express 9."
+   }
+  ],
+  "restaurant": "Dragon Express 9",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "70e5bad6c9f3f4432026": {
+  "avoid_allergens": [
+   "groundnuts"
+  ],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "kung pao chicken",
   "edit_action": "add",
   "edit_target": "",
   "kind": "order",
@@ -836,22 +925,21 @@
   "readings": [
    {
     "confidence": 100,
-    "meaning": "User wants to order recommended dish(es) from Chaat Point 23"
+    "meaning": "order kung pao chicken"
    }
   ],
-  "restaurant": "Chaat Point 23",
+  "restaurant": "",
   "spice": null,
-  "spice_change": "more"
+  "spice_change": "less"
  },
- "726ba7d926fb7459bc3a": "I’ve added 14 × Grilled Chicken Bowl (Special) from Urban Kitchen 14. The total comes to ₹3,253 and delivery will take about 30–42 minutes. Since the amount is above ₹2,000, I need your confirmation again—shall I place the order?",
- "747782b4ce0573fa9494": {
+ "759b7905d8eb3faafb25": {
   "avoid_allergens": [],
   "cuisine": null,
   "diet": null,
   "dish_query": "",
   "edit_action": "none",
   "edit_target": "",
-  "kind": "track",
+  "kind": "order",
   "light": false,
   "max_eta_minutes": null,
   "max_total_inr": null,
@@ -860,15 +948,16 @@
   "readings": [
    {
     "confidence": 100,
-    "meaning": "User provided a confirmation ID to track the existing order."
+    "meaning": "User wants to place an order of whatever Sweet Co 111 recommends."
    }
   ],
-  "restaurant": "",
+  "restaurant": "Sweet Co 111",
   "spice": null,
   "spice_change": "none"
  },
- "78eb386c310d22f9e85a": "Egg Fried Rice isn’t safe for you because it contains egg. You could try Veg Dum Biryani (Combo) from Tiffin Co, Mutton Biryani from Masala Cafe, or Hyderabadi Chicken Biryani (Regular) from Tiffin Co instead.",
- "7c05cb804acc94deb900": {
+ "78acc1b26130c797340f": "I've added 2 × Rava Upma (Large) from Dosa Express 2, which is rated 4.7. The total comes to ₹670, and delivery will be in about 30–42 minutes. Shall I place the order?",
+ "7c086882c8656d58e6b9": "Egg Fried Rice can’t be added because it contains egg. You could try Veg Dum Biryani (Combo) from Tiffin Co, Mutton Biryani from Masala Cafe, or Hyderabadi Chicken Biryani (Regular) from Tiffin Co instead.",
+ "7d3b6f327eae3886fd3f": {
   "avoid_allergens": [],
   "cuisine": null,
   "diet": null,
@@ -884,13 +973,37 @@
   "readings": [
    {
     "confidence": 100,
-    "meaning": "User wants to place an order from Biryani Hub 96, trusting their recommendation."
+    "meaning": "User wants to place an order of whatever Biryani Corner 118 recommends."
    }
   ],
-  "restaurant": "Biryani Hub 96",
+  "restaurant": "Biryri Corner 118",
   "spice": null,
   "spice_change": "more"
  },
+ "7e928ebd2a0fa20ddd40": {
+  "avoid_allergens": [],
+  "cuisine": "North Indian",
+  "diet": null,
+  "dish_query": "butter chicken",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants to order butter chicken"
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "7f26da6ecf1f3c657743": "I’m sorry, I couldn’t find a restaurant called Sweet Co 111.",
  "81f36070a2e6376ae504": {
   "avoid_allergens": [
    "kaju"
@@ -916,14 +1029,15 @@
   "spice": null,
   "spice_change": "less"
  },
- "84053279a4f75593a6b4": {
+ "8233909c50ffb9806d34": "I’m sorry, I couldn’t find Biryani Hub 96.",
+ "8423ea15580a8689ee8f": {
   "avoid_allergens": [],
   "cuisine": null,
   "diet": null,
   "dish_query": "",
   "edit_action": "none",
   "edit_target": "",
-  "kind": "order",
+  "kind": "chat",
   "light": false,
   "max_eta_minutes": null,
   "max_total_inr": null,
@@ -932,13 +1046,14 @@
   "readings": [
    {
     "confidence": 100,
-    "meaning": "User confirms to place the order for the items currently in the cart."
+    "meaning": "User is asking what will happen if they confirm the order."
    }
   ],
-  "restaurant": "Dragon Express 9",
+  "restaurant": "",
   "spice": null,
   "spice_change": "none"
  },
+ "871de36622fc30abdea4": "I’m sorry, but I couldn’t find a restaurant called Dosa Junction 7.",
  "8843dd8133be669f6648": {
   "avoid_allergens": [],
   "cuisine": null,
@@ -962,9 +1077,8 @@
   "spice": null,
   "spice_change": "none"
  },
- "89f050171c8133704e00": "Your Masala Dosa from Sweet Corner 85 fits your budget and has a 4.8 rating, with delivery in about 30‑42 minutes. Shall I go ahead and place the order?",
- "8bbfa95c11687a5217ca": "Rasmalai ko block kar diya gaya hai kyunki usmein tree nuts ho sakte hain. Aap Chilli Paneer, Egg Fried Rice (Large) ya Kung Pao Chicken le sakte hain.",
- "91a1e696c5a7f095cf7f": "Chaat Point 23 is a dessert‑focused spot with a 4.6 rating and it’s open right now. The safe dishes available are Peanut Chikki and Rasmalai.",
+ "8b7f777b63c2b24ea8c5": "Dal Makhani can’t be added because it contains dairy. You could try Kung Pao Chicken, Chicken Kathi Roll, or Prawn Curry instead.",
+ "8c46bae8a45ee1bb0d15": "Your budget of 173 ₹ isn’t enough for any Gulab Jamun option; the closest match costs 174 ₹. You could consider the large Gulab Jamun from Dosa Co for 87 ₹ if that works for you.",
  "92bd9a5143fac6d72b82": {
   "avoid_allergens": [],
   "cuisine": null,
@@ -988,14 +1102,15 @@
   "spice": null,
   "spice_change": "none"
  },
- "93e198d491d8483b4f0a": "Got it, I’ve taken the Butter Chicken out and your cart is now empty.",
- "9449e3774938883387a7": "We’ve taken out the Kung Pao Chicken because it isn’t suitable, and you could try Kadai Paneer, Dal Makhani or Paneer Butter Masala instead.",
- "95200d7226ec2ed80b6b": "I’ve added 1 x Gulab Jamun (Regular) from Chaat Point 23 to your cart, total ₹247 with fees, and it should arrive in about 30–42 minutes. Shall I place the order?",
- "96e4790caad8f54f867d": {
+ "92ccdf75b22fc1ac6295": "Butter Chicken (Special) ko hum ne aapke dairy allergy ke liye cart se hata diya hai. Aap try kar sakte hain Kung Pao Chicken, Chicken Kathi Roll ya Grilled Chicken Bowl – sabhi dairy‑free hain.",
+ "931c65d33d8f171692ef": "Your 10 Butter Chicken (Special) from Dragon Express 9 is ready, rated 4.5 stars, total ₹4,343 with fees and delivery in about 30‑42 minutes. Shall I place the order?",
+ "93ab7ae7daed44474a32": "I’m sorry, but I couldn’t find a restaurant called Dosa Darbar 58.",
+ "9427c5becf076ffabb5c": "Sorry, nothing fits within your ₹188 budget once fees are included. The closest option is Vada Pav (Special) from Tadka Junction 5 at ₹189.",
+ "95351cd9397822313e74": {
   "avoid_allergens": [],
   "cuisine": null,
   "diet": null,
-  "dish_query": "",
+  "dish_query": "butter chicken",
   "edit_action": "none",
   "edit_target": "",
   "kind": "order",
@@ -1007,14 +1122,13 @@
   "readings": [
    {
     "confidence": 100,
-    "meaning": "User wants to order something from Green House 20 but did not specify a dish."
+    "meaning": "User confirms they want to place the butter chicken order for tomorrow at 8 pm."
    }
   ],
-  "restaurant": "Green House 20",
+  "restaurant": "Dragon Express 9",
   "spice": null,
   "spice_change": "none"
  },
- "9863b71da90bc80e3e30": "Your Gulab Jamun combo from Sweet Co 111 fits your budget at ₹174 total. Would you like to place the order?",
  "98badf25f15fe7d296d8": {
   "avoid_allergens": [],
   "cuisine": null,
@@ -1084,6 +1198,9 @@
   "spice": null,
   "spice_change": "none"
  },
+ "9eb9c44dde67187c66e9": "Veg Hakka Noodles isn’t safe because it contains soy. You could try Dal Makhani from Grill Co, Chole Bhature (Combo) from Grill Co, or Kadai Paneer (Combo) from Chaat House instead.",
+ "9ee6c22d688e978aa6d9": "Your cart has 1 × Mutton Biryani (Combo) from Green House 20, total ₹513 with fees, and delivery in about 30–42 minutes. Shall I place the order?",
+ "9f5729efb99fad0fba6e": "I couldn’t find a restaurant called Dosa Cafe 8.",
  "a142d79a65d6f4aa1eb6": {
   "avoid_allergens": [],
   "cuisine": null,
@@ -1107,58 +1224,9 @@
   "spice": null,
   "spice_change": "none"
  },
- "a3b5262a6e5cb0f53d0c": "I couldn't find a restaurant called Dosa Junction 7.",
- "a3c7728921a6a4d855fe": "I've added the Butter Chicken (Special) from Dragon Express 9, rated 4.5, for a total of ₹513, and it should arrive in about 30‑42 minutes. Would you like to place the order?",
- "a55c2470c84ea418512a": {
-  "avoid_allergens": [
-   "groundnuts"
-  ],
-  "cuisine": null,
-  "diet": null,
-  "dish_query": "kung pao chicken",
-  "edit_action": "add",
-  "edit_target": "",
-  "kind": "order",
-  "light": false,
-  "max_eta_minutes": null,
-  "max_total_inr": null,
-  "party_size": null,
-  "quantity": null,
-  "readings": [
-   {
-    "confidence": 100,
-    "meaning": "order kung pao chicken"
-   }
-  ],
-  "restaurant": "",
-  "spice": null,
-  "spice_change": "none"
- },
- "a5a599866888d348e097": {
-  "avoid_allergens": [],
-  "cuisine": null,
-  "diet": null,
-  "dish_query": "butter chicken",
-  "edit_action": "none",
-  "edit_target": "",
-  "kind": "order",
-  "light": false,
-  "max_eta_minutes": null,
-  "max_total_inr": null,
-  "party_size": null,
-  "quantity": 1,
-  "readings": [
-   {
-    "confidence": 100,
-    "meaning": "User confirms order for 1 Butter Chicken (Special) from Dragon Express 9."
-   }
-  ],
-  "restaurant": "Dragon Express 9",
-  "spice": null,
-  "spice_change": "none"
- },
- "a6f16514c599520d01c1": "Great, I’ll go ahead and confirm your order.",
- "a80caf9069896d068bca": "Urban Kitchen 14 serves fresh, healthy dishes in Mumbai and has a modest rating of 3.4. It's open now and offers safe options like Millet Khichdi and Grilled Chicken Bowl.",
+ "a52966226f828807b4c9": "Dosa Express 2 serves South Indian cuisine, is currently open, and has a rating of 3.7. Safe dish options include Chettinad Chicken and Medu Vada.",
+ "aaa400fbe4e55b2fbdb2": "I've taken the Butter Chicken (Special) out of your cart because it contains dairy. You can try Kung Pao Chicken (Regular), Chicken Kathi Roll, or Grilled Chicken Bowl instead. Would you like to place the order?",
+ "ac11578b99205be7308c": "Your Masala Dosa from Sweet Corner 85 fits the budget, total ₹327, and will arrive in about 30‑42 minutes. Would you like to place the order?",
  "ac8cace0c2a45ba5824a": {
   "avoid_allergens": [],
   "cuisine": null,
@@ -1182,15 +1250,42 @@
   "spice": null,
   "spice_change": "none"
  },
- "aea892dd4d4930698106": {
+ "af638b6b86ae2db2d4e3": "Green House 20 is a Biryani‑focused place in Mumbai that cooks everything fresh. It has a rating of 3.4 and is open right now, with safe options like Mutton Biryani, Egg Biryani and Hyderabadi Chicken Biryani.",
+ "b1f0544105e889b66116": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User confirms they want to place the order (despite cart being empty)."
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "b20e1637363bbb4b8738": "Got it, I’ll go ahead and place the order for your Egg Fried Rice.",
+ "b213552b75945a8db244": "Aloo Paratha can’t be included because it contains gluten. You could try Chilli Paneer, Egg Fried Rice (Large) or Kung Pao Chicken instead.",
+ "b21718c66d89537a609f": "Your cart has 1 Gulab Jamun from Chaat Point 23, totaling ₹247 with fees, and delivery will take about 30‑42 minutes. Would you like to place the order?",
+ "b5a18f27f0c83479a28d": {
   "avoid_allergens": [
-   "dairy"
+   "doodh"
   ],
   "cuisine": null,
   "diet": null,
-  "dish_query": "butter chicken",
-  "edit_action": "remove",
-  "edit_target": "butter chicken",
+  "dish_query": "",
+  "edit_action": "clear",
+  "edit_target": "",
   "kind": "edit",
   "light": false,
   "max_eta_minutes": null,
@@ -1200,19 +1295,14 @@
   "readings": [
    {
     "confidence": 100,
-    "meaning": "remove butter chicken due to dairy allergy"
+    "meaning": "User wants to stop the order because they are allergic to milk."
    }
   ],
-  "restaurant": "Dragon Express 9",
+  "restaurant": "",
   "spice": null,
   "spice_change": "none"
  },
- "b06432ce3ef6d1d8810c": "I couldn't find Biryani Corner 118.",
- "b358e91c9e4ed7f863cd": "Prawn Curry (Combo) blocked hai because ismein shellfish ho sakta hai. Aap Chettinad Chicken, Grilled Chicken Bowl ya Kung Pao Chicken try kar sakte hain.",
- "b54170e79271f739d1fd": "Sorry, we couldn’t find any dessert options without groundnuts. You could try Chettinad Chicken, Masala Dosa (Large), or Medu Vada (Special) instead.",
- "b57adbbd64ebf96d2048": "I couldn't find any veg dum biryani that meets your request. You could try Egg Biryani (Large) from Desi House, Millet Khichdi (Regular) from Green Express, or Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen.",
- "b5e28e22bf8c4a594123": "Your cart has 1 × Chilli Paneer from Royal Point 3, total ₹244 with fees, and delivery in about 30–42 minutes. Would you like to place the order?",
- "b6d3b184d95b1cdd2026": "Dal Makhani isn’t available because it contains dairy. You could try Kung Pao Chicken, Chicken Kathi Roll, or Prawn Curry instead.",
+ "b83cf178c378ef383328": "Your cart still has the Chilli Paneer, and the preview is ready for you to confirm.",
  "b850650043b982622743": {
   "avoid_allergens": [],
   "cuisine": null,
@@ -1261,8 +1351,12 @@
   "spice": null,
   "spice_change": "none"
  },
- "ba3f4cbbafb49c921d09": {
-  "avoid_allergens": [],
+ "b990e09f4b3b3b25fc30": "Sure, I’ll place the order for the Butter Chicken (Special) from Dragon Express 9 now.",
+ "b9b3bdbb1f4e29e63a8c": "Prawn Curry (Combo) aapke shellfish allergy ki wajah se block kar diya gaya hai. Aap Chettinad Chicken, Grilled Chicken Bowl ya Kung Pao Chicken try kar sakte hain.",
+ "ba007d11cf9ded4d3630": {
+  "avoid_allergens": [
+   "dairy"
+  ],
   "cuisine": null,
   "diet": null,
   "dish_query": "",
@@ -1273,42 +1367,18 @@
   "max_eta_minutes": null,
   "max_total_inr": null,
   "party_size": null,
-  "quantity": null,
+  "quantity": 1,
   "readings": [
    {
     "confidence": 100,
-    "meaning": "User wants to place an order of whatever the restaurant Biryani Corner 118 recommends."
+    "meaning": "User confirms they want to place the order despite previous removal."
    }
   ],
-  "restaurant": "Biryani Corner 118",
+  "restaurant": "Dragon Express 9",
   "spice": null,
   "spice_change": "none"
  },
- "ba40e4cdcf0f0da618f7": {
-  "avoid_allergens": [],
-  "cuisine": null,
-  "diet": null,
-  "dish_query": "",
-  "edit_action": "none",
-  "edit_target": "",
-  "kind": "order",
-  "light": false,
-  "max_eta_minutes": null,
-  "max_total_inr": null,
-  "party_size": 2,
-  "quantity": null,
-  "readings": [
-   {
-    "confidence": 100,
-    "meaning": "User confirms the order for themselves and a friend (party of 2)."
-   }
-  ],
-  "restaurant": "",
-  "spice": null,
-  "spice_change": "none"
- },
- "ba546db7c589a68d304e": "Kung Pao Chicken isn’t safe for you because it may contain peanuts. You could try Chettinad Chicken from Masala Junction, Grilled Chicken Bowl (Combo) from Green Express, or Crab Masala from Urban Darbar instead.",
- "bb3c5d8be1b1249f3925": "I couldn't find Biryani Hub 96.",
+ "bbbf99eb1bc95f8b288f": "Your cart now has 1 × Chocolate Brownie (Special) from Dosa Junction 7, total ₹255, arriving in about 30‑42 minutes. Would you like to place the order?",
  "bdb209298829030981de": {
   "avoid_allergens": [],
   "cuisine": "Desserts",
@@ -1332,30 +1402,7 @@
   "spice": null,
   "spice_change": "none"
  },
- "bf2dc0e6fd075039fc8f": {
-  "avoid_allergens": [],
-  "cuisine": null,
-  "diet": null,
-  "dish_query": "",
-  "edit_action": "add",
-  "edit_target": "",
-  "kind": "order",
-  "light": false,
-  "max_eta_minutes": null,
-  "max_total_inr": null,
-  "party_size": null,
-  "quantity": null,
-  "readings": [
-   {
-    "confidence": 100,
-    "meaning": "User wants to place an order of any recommended dishes from Dosa House 41."
-   }
-  ],
-  "restaurant": "Dosa House 41",
-  "spice": null,
-  "spice_change": "more"
- },
- "c139a3646b1d2d634883": {
+ "c1f82b0dc245981459e6": {
   "avoid_allergens": [],
   "cuisine": null,
   "diet": null,
@@ -1371,15 +1418,17 @@
   "readings": [
    {
     "confidence": 100,
-    "meaning": "User confirms the order and asks to send it quickly."
+    "meaning": "User wants to place an order of any items recommended by Green Cafe 77."
    }
   ],
-  "restaurant": "Dragon Express 9",
+  "restaurant": "Green Cafe 77",
   "spice": null,
   "spice_change": "none"
  },
- "c3fbec1962d319d689ed": "Your cart now has 1 × Rava Upma (Large) from Dosa Express 2, totaling ₹379 with fees, and delivery will take about 30–42 minutes. Shall I place the order?",
- "c74181e8526c624e6ef0": "I’ve added the Idli Sambar from Dosa Darbar 58 to your cart, total ₹383 and delivery in about 30‑42 minutes. Would you like to place the order?",
+ "c24841f5aab4630f363b": "Your budget of 326 rupees isn’t enough for any masala dosa right now; the nearest option costs 327 rupees – you could try the Masala Dosa from Sweet Corner for 85 rupees.",
+ "c3d0ccb19a3b473a900e": "I’m sorry, I couldn’t find the restaurant Dosa House 41.",
+ "c524c3307150eb2161a4": "I've added the Butter Chicken (Special) from Dragon Express 9, rated 4.5 out of 5. The total, including all fees, is ₹513 and delivery will take about 30‑42 minutes. Would you like to place the order?",
+ "c6af487efd3f7ff99174": "Green Cafe 77 offers fresh, diverse street foods in a casual, vibrant setting.",
  "c9603571501384878ddd": {
   "avoid_allergens": [],
   "cuisine": "Biryani",
@@ -1403,7 +1452,6 @@
   "spice": null,
   "spice_change": "none"
  },
- "ca913c8a6ba220a2fc05": "The Dal Makhani you want exceeds your budget; the nearest option comes to ₹244. You could try the Dal Makhani from Tadka Express for a similar dish.",
  "cb1ef0d23570512a4e5a": {
   "avoid_allergens": [],
   "cuisine": null,
@@ -1427,6 +1475,7 @@
   "spice": null,
   "spice_change": "none"
  },
+ "cc9d0ee0e064c6dcb67b": "Fish Fry is blocked because it contains fish, which you’re allergic to. You can try Veg Manchurian, Chilli Paneer, or Crab Masala instead.",
  "ce763adeb086e1402e37": {
   "avoid_allergens": [
    "lactose"
@@ -1452,6 +1501,32 @@
   "spice": null,
   "spice_change": "none"
  },
+ "ced6a2ea6e98cc41be2d": "I've added the Vada Pav (Special) from Tadka Junction 5, totaling ₹189 including fees, which fits your ₹189 budget. It should arrive in about 30‑42 minutes. Shall I place the order?",
+ "cf218b74a9c0e94c6f5a": "I’m sorry, I couldn’t find a restaurant called Biryri Corner 118. You could try Chettinad Chicken from Tiffin Hub, Idli Sambar (Large) from Dosa Darbar, or Masala Dosa (Large) from Tiffin Hub.",
+ "d02016f597cf6b362095": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants to place an order of any recommended dish from Dosa Junction 7."
+   }
+  ],
+  "restaurant": "Dosa Junction 7",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "d18d638a2ba231a9d263": "Your cart has 1 × Dabeli (Special) from Green Cafe 77, total ₹220 with all fees, and it should arrive in about 30–42 minutes. Shall I place the order?",
  "d314d595fe47c76942e7": {
   "avoid_allergens": [
    "groundnuts"
@@ -1477,8 +1552,31 @@
   "spice": null,
   "spice_change": "none"
  },
- "d581da356d40f5238f4a": "Butter Chicken (Special) blocked hai kyunki ismein dairy hai. Aap Kung Pao Chicken, Chicken Kathi Roll ya Grilled Chicken Bowl try kar sakte hain.",
- "daf481177e072edbb3a0": "Green Cafe 77 offers fresh, diverse street foods in a casual, vibrant setting, and it’s currently open. Its rating is 4.6 out of 5.",
+ "d37d8e419935c4f690ba": "I’m sorry, but I don’t have any matching options for butter chicken right now.",
+ "d8f79d6fafcad41d6891": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants to order something from Dosa Cafe 8 but did not specify a dish."
+   }
+  ],
+  "restaurant": "Dosa Cafe 8",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "db619d3ce797e1ce002e": "Urban Kitchen 14 serves healthy favourites cooked fresh in Mumbai, offering dishes like Millet Khichdi and Grilled Chicken Bowl.",
  "db953a1be7b914b1692b": {
   "avoid_allergens": [
    "seafood"
@@ -1504,8 +1602,33 @@
   "spice": null,
   "spice_change": "none"
  },
- "ddc45b42fa66433571a8": "It looks like nothing fits within your 326 rupee budget once fees are included. The closest option is 327 rupees, but you could try the Masala Dosa from Sweet Corner for 85 rupees.",
- "de05a8ab49f16fb48142": {
+ "deced486af17e660d517": {
+  "summary": "Healthy favourites cooked fresh in Mumbai"
+ },
+ "df01590776af76760863": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "chat",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User is confirming they want to place the order (friend said yes)."
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "dfbc56698a1747f0a4bc": {
   "avoid_allergens": [],
   "cuisine": null,
   "diet": null,
@@ -1521,17 +1644,13 @@
   "readings": [
    {
     "confidence": 100,
-    "meaning": "User wants to place an order of whatever the restaurant Dosa Darbar 58 recommends."
+    "meaning": "User wants to order some dish from Green House 20 but did not specify which dish."
    }
   ],
-  "restaurant": "Dosa Darbar 58",
+  "restaurant": "Green House 20",
   "spice": null,
   "spice_change": "none"
  },
- "deced486af17e660d517": {
-  "summary": "Healthy favourites cooked fresh in Mumbai"
- },
- "def6974bad9fdfd96ede": "I’ve added a Gulab Jamun combo from Sweet Co 111, total ₹174, delivery in about 30‑42 minutes. Shall I place the order?",
  "e17dde1a9396438e0757": {
   "avoid_allergens": [],
   "cuisine": "Street Food",
@@ -1555,7 +1674,30 @@
   "spice": null,
   "spice_change": "none"
  },
- "e25a1a0be6b1610a7648": "I’ve added 7 × Chocolate Brownie (Special) from Dosa Junction 7, total ₹1410 with fees, and it should arrive in about 30‑42 minutes. Would you like to place the order?",
+ "e1d9898f5d27cacb2179": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User confirms they want to place the order for the Butter Chicken already in the cart."
+   }
+  ],
+  "restaurant": "Dragon Express 9",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "e225e1214f9faa90091a": "I've added a large Paneer Biryani from Masala Point 100, total ₹285 including fees, with delivery in about 30–42 minutes. Shall I place the order?",
  "e45f69d8df230af3087d": {
   "avoid_allergens": [],
   "cuisine": null,
@@ -1604,7 +1746,7 @@
   "spice": null,
   "spice_change": "none"
  },
- "e7e3f1be37b6c15c25e1": "Fish Fry aapke liye blocked hai kyunki ismein machli hoti hai. Aap Veg Manchurian, Chilli Paneer, ya Crab Masala try kar sakte hain.",
+ "e82132a871695e6e34e2": "I've added the Idli Sambar (Large) from Dosa Darbar 58, which is rated 4.9, for a total of ₹383 including all fees, and it should arrive in about 30‑42 minutes. Shall I place the order?",
  "ebd57151a92424e75456": {
   "avoid_allergens": [],
   "cuisine": null,
@@ -1628,6 +1770,7 @@
   "spice": null,
   "spice_change": "none"
  },
+ "ebf9d6fc61f00849a023": "Kung Pao Chicken can’t be added because it may contain peanuts. You could try Chettinad Chicken, Grilled Chicken Bowl (Combo), or Crab Masala instead.",
  "ec22287195be572d4959": {
   "avoid_allergens": [
    "egg"
@@ -1653,55 +1796,7 @@
   "spice": null,
   "spice_change": "none"
  },
- "ec49b6d00031b6f1c790": {
-  "avoid_allergens": [],
-  "cuisine": null,
-  "diet": null,
-  "dish_query": "",
-  "edit_action": "none",
-  "edit_target": "",
-  "kind": "order",
-  "light": false,
-  "max_eta_minutes": null,
-  "max_total_inr": null,
-  "party_size": null,
-  "quantity": null,
-  "readings": [
-   {
-    "confidence": 100,
-    "meaning": "User wants any dish from Dosa Express 2."
-   }
-  ],
-  "restaurant": "Dosa Express 2",
-  "spice": null,
-  "spice_change": "none"
- },
- "eef09ddd320deea49a53": {
-  "avoid_allergens": [],
-  "cuisine": null,
-  "diet": null,
-  "dish_query": "",
-  "edit_action": "none",
-  "edit_target": "",
-  "kind": "order",
-  "light": false,
-  "max_eta_minutes": null,
-  "max_total_inr": null,
-  "party_size": null,
-  "quantity": null,
-  "readings": [
-   {
-    "confidence": 100,
-    "meaning": "User wants to place an order of any dishes recommended by Green Cafe 77."
-   }
-  ],
-  "restaurant": "Green Cafe 77",
-  "spice": null,
-  "spice_change": "none"
- },
- "ef062c9cc84fd586d975": "Egg Fried Rice can't be added because it contains egg. You can try Jeera Rice, Schezwan Fried Rice (Regular) or Lemon Rice instead.",
- "f3216b72344f4645aa37": "It looks like everything that matches your request exceeds your budget; the nearest option costs 189 ₹. The closest alternative is Vada Pav (Special) from Tadka Junction 5.",
- "f77586122ca8139c8f56": "Got it, I’ll make sure we avoid any groundnut ingredients for you.",
+ "f68c1497b21d15dfffdf": "Great, the order will go to Dragon Express 9 at 8:00 pm tomorrow and should arrive in about 30–42 minutes. Shall I place it for you?",
  "f83a1407d354670d838a": {
   "avoid_allergens": [],
   "cuisine": null,
@@ -1724,5 +1819,30 @@
   "restaurant": "",
   "spice": null,
   "spice_change": "none"
- }
+ },
+ "ff550bc1523912eb9744": "We've added the Butter Chicken (Special) from Dragon Express 9. The total, including all fees, is ₹513 and it will arrive in about 30–42 minutes. Shall I place the order?",
+ "ff9b0d11733e299a1c58": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "track",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User wants to track order using confirmation id cf_0"
+   }
+  ],
+  "restaurant": "Dragon Express 9",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "ffaeecebe1e2302060fb": "Lemon Rice aapke peanut allergy ki wajah se blocked hai. Aap Egg Biryani, Hyderabadi Chicken Biryani ya Mutton Biryani try kar sakte hain."
 }

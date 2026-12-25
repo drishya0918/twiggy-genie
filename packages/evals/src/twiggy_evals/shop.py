@@ -218,6 +218,18 @@ class Shop:
         self.cart = {}
         return order
 
+    def schedule_order(
+        self, confirmation_id: str, place_at: str, step_up_ack: str | None = None
+    ) -> dict[str, Any]:
+        at = datetime.fromisoformat(place_at)
+        if not timedelta(minutes=2) <= at - datetime.now(UTC) <= timedelta(days=7):
+            raise ToolCallError(
+                "schedule_order", {"code": "SCHEDULE_OUT_OF_RANGE", "message": "Not that time."}
+            )
+        order = self.place_order(confirmation_id, step_up_ack)
+        order |= {"status": "SCHEDULED", "scheduled_for": at.isoformat()}
+        return order
+
     def track_order(self, order_id: str | None = None) -> dict[str, Any]:
         if not self.orders:
             raise ToolCallError("track_order", {"code": "ORDER_NOT_FOUND", "message": "None."})

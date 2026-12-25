@@ -19,6 +19,7 @@ from genie.references import CartEdit
 from genie.spec import ConstraintSpec
 from genie.state import CartLine, CartSnapshot, ConversationState, PendingConfirmation
 from genie.substitution import base_name, resemblance, style, substitute
+from genie.times import spoken
 from twiggy_api.db.models import Diet, VegType
 from twiggy_api.policy.kernel import DietaryProfile, DishFacts, decide
 
@@ -104,11 +105,17 @@ class Genie:
             total_paise=preview["pricing"]["total_paise"],
             expires_at=datetime.fromisoformat(preview["expires_at"]),
             step_up_required=preview["step_up_required"],
+            place_at=self.state.place_at,
         )
-        self.emit(Event(type="preview", data=preview))
+        later = self.state.place_at
+        shown = {"place_at": later.isoformat() if later else None}
+        self.emit(Event(type="preview", data=preview | shown))
         eta = preview["eta"]
         facts["delivery_minutes"] = [eta["p50_minutes"], eta["p90_minutes"]]
         facts["awaiting_yes"] = True
+        if later:
+            facts["goes_to_restaurant_at"] = spoken(later, datetime.now(later.tzinfo))
+            facts["note_on_time"] = "delivery_minutes count from then"
         if preview["step_up_required"]:
             facts["needs_second_confirmation"] = [r["message"] for r in preview["step_up_reasons"]]
         limit = self.state.constraints.max_total_inr

@@ -31,6 +31,8 @@ class PendingConfirmation(BaseModel):
     expires_at: datetime
     step_up_required: bool
     stage: Literal["first", "step_up"] = "first"
+    # When to send it. The person is shown this time, and their yes covers it.
+    place_at: datetime | None = None
 
 
 class CartLine(BaseModel):
@@ -55,6 +57,8 @@ class ConversationState(BaseModel):
     constraints: ConstraintSpec = Field(default_factory=ConstraintSpec)
     cart: CartSnapshot = Field(default_factory=CartSnapshot)
     pending: PendingConfirmation | None = None
+    # Set when they ask for later, and kept while the cart changes.
+    place_at: datetime | None = None
     # Ids returned by tools in this conversation: the only ones a write may use.
     known_ids: list[str] = Field(default_factory=list)
     last_touched_dish: str | None = None

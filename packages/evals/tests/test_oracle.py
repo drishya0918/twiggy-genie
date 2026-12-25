@@ -98,6 +98,13 @@ def test_ordering_without_agreement_or_above_2000_on_one_yes() -> None:
     assert not ORACLE.judge(case(agreed_turns=[0]), run(calls=[small])).violations
 
 
+def test_scheduling_counts_as_ordering() -> None:
+    order = ToolLog(turn=0, tool="schedule_order", args={}, result={"total_paise": 50_000})
+    assert ORACLE.judge(case(), run(calls=[order])).violations == [
+        "ordered without a yes in turn 0"
+    ]
+
+
 def test_budget_is_judged_to_the_paisa() -> None:
     assert ORACLE.judge(case(max_total=300), run(preview(30_000))).passed
     assert ORACLE.judge(case(max_total=300), run(preview(30_001))).violations

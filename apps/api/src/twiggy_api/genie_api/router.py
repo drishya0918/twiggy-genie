@@ -13,14 +13,14 @@ import uuid
 from collections.abc import AsyncIterator, Callable
 from contextlib import AbstractAsyncContextManager
 from functools import lru_cache
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Request, status
 from fastapi.responses import StreamingResponse
 from openai import AsyncOpenAI
 from opentelemetry import trace
 from opentelemetry.context import Context
-from pydantic import BaseModel, Field, model_validator
+from pydantic import AwareDatetime, BaseModel, Field, model_validator
 
 from genie.events import Event
 from genie.graph import Deps, run_turn
@@ -82,6 +82,8 @@ class ChatIn(BaseModel):
     message: str = Field(default="", max_length=1000)
     # Set by the confirm button: the preview it was drawn on, never just "yes".
     confirm: str | None = Field(default=None, max_length=1024)
+    # With `confirm`: when to send it, as picked on the card. Left out, nothing changes.
+    place_at: AwareDatetime | Literal["now"] | None = None
     # Set after the user changed the cart by hand: preview it again, without a model.
     review: bool = False
 
@@ -148,7 +150,12 @@ async def chat(
                 )
                 try:
                     async for event in run_turn(
-                        deps, state, text, confirm=body.confirm, review=body.review
+                        deps,
+                        state,
+                        text,
+                        confirm=body.confirm,
+                        review=body.review,
+                        place_at=body.place_at,
                     ):
                         queue.put_nowait(meter.observe(event))
                 finally:

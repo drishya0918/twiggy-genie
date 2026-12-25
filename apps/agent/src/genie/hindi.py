@@ -23,6 +23,9 @@ _WORDS = {
     "अंदर": "andar", "कम": "kam", "नीचे": "neeche", "बिना": "bina", "खा": "kha", "खाता": "khata",
     "खाती": "khati", "रुपये": "rupaye", "रुपए": "rupaye", "मुझे": "mujhe", "और": "aur", "या": "ya",
     "सस्ता": "sasta", "सस्ती": "sasti", "सस्ते": "saste",
+    # times
+    "बजे": "baje", "रात": "raat", "शाम": "shaam", "सुबह": "subah", "दोपहर": "dopahar",
+    "कल": "kal", "आज": "aaj", "घंटे": "ghante", "बाद": "baad", "को": "ko",
     # foods that carry an allergen
     "मूंगफली": "moongphali", "मूँगफली": "moongphali", "काजू": "kaju", "बादाम": "badam",
     "पिस्ता": "pista", "अखरोट": "akhrot", "दूध": "doodh", "दही": "dahi", "पनीर": "paneer",

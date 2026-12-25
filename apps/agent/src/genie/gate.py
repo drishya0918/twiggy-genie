@@ -116,6 +116,16 @@ _FILLER = frozenset(
 _TWO_OF_IT = re.compile(r"\bdo\s+(?:kar|karo|bhej|mangwa|order|de)\b")
 
 
+_ABOUT_TIME = frozenset(["schedule", "at", "deliver", "send", "instead", "later", "make", "change",
+                         "time", "kar", "karna", "bhejna", "dena"])  # fmt: skip
+
+
+def only_about_time(rest: str) -> bool:
+    """With the time taken out, is there nothing left but "make it" or "yes, please"?"""
+    words = re.findall(r"[a-z']+|[\u0900-\u097f]+|\d+", rest)
+    return all(w in _ABOUT_TIME or w in _FILLER or w in _YES for w in words)
+
+
 def read_answer(text: str) -> Answer:
     # An unknown Hindi word stays a word, so "yes मत करो" can never be read as "yes".
     text = romanise(text).lower().replace("’", "'")
@@ -167,7 +177,11 @@ async def pass_gate(
     state.pending = None  # one attempt per yes, whatever happens next
     tools.firewall.confirmation_id = pending.confirmation_id
     try:
-        order = await tools("place_order", confirmation_id=pending.confirmation_id, step_up_ack=ack)
+        yes = {"confirmation_id": pending.confirmation_id, "step_up_ack": ack}
+        if pending.place_at:
+            order = await tools("schedule_order", place_at=pending.place_at.isoformat(), **yes)
+        else:
+            order = await tools("place_order", **yes)
     except ToolCallError as failure:
         if failure.code == "CONFIRMATION_EXPIRED":
             return GateResult(outcome="expired")
@@ -182,6 +196,7 @@ async def pass_gate(
     finally:
         tools.firewall.confirmation_id = None
     state.last_order_id = order["order_id"]
+    state.place_at = None
     state.cart = type(state.cart)()
     state.last_touched_dish = None
     return GateResult(outcome="placed", order=order)

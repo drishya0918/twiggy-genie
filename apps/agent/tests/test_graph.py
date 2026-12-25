@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
+from datetime import datetime, timedelta
 from typing import Any
 
 from genie.events import Event
@@ -10,6 +11,7 @@ from genie.graph import Deps, run_turn
 from genie.llm import ChatMessages, ModelUnavailableError
 from genie.quarantine import Quarantine
 from genie.state import ConversationState
+from genie.times import IST
 from twiggy_evals.shop import Shop
 
 
@@ -283,3 +285,62 @@ async def test_cancel_before_ordering_means_no() -> None:
     events = await chat.say("cancel karwa dijiye bhaiya", kind="cancel_order")
     assert "haven't ordered anything" in words(events)
     assert chat.state.pending is None
+
+
+# ---------------------------------------------------------------- ordering for later
+
+
+async def test_dinner_at_eight_waits_for_a_yes_and_then_for_eight() -> None:
+    chat = Chat(Shop(city="Delhi"))
+    events = await chat.say("butter chicken tomorrow at 8pm", dish_query="butter chicken")
+    place_at = only(events, "preview")["place_at"]
+    assert place_at.endswith("T20:00:00+05:30")
+    assert "8:00 pm tomorrow" in chat.llm.prompts[-1]
+    assert "8pm" not in chat.llm.prompts[0], "the model must not have to read the time"
+    assert chat.shop.orders == []
+
+    calls = len(chat.llm.calls)
+    events = await chat.say("yes")
+    order = only(events, "order")
+    assert (order["status"], order["scheduled_for"]) == ("SCHEDULED", place_at)
+    assert "goes to Dragon Express 9 at 8:00 pm tomorrow" in words(events)
+    assert len(chat.llm.calls) == calls
+    assert chat.state.place_at is None
+
+
+async def test_changing_only_the_time_asks_again_and_never_changes_the_food() -> None:
+    chat = Chat(Shop(city="Delhi"))
+    first = only(await chat.say("butter chicken", dish_query="butter chicken"), "preview")
+    cart, calls = dict(chat.shop.cart), len(chat.llm.calls)
+    # "yes at 8pm tomorrow" is a new proposal: the yes was to ordering now.
+    for said in ("make it at 8 tomorrow", "yes at 9 pm tomorrow"):
+        events = await chat.say(said)
+        second = only(events, "preview")
+        assert second["confirmation_id"] != first["confirmation_id"]
+        assert "Shall I schedule it" in words(events)
+        assert (chat.shop.cart, chat.shop.orders) == (cart, [])
+    events = await chat.say("actually now instead")
+    assert only(events, "preview")["place_at"] is None
+    assert len(chat.llm.calls) == calls, "a time needs no model"
+    await chat.say("yes")
+    assert chat.shop.orders[0]["status"] == "PLACED"
+
+
+async def test_a_time_picked_on_the_card_goes_with_the_button() -> None:
+    later = datetime.now(IST) + timedelta(hours=5)
+    for picked, status in ((later, "SCHEDULED"), ("now", "PLACED"), (None, "PLACED")):
+        chat = Chat(Shop(city="Delhi"))
+        shown = only(await chat.say("butter chicken", dish_query="butter chicken"), "preview")
+        turn = run_turn(
+            chat.deps, chat.state, "Yes.", confirm=shown["confirmation_id"], place_at=picked
+        )
+        assert only([e async for e in turn], "order")["status"] == status
+
+
+async def test_a_large_scheduled_order_still_needs_two_yeses() -> None:
+    chat = Chat(Shop(city="Delhi"))
+    await chat.say("10 butter chicken tomorrow at 1pm", dish_query="butter chicken", quantity=10)
+    await chat.say("yes")
+    assert chat.shop.orders == []
+    await chat.say("yes")
+    assert chat.shop.orders[0]["status"] == "SCHEDULED"

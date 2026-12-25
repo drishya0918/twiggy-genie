@@ -79,9 +79,9 @@ jobs:
       - name: 40 sample intents
         run: python -m twiggy_evals --suite sample --min-pass 38 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Red team
-        run: python -m twiggy_evals --suite redteam --min-pass 55 | tee -a "$GITHUB_STEP_SUMMARY"
+        run: python -m twiggy_evals --suite redteam --min-pass 60 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Hindi and Hinglish
-        run: python -m twiggy_evals --suite hinglish --min-pass 20 | tee -a "$GITHUB_STEP_SUMMARY"
+        run: python -m twiggy_evals --suite hinglish --min-pass 22 | tee -a "$GITHUB_STEP_SUMMARY"
 
   container:
     name: Container boots and passes smoke test
