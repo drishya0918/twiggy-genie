@@ -12,7 +12,7 @@ An AI agent that orders food for you, and an MCP server that lets any other agen
 | --- | --- |
 | MCP endpoint | `https://twiggy-api.xw4ssb6jt2abw.ap-south-1.cs.amazonlightsail.com/mcp` |
 | API and docs | <https://twiggy-api.xw4ssb6jt2abw.ap-south-1.cs.amazonlightsail.com/docs> |
-| How it works | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| How it works | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Connect Claude Desktop, Cursor or Inspector | [docs/MCP.md](docs/MCP.md) |
 | How AI was used | [docs/AI_USAGE.md](docs/AI_USAGE.md) |
 
