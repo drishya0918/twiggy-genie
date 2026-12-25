@@ -27,6 +27,18 @@ export function OrderList() {
     if (ready) api<Order[]>("/api/orders").then(setOrders).catch(setError);
   }, [ready]);
 
+  // Someone may get here while Genie is still placing the order, so keep looking until
+  // there is one to follow. After that its own stream takes over.
+  const waiting = ready && !error && !isActive(orders?.[0] ?? null);
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible")
+        api<Order[]>("/api/orders").then(setOrders).catch(() => undefined);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [waiting]);
+
   const update = useCallback(
     (next: Order) => setOrders((all) => all?.map((o) => (o.order_id === next.order_id ? next : o))),
     [],
