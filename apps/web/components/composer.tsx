@@ -16,7 +16,8 @@ export function Composer({ busy, reply, onSend }: Props) {
   const [text, setText] = useState("");
   const voice = useVoice(busy, reply, setText);
   const Speaker = voice.spoken ? Volume2 : VolumeX;
-  const Microphone = voice.listening ? Square : Mic;
+  const listening = voice.listening !== "off";
+  const Microphone = listening ? Square : Mic;
   const ready = text.trim().length > 0 && !busy;
 
   function submit() {
@@ -48,18 +49,19 @@ export function Composer({ busy, reply, onSend }: Props) {
               <button
                 type="button"
                 aria-label="Voice input"
-                aria-pressed={voice.listening}
+                aria-pressed={listening}
                 disabled={busy}
                 onClick={() => voice.toggleMic(text)}
                 className="btn btn-quiet min-h-11 min-w-11 px-3"
               >
                 <Microphone aria-hidden className="size-5" />
-                {voice.listening && "Listening…"}
+                {voice.listening === "starting" && "Getting ready…"}
+                {voice.listening === "on" && "Listening. Tap to stop"}
               </button>
               <select
                 aria-label="Voice language"
                 value={voice.language}
-                disabled={voice.listening}
+                disabled={listening}
                 onChange={(e) => voice.setLanguage(e.target.value)}
                 className="min-h-11 rounded-full bg-raised px-3"
               >

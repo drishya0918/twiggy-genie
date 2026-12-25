@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { GenieTurn } from "./genie";
-import { dictation, listensOnDevice, micError, type Recognition, spokenText, type VoiceWindow } from "./voice";
+import { listen, type Listening } from "./listen";
+import { listensOnDevice, micError, spokenText, type VoiceWindow } from "./voice";
 
 const KEY = "twiggy.spokenReplies";
 const HEARD = "twiggy.voiceWorked";
@@ -24,16 +25,16 @@ export function useVoice(busy: boolean, reply: GenieTurn | undefined, setText: (
   const [spoken, setSpoken] = useState(() => stored(KEY));
   const [worked, setWorked] = useState(() => stored(HEARD));
   const [language, setLanguage] = useState("en-IN");
-  const [listening, setListening] = useState(false);
+  const [listening, setListening] = useState<"off" | "starting" | "on">("off");
   const [problem, setProblem] = useState("");
-  const active = useRef<Recognition | null>(null);
+  const active = useRef<Listening | null>(null);
   const seen = useRef<GenieTurn | undefined>(undefined);
 
   function abort() {
     const mic = active.current;
     active.current = null;
     mic?.abort();
-    setListening(false);
+    setListening("off");
     setProblem("");
   }
 
@@ -52,7 +53,7 @@ export function useVoice(busy: boolean, reply: GenieTurn | undefined, setText: (
   useEffect(() => {
     if (busy) {
       if (synth) synth.cancel();
-      active.current?.abort();
+      if (active.current) abort();
       return;
     }
     if (!reply || seen.current === reply) return;
@@ -83,38 +84,30 @@ export function useVoice(busy: boolean, reply: GenieTurn | undefined, setText: (
     }
     if (synth) synth.cancel();
     setProblem("");
+    setListening("starting");
     try {
-      const mic = new Mic();
-      active.current = mic;
-      mic.lang = language;
-      mic.interimResults = true;
-      let heard = false;
-      mic.onresult = ({ results }) => {
-        if (active.current !== mic) return;
-        const next = dictation(draft, results);
-        if (next !== draft) {
-          heard = true;
-          setText(next);
-        }
-      };
-      function finish(error?: string) {
-        if (active.current !== mic) return;
-        active.current = null;
-        setListening(false);
-        if (error && error !== "aborted") setProblem(micError(error));
-        if (heard && !worked) {
-          setWorked(true);
-          try {
-            localStorage.setItem(HEARD, "true");
-          } catch {
-            // The note goes away for this visit only.
+      const mine = listen({
+        Mic,
+        language,
+        draft,
+        continuous: !/Android/.test(navigator.userAgent),
+        onText: setText,
+        onReady: () => setListening("on"),
+        onDone: ({ heard, error }) => {
+          active.current = null;
+          setListening("off");
+          if (error) setProblem(micError(error, language));
+          if (heard && !worked) {
+            setWorked(true);
+            try {
+              localStorage.setItem(HEARD, "true");
+            } catch {
+              // The note goes away for this visit only.
+            }
           }
-        }
-      }
-      mic.onerror = ({ error }) => finish(error);
-      mic.onend = () => finish(heard ? undefined : "no-speech");
-      mic.start();
-      setListening(true);
+        },
+      });
+      active.current = mine;
     } catch (error) {
       abort();
       setProblem(micError(error instanceof Error ? error.name : ""));

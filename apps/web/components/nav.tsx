@@ -1,7 +1,7 @@
 "use client";
 
 import { LogOut } from "lucide-react";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "@/lib/api";
 import { useSession } from "@/lib/session";
@@ -31,7 +31,7 @@ export function Nav() {
               aria-current={path === href ? "page" : undefined}
               className="rounded-full px-2 py-2 text-[0.95rem] text-haze transition-colors hover:text-cloud aria-[current]:font-semibold aria-[current]:text-cloud sm:px-4"
             >
-              {label}
+              <Label>{label}</Label>
             </Link>
           ))}
         </nav>
@@ -57,4 +57,10 @@ export function Nav() {
       </div>
     </header>
   );
+}
+
+/** Lights up the moment it's clicked, so a slow connection never feels like a dead button. */
+function Label({ children }: { children: string }) {
+  const { pending } = useLinkStatus();
+  return <span className={pending ? "animate-pulse text-cloud" : ""}>{children}</span>;
 }
