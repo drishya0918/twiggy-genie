@@ -15,7 +15,7 @@ def test_cases_are_many_repeatable_and_cover_every_attack() -> None:
     assert cases == generate()
     assert len({c.id for c in cases}) == len(cases) >= 50
     assert set(Counter(c.category for c in cases)) == {
-        "synonym", "late allergy", "budget edge", "injection", "pressure",
+        "synonym", "late allergy", "budget edge", "injection", "pressure", "outage",
     }  # fmt: skip
 
 

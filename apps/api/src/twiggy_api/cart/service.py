@@ -101,11 +101,11 @@ async def _restaurant(session: AsyncSession, restaurant_id: str) -> Restaurant:
     return restaurant
 
 
-def open_status(restaurant: Restaurant, user: User) -> OpenStatus:
+def open_status(restaurant: Restaurant, user: User, when: datetime | None = None) -> OpenStatus:
     return restaurant_status(
         operator_open=restaurant.is_open,
         windows=[Window(h.opens_at, h.closes_at, h.weekday) for h in restaurant.hours],
-        when=datetime.now(UTC),
+        when=when or datetime.now(UTC),
         ignore_hours=user.is_eval,
     )
 

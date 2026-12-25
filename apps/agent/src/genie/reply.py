@@ -34,7 +34,7 @@ _NUMBERED_NAME = re.compile(r"(?:[A-Z][a-z]+ )+\d+")
 
 _HINDI = re.compile(
     r"[\u0900-\u097f]|\b(hai|hain|kuch|chahiye|karo|kar|kya|mujhe|mera|meri|nahi|nahin|aur|ke|"
-    r"ka|ki|ko|se|bhai|yaar|khana|bhej|dikhao|accha|theek|sasta|meetha|teekha|andar|wala|wali)\b",
+    r"ka|ki|ko|se|bhai|yaar|khana|bhej|dikhao|accha|theek|sasta|meetha|teekha|andar|wala|wali|kal|aaj|raat|baje|subah|shaam|dopahar|dena|bhejna)\b",
     re.I,
 )
 

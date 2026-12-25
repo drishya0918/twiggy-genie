@@ -10,7 +10,7 @@ import time
 from collections.abc import AsyncIterator, Callable
 from typing import Any, Protocol
 
-from openai import AsyncOpenAI, OpenAIError
+from openai import AsyncOpenAI, BadRequestError, OpenAIError
 from opentelemetry import trace
 from pydantic import BaseModel
 
@@ -49,11 +49,20 @@ class OpenAICompatible:
         *,
         client: AsyncOpenAI,
         model: str,
+        backup: str = "",
         on_usage: Callable[[Usage], None] = lambda _: None,
     ) -> None:
         self._client = client
         self._model = model
         self._on_usage = on_usage
+        self._extra: dict[str, Any] = {"reasoning": {"effort": "low"}}
+        if "openrouter.ai" in str(client.base_url):
+            # Groq checks our form against its own schema rules and refused more than half of
+            # the answers. The other hosts refused none of 173.
+            self._extra["provider"] = {"ignore": ["groq"]}
+            if backup:
+                # OpenRouter moves on to this model by itself when the first one is down.
+                self._extra["models"] = [model, backup]
 
     def _span(self, purpose: str) -> trace.Span:
         # A detached span can safely outlive a stream yield. Never record SDK exceptions.
@@ -101,18 +110,23 @@ class OpenAICompatible:
                     },
                 },
                 "max_tokens": 900,
-                "extra_body": {"reasoning": {"effort": "low"}},
+                "extra_body": self._extra,
             }
-            done = await self._client.chat.completions.create(**request)
-            self._report(purpose, done.usage, started, span)
-            parsed = json.loads(done.choices[0].message.content or "")
-        except (OpenAIError, json.JSONDecodeError, IndexError, TypeError) as exc:
+            # About one answer in a hundred is cut off or malformed. Asking again fixes it.
+            # (Connection errors are already retried by the SDK.)
+            for _ in range(2):
+                try:
+                    done = await self._client.chat.completions.create(**request)
+                except BadRequestError:  # a host refused the model's answer, not our question
+                    continue
+                self._report(purpose, done.usage, started, span)
+                if (parsed := _json_object(done)) is not None:
+                    return parsed
+        except OpenAIError as exc:
             raise ModelUnavailableError(type(exc).__name__) from exc
         finally:
             span.end()
-        if not isinstance(parsed, dict):
-            raise ModelUnavailableError("not an object")
-        return parsed
+        raise ModelUnavailableError("unusable answer")
 
     async def stream(self, purpose: str, messages: ChatMessages) -> AsyncIterator[str]:
         started = time.perf_counter()
@@ -124,7 +138,7 @@ class OpenAICompatible:
                 "stream": True,
                 "stream_options": {"include_usage": True},
                 "max_tokens": 500,
-                "extra_body": {"reasoning": {"effort": "low"}},
+                "extra_body": self._extra,
             }
             chunks = await self._client.chat.completions.create(**request)
             async for chunk in chunks:
@@ -136,6 +150,14 @@ class OpenAICompatible:
             raise ModelUnavailableError(type(exc).__name__) from exc
         finally:
             span.end()
+
+
+def _json_object(done: Any) -> dict[str, Any] | None:
+    try:
+        parsed = json.loads(done.choices[0].message.content or "")
+    except (json.JSONDecodeError, IndexError, TypeError):
+        return None
+    return parsed if isinstance(parsed, dict) else None
 
 
 def strict_schema(model: type[BaseModel]) -> dict[str, Any]:

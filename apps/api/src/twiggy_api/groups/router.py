@@ -47,6 +47,19 @@ class JoinIn(BaseModel):
     allergens: list[str] = Field(default_factory=list, max_length=20)
 
 
+class JoinedOut(BaseModel):
+    # Known only to this friend, so it works as the key to their own share.
+    member_id: uuid.UUID
+
+
+class MyShareOut(BaseModel):
+    """Null fields until the host has chosen a place."""
+
+    restaurant: str | None = None
+    dish: str | None = None
+    total_paise: int | None = None
+
+
 class PickOut(BaseModel):
     member: str
     dish_id: str
@@ -108,8 +121,8 @@ async def invite(code: Code, session: SessionDep) -> InviteOut:
     return InviteOut(host=name, names=[m.name for m in group.members])
 
 
-@router.post("/join/{code}", status_code=status.HTTP_204_NO_CONTENT)
-async def join(code: Code, body: JoinIn, session: SessionDep) -> None:
+@router.post("/join/{code}")
+async def join(code: Code, body: JoinIn, session: SessionDep) -> JoinedOut:
     resolved = resolve_user_allergens(body.allergens)
     if resolved.unknown:
         raise ApiError(
@@ -118,4 +131,18 @@ async def join(code: Code, body: JoinIn, session: SessionDep) -> None:
             f"Unrecognized allergen(s): {', '.join(resolved.unknown)}.",
             hint="Use common allergen names such as peanut, dairy or egg.",
         )
-    await service.join(session, code, body.name, body.diet, sorted(resolved.codes))
+    member = await service.join(session, code, body.name, body.diet, sorted(resolved.codes))
+    return JoinedOut(member_id=member.id)
+
+
+@router.get("/join/{code}/share/{member_id}")
+async def my_share(code: Code, member_id: uuid.UUID, session: SessionDep) -> MyShareOut:
+    found = await service.own_share(session, code, member_id)
+    if found is None:
+        return MyShareOut()
+    share, view = found
+    return MyShareOut(
+        restaurant=view.restaurant.name if view.restaurant else None,
+        dish=next((i.name for i in view.items if i.dish_id == share.dish_id), None),
+        total_paise=share.total_paise,
+    )

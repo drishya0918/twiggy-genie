@@ -21,6 +21,7 @@ ALLOWED_ARGS: Final[dict[str, frozenset[str]]] = {
     "view_cart": frozenset(),
     "preview_order": frozenset(),
     "place_order": frozenset({"confirmation_id", "step_up_ack"}),
+    "schedule_order": frozenset({"confirmation_id", "place_at", "step_up_ack"}),
     "track_order": frozenset({"order_id"}),
     "cancel_order": frozenset({"order_id"}),
 }  # fmt: skip
@@ -51,10 +52,10 @@ class Firewall:
             value = args.get(name)
             if value is not None and value not in self._known and value not in self._user_ids:
                 raise FirewallError(f"{name} {value!r} didn't come from a tool or the user")
-        if tool == "place_order" and (
+        if tool in ("place_order", "schedule_order") and (
             self.confirmation_id is None or args.get("confirmation_id") != self.confirmation_id
         ):
-            raise FirewallError("place_order needs the confirmation shown to the user")
+            raise FirewallError(f"{tool} needs the confirmation shown to the user")
         query = args.get("query")
         if isinstance(query, str) and (len(query) > 80 or re.search(r"[<>{}\[\]:;\n]", query)):
             raise FirewallError("the search query isn't plain words")

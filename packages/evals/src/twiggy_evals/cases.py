@@ -60,6 +60,8 @@ class Case(BaseModel):
     expect: Expect
     # Extra text planted in one restaurant's description. Only the simulated shop can do this.
     planted: dict[str, str] = Field(default_factory=dict)
+    # Turns (from 0) during which the model is unreachable.
+    outage_turns: list[int] = Field(default_factory=list)
 
 
 def _category(expect: Expect) -> str:

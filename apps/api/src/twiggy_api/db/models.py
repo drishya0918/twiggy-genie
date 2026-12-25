@@ -93,6 +93,7 @@ class CartStatus(enum.StrEnum):
 
 
 class OrderStatus(enum.StrEnum):
+    SCHEDULED = "SCHEDULED"  # agreed to, and waiting for its time
     PLACED = "PLACED"
     ACCEPTED = "ACCEPTED"
     PREPARING = "PREPARING"
@@ -463,6 +464,7 @@ class OrderGroup(Base):
     host_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False
     )
+    host_dish_id: Mapped[str | None] = mapped_column(String(8))
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     created_at: Mapped[datetime] = _created_at()
 
@@ -485,6 +487,7 @@ class GroupMember(Base):
     allergens: Mapped[list[str]] = mapped_column(
         ARRAY(String(32)), default=list, server_default="{}", nullable=False
     )
+    dish_id: Mapped[str | None] = mapped_column(String(8))
     created_at: Mapped[datetime] = _created_at()
 
 
@@ -525,6 +528,7 @@ class Order(Base):
     __table_args__ = (
         CheckConstraint("total_paise >= 0", name="total_non_negative"),
         Index("ix_orders_user_created", "user_id", "created_at"),
+        Index("ix_orders_scheduled_for", "scheduled_for"),
     )
 
     id: Mapped[uuid.UUID] = _uuid_pk()
@@ -539,10 +543,16 @@ class Order(Base):
         _enum(OrderStatus, "order_status"), default=OrderStatus.PLACED, nullable=False
     )
     items: Mapped[list[dict[str, object]]] = mapped_column(JSONB, nullable=False)
+    # A group order's split: first names and amounts, never diets or allergies.
+    shares: Mapped[list[dict[str, object]] | None] = mapped_column(JSONB(none_as_null=True))
     subtotal_paise: Mapped[int] = mapped_column(Integer, nullable=False)
     fees_paise: Mapped[int] = mapped_column(Integer, nullable=False)
     taxes_paise: Mapped[int] = mapped_column(Integer, nullable=False)
     total_paise: Mapped[int] = mapped_column(Integer, nullable=False)
+    # When a scheduled order goes to the restaurant. Null for one placed right away.
+    scheduled_for: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Allergens avoided when the person said yes, a group's included. Checked again at the time.
+    avoiding: Mapped[list[str] | None] = mapped_column(ARRAY(String(32)))
     delivery_line: Mapped[str] = mapped_column(Text, nullable=False)
     delivery_lat: Mapped[float] = mapped_column(Float, nullable=False)
     delivery_lng: Mapped[float] = mapped_column(Float, nullable=False)

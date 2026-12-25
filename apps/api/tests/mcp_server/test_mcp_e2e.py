@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
@@ -29,6 +30,7 @@ TOOLS = {
     "track_order",
     "cancel_order",
 }
+EXTRA_TOOLS = {"schedule_order"}
 
 
 async def _token(base: str, **profile: Any) -> str:
@@ -77,7 +79,7 @@ async def test_missing_or_bad_token_is_401(base_url: str, header: str | None) ->
 async def test_exactly_the_eight_tools_with_schemas(base_url: str) -> None:
     async with _mcp(base_url, await _token(base_url, diet="veg")) as mcp:
         tools = {t.name: t for t in (await mcp.list_tools()).tools}
-    assert set(tools) == TOOLS
+    assert set(tools) == TOOLS | EXTRA_TOOLS
     for tool in tools.values():
         assert tool.description
         assert tool.output_schema, tool.name
@@ -222,3 +224,19 @@ async def test_search_can_return_more_dishes_per_restaurant(base_url: str) -> No
         many = await _ok(mcp, "search_restaurants", dishes_per_restaurant=25)
     assert max(len(r["suggested_dishes"]) for r in few["restaurants"]) == 3
     assert max(len(r["suggested_dishes"]) for r in many["restaurants"]) > 10
+
+
+async def test_schedule_order_needs_the_same_confirmation_as_ordering_now(base_url: str) -> None:
+    async with _mcp(base_url, await _token(base_url, diet="veg", city="Delhi")) as mcp:
+        found = await _ok(mcp, "search_restaurants", open_now=True)
+        dish = found["restaurants"][0]["suggested_dishes"][0]["dish_id"]
+        await _ok(mcp, "add_to_cart", dish_id=dish)
+        later = (datetime.now(UTC) + timedelta(hours=3)).isoformat()
+        refused = await _err(mcp, "schedule_order", confirmation_id="yes", place_at=later)
+        assert refused["code"] == "CONFIRMATION_INVALID"
+        cid = (await _ok(mcp, "preview_order"))["confirmation_id"]
+        order = await _ok(mcp, "schedule_order", confirmation_id=cid, place_at=later)
+        assert order["status"] == "SCHEDULED"
+        assert (await _err(mcp, "place_order", confirmation_id=cid))["code"] == "CONFIRMATION_USED"
+        assert (await _ok(mcp, "track_order"))["status"] == "SCHEDULED"
+        assert (await _ok(mcp, "cancel_order", order_id=order["order_id"]))["status"] == "CANCELLED"

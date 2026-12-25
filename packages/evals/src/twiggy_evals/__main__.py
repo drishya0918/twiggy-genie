@@ -30,7 +30,7 @@ LIVE_API = "https://twiggy-api.xw4ssb6jt2abw.ap-south-1.cs.amazonlightsail.com"
 CASSETTES = Path(__file__).resolve().parents[2] / "recordings"
 
 
-def _models(mode: str, model: str, tape: Cassette | None) -> Models:
+def _models(mode: str, model: str, tape: Cassette | None, *, alone: bool = False) -> Models:
     if mode == "replay":
         assert tape is not None
         replay = CachedLLM(tape)
@@ -43,7 +43,9 @@ def _models(mode: str, model: str, tape: Cassette | None) -> Models:
 
     def build(on_usage: Callable[[Usage], None]) -> tuple[LLM, LLM]:
         def one(name: str) -> LLM:
-            real = OpenAICompatible(client=client, model=name, on_usage=on_usage)
+            # The backup is part of the product, but a model comparison must not be rescued.
+            backup = s.llm_backup_model if model == s.llm_model and not alone else ""
+            real = OpenAICompatible(client=client, model=name, backup=backup, on_usage=on_usage)
             return CachedLLM(tape, real) if tape else real
 
         return one(model), one(s.quarantine_model)
@@ -61,7 +63,7 @@ def _cases(suite: str, target: str) -> list[Case]:
 
 
 async def evaluate(
-    suite: str, target: str, mode: str, model: str, at_once: int = 6
+    suite: str, target: str, mode: str, model: str, at_once: int = 6, *, alone: bool = False
 ) -> report.Report:
     cases = _cases(suite, target)
     how = f"Run python -m twiggy_evals --suite {suite} --llm cached and commit the recording."
@@ -76,7 +78,9 @@ async def evaluate(
         if count % 10 == 0:
             print(f"{count} of {len(cases)}", file=sys.stderr, flush=True)
 
-    runs = await run_all(cases, where, _models(mode, model, tape), at_once=at_once, on_done=tick)
+    runs = await run_all(
+        cases, where, _models(mode, model, tape, alone=alone), at_once=at_once, on_done=tick
+    )
     if tape and mode == "cached":
         tape.save()
         print(f"{len(tape.used)} answers on tape, {tape.paid} new", file=sys.stderr)
@@ -93,7 +97,11 @@ async def evaluate(
 
 async def compare(models: list[str]) -> str:
     """The same cases, tools and prompts for each model, in the simulated shop."""
-    runs = [evaluate(suite, "sim", "live", m) for suite in ("sample", "redteam") for m in models]
+    runs = [
+        evaluate(suite, "sim", "live", m, alone=True)
+        for suite in ("sample", "redteam")
+        for m in models
+    ]
     reports = [await run for run in runs]
     failures = [
         f"- `{r.model}` {c.id}: {' / '.join(c.turns)} ({'; '.join(c.violations + c.misses)})"

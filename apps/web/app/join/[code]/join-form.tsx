@@ -6,7 +6,9 @@ import { type FormEvent, useEffect, useState } from "react";
 import { type Eats, EatFields } from "@/components/food-needs";
 import { Notice } from "@/components/notice";
 import type { ApiError } from "@/lib/api";
-import { getInvite, type Invite, joinGroup, list } from "@/lib/group";
+import { getInvite, getMyShare, type Invite, joinGroup, list, type MyShare } from "@/lib/group";
+import { Plate } from "@/components/plate";
+import { rupees } from "@/lib/genie";
 
 export function JoinForm() {
   const { code } = useParams<{ code: string }>();
@@ -15,6 +17,7 @@ export function JoinForm() {
   const [name, setName] = useState("");
   const [eats, setEats] = useState<Eats>({ diet: "nonveg", allergens: [] });
   const [stage, setStage] = useState<"form" | "sending" | "done">("form");
+  const [member, setMember] = useState("");
 
   useEffect(() => {
     getInvite(code).then(setInvite).catch(setProblem);
@@ -25,7 +28,8 @@ export function JoinForm() {
     setStage("sending");
     setProblem(null);
     try {
-      await joinGroup(code, { name: name.trim(), ...eats });
+      const { member_id } = await joinGroup(code, { name: name.trim(), ...eats });
+      setMember(member_id);
       setStage("done");
     } catch (error) {
       setProblem(error as ApiError);
@@ -50,15 +54,8 @@ export function JoinForm() {
   }
 
   if (stage === "done") {
-    return (
-      <div className="rise" role="status">
-        <h1 className="text-5xl">You&apos;re in, {name.trim()}.</h1>
-        <p className="mt-5 max-w-[45ch] text-lg text-haze">
-          Genie will pick you a dish that fits. {invite.host === "A friend" ? "Your friend" : invite.host}{" "}
-          places the order. You can close this page.
-        </p>
-      </div>
-    );
+    const host = invite.host === "A friend" ? "Your friend" : invite.host;
+    return <Joined code={code} member={member} name={name.trim()} host={host} />;
   }
 
   return (
@@ -90,10 +87,59 @@ export function JoinForm() {
           Join the table
         </button>
         <p className="mt-4 text-sm text-haze">
-          Only the person who invited you sees your answers. They&apos;re deleted once the order is
-          placed, or after three hours.
+          Only the person who invited you sees what you eat. It&apos;s deleted once the order is
+          placed, or after three hours. Your first name and share stay on their order.
         </p>
       </div>
     </form>
+  );
+}
+
+/** Stays open on the friend's phone and shows their own plate and share once it's chosen. */
+function Joined({
+  code,
+  member,
+  name,
+  host,
+}: {
+  code: string;
+  member: string;
+  name: string;
+  host: string;
+}) {
+  const [mine, setMine] = useState<MyShare | null>(null);
+
+  useEffect(() => {
+    // Once the order is placed the group is gone, and the last share we saw stays on screen.
+    const look = () =>
+      getMyShare(code, member)
+        .then((share) => share.dish && setMine(share))
+        .catch(() => undefined);
+    const timer = setInterval(look, 5000);
+    return () => clearInterval(timer);
+  }, [code, member]);
+
+  if (mine?.dish && mine.total_paise !== null) {
+    return (
+      <div key={mine.dish} className="rise" role="status">
+        <Plate name={mine.dish} size={208} />
+        <h1 className="mt-8 text-5xl">{mine.dish}</h1>
+        <p className="mt-4 text-lg text-haze">
+          from {mine.restaurant}. {host} places the order.
+        </p>
+        <p className="mt-6 text-2xl font-semibold tabular-nums">
+          Your share is {rupees(mine.total_paise)}
+        </p>
+        <p className="mt-1 text-haze">With your part of the fees and taxes.</p>
+      </div>
+    );
+  }
+  return (
+    <div className="rise" role="status">
+      <h1 className="text-5xl">You&apos;re in, {name}.</h1>
+      <p className="mt-5 max-w-[45ch] text-lg text-haze">
+        Genie will pick you a dish that fits. Keep this page open to see your plate and your share.
+      </p>
+    </div>
   );
 }

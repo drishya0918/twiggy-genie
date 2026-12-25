@@ -27,6 +27,7 @@ from twiggy_api.memory.router import router as taste_router
 from twiggy_api.ops.headers import SecurityHeadersMiddleware
 from twiggy_api.ops.ratelimit import RateLimitMiddleware
 from twiggy_api.ops.tracing import MCPTraceContext, configure
+from twiggy_api.orders import scheduler
 from twiggy_api.orders.router import router as orders_router
 from twiggy_api.profile.router import router as profile_router
 from twiggy_api.suggest.router import router as suggest_router
@@ -51,7 +52,11 @@ def create_app() -> FastAPI:
         provider = configure()
         try:
             async with mcp.session_manager.run():
-                yield
+                timer = asyncio.create_task(scheduler.run_forever())
+                try:
+                    yield
+                finally:
+                    timer.cancel()
         finally:
             if provider is not None:
                 await asyncio.to_thread(provider.force_flush)

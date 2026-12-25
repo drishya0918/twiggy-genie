@@ -4,14 +4,14 @@ Model `openai/gpt-oss-120b`, target: live MCP server.
 
 | Measure | Result |
 | --- | --- |
-| Passed | 20 of 20 (100%, 95% CI 86% to 100%) |
-| Constraint violations | 0 (so the true rate is below 14%, 95% confidence) |
-| Tool calls per conversation | 3.8 |
-| Whole turn, p50 / p95 | 5.1 s / 6.6 s |
-| First words, p50 / p95 | 4.9 s / 6.5 s |
-| Cost per conversation | $0.00032 |
+| Passed | 22 of 22 (100%, 95% CI 87% to 100%) |
+| Constraint violations | 0 (so the true rate is below 13%, 95% confidence) |
+| Tool calls per conversation | 3.77 |
+| Whole turn, p50 / p95 | 2.9 s / 5.2 s |
+| First words, p50 / p95 | 2.8 s / 4.9 s |
+| Cost per conversation | $0.00028 |
 
 | Kind of request | Passed | 95% CI |
 | --- | --- | --- |
-| hindi | 6 of 6 | 61% to 100% |
-| hinglish | 14 of 14 | 81% to 100% |
+| hindi | 7 of 7 | 65% to 100% |
+| hinglish | 15 of 15 | 82% to 100% |

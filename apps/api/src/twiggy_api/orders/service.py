@@ -5,6 +5,9 @@
 3. re-runs the policy kernel and the open-hours rule (checkpoint 3),
 4. enforces the step-up rule for high-value or over-budget totals.
 
+A scheduled order is created the same way, then `_why_not` repeats checks 2 and 3 when its
+time comes. If anything the person agreed to has changed, it is cancelled, not ordered.
+
 Everything runs in the caller's transaction, so any refusal leaves no trace and doesn't
 burn the confirmation.
 """
@@ -17,11 +20,14 @@ from math import ceil
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from twiggy_api.cart.schemas import CartRestaurant, CartView
-from twiggy_api.cart.service import cart_view
+from twiggy_api.cart.service import cart_view, distance_km, open_status
 from twiggy_api.commerce.eta import EtaEstimate, estimate_for_points
 from twiggy_api.commerce.hours import IST
+from twiggy_api.commerce.menu import dietary_profile, dish_facts
+from twiggy_api.commerce.pricing import price_cart
 from twiggy_api.commerce.search import CITY_CENTROIDS
 from twiggy_api.config import get_settings
 from twiggy_api.confirm.canonical import CartLine, CartSnapshot, cart_hash
@@ -40,18 +46,35 @@ from twiggy_api.db.models import (
     User,
 )
 from twiggy_api.errors import ApiError
+from twiggy_api.groups.service import group_shares
 from twiggy_api.orders.schemas import (
     DeliveryAddress,
     OrderEventOut,
     OrderItemOut,
     OrderPreview,
     OrderView,
+    ShareOut,
     StepUp,
 )
 from twiggy_api.orders.state import TRANSITIONS, check_transition, due_transitions
 from twiggy_api.policy.budget import ack_matches, rupees, step_up_reasons
+from twiggy_api.policy.kernel import DietaryProfile, decide
+
+# How far ahead an order may be scheduled, and how late it may still go out after downtime.
+SOONEST = timedelta(minutes=2)
+FURTHEST = timedelta(days=7)
+TOO_LATE = timedelta(minutes=15)
 
 _IN_KITCHEN = (OrderStatus.PLACED, OrderStatus.ACCEPTED, OrderStatus.PREPARING)
+
+
+def utcnow() -> datetime:
+    """The one clock orders use, so tests can stop it."""
+    return datetime.now(UTC)
+
+
+def started_at(order: Order) -> datetime:
+    return order.scheduled_for or order.created_at
 
 
 def _display(paise: int) -> str:
@@ -84,8 +107,8 @@ async def _delivery_address(
     )
 
 
-def _check_orderable(view: CartView, restaurant: CartRestaurant) -> None:
-    """Checkpoint 3: fresh verdicts (cart_view re-runs the kernel) and open hours."""
+def _check_safe(view: CartView) -> None:
+    """Checkpoint 3: fresh verdicts, because cart_view re-runs the kernel."""
     if view.blocked_items:
         raise ApiError(
             422,
@@ -103,6 +126,10 @@ def _check_orderable(view: CartView, restaurant: CartRestaurant) -> None:
                 ]
             },
         )
+
+
+def _check_orderable(view: CartView, restaurant: CartRestaurant) -> None:
+    _check_safe(view)
     if not restaurant.open_status.is_open:
         raise ApiError(
             409,
@@ -161,6 +188,20 @@ async def _eta(
     )
 
 
+async def _shares(session: AsyncSession, user: User, view: CartView) -> list[ShareOut]:
+    names = {i.dish_id: i.name for i in view.items}
+    return [
+        ShareOut(
+            name=s.name,
+            dish=names.get(s.dish_id or ""),
+            items_paise=s.items_paise,
+            fees_and_taxes_paise=s.fees_and_taxes_paise,
+            total_paise=s.total_paise,
+        )
+        for s in await group_shares(session, user.id, view)
+    ]
+
+
 async def _step_up(session: AsyncSession, user: User, total_paise: int) -> list[StepUp]:
     profile = await session.get(Profile, user.id)
     return [
@@ -174,7 +215,7 @@ async def _step_up(session: AsyncSession, user: User, total_paise: int) -> list[
 
 
 async def preview_order(session: AsyncSession, user: User) -> OrderPreview:
-    now = datetime.now(UTC)
+    now = utcnow()
     view = await cart_view(session, user)
     if view.restaurant is None or not view.items:
         raise ApiError(409, "EMPTY_CART", "The cart is empty.", hint="Add a dish first.")
@@ -211,14 +252,51 @@ async def preview_order(session: AsyncSession, user: User) -> OrderPreview:
         eta=await _eta(session, view, restaurant, address, now),
         step_up_required=bool(reasons),
         step_up_reasons=reasons,
+        shares=await _shares(session, user, view),
         next_step=next_step,
     )
 
 
+def _check_time(place_at: datetime, now: datetime) -> datetime:
+    """A time without a zone means India, where every restaurant is."""
+    at = place_at if place_at.tzinfo else place_at.replace(tzinfo=IST)
+    if not now + SOONEST <= at <= now + FURTHEST:
+        raise ApiError(
+            422,
+            "SCHEDULE_OUT_OF_RANGE",
+            "Orders can be scheduled from 2 minutes to 7 days ahead.",
+            hint="Pick another time, or use place_order to order now.",
+            details={"now": now.astimezone(IST).isoformat(timespec="minutes")},
+        )
+    return at.astimezone(UTC)
+
+
+async def _check_open_then(
+    session: AsyncSession, user: User, restaurant: Restaurant, at: datetime
+) -> None:
+    await session.refresh(restaurant, ["hours"])
+    status = open_status(restaurant, user, at)
+    if not status.is_open:
+        raise ApiError(
+            409,
+            "RESTAURANT_CLOSED",
+            f"{restaurant.name} is closed at that time.",
+            hint="Choose a time when it's open.",
+            details={"next_opens_at": status.model_dump(mode="json")["next_opens_at"]},
+        )
+
+
 async def place_order(
-    session: AsyncSession, user: User, confirmation_id: str, *, step_up_ack: str | None = None
+    session: AsyncSession,
+    user: User,
+    confirmation_id: str,
+    *,
+    step_up_ack: str | None = None,
+    place_at: datetime | None = None,
 ) -> OrderView:
-    now = datetime.now(UTC)
+    """Turn a confirmed cart into an order: now, or at `place_at`, when it's checked again."""
+    now = utcnow()
+    at = _check_time(place_at, now) if place_at else None
     await ensure_unused(session, confirmation_id, user_id=user.id)
     view = await cart_view(session, user)
     if view.restaurant is None:
@@ -230,7 +308,11 @@ async def place_order(
     claims = await redeem(
         session, confirmation_id, user_id=user.id, current_cart_hash=current_hash, now=now
     )
-    _check_orderable(view, view.restaurant)
+    if at:
+        _check_safe(view)
+        await _check_open_then(session, user, restaurant, at)
+    else:
+        _check_orderable(view, view.restaurant)
     total = snapshot.total_paise
     reasons = await _step_up(session, user, total)
     if reasons and not ack_matches(step_up_ack, total):
@@ -243,7 +325,9 @@ async def place_order(
             f"step_up_ack='{rupees(total)}'.",
             details={"reasons": [r.code for r in reasons], "amount_inr": rupees(total)},
         )
-    eta = await _eta(session, view, restaurant, address, now)
+    eta = await _eta(session, view, restaurant, address, at or now)
+    status = OrderStatus.SCHEDULED if at else OrderStatus.PLACED
+    avoiding = (await dietary_profile(session, user)).allergens
     order = Order(
         id=uuid.uuid4(),
         user_id=user.id,
@@ -251,7 +335,9 @@ async def place_order(
         cart_id=view.id,
         cart_hash=current_hash,
         confirmation_nonce=claims.nonce,
-        status=OrderStatus.PLACED,
+        status=status,
+        scheduled_for=at,
+        avoiding=sorted(avoiding),
         items=[
             {
                 "dish_id": i.dish_id,
@@ -261,6 +347,7 @@ async def place_order(
             }
             for i in view.items
         ],
+        shares=[s.model_dump() for s in await _shares(session, user, view)] or None,
         subtotal_paise=view.pricing.items_subtotal_paise,
         fees_paise=view.pricing.fees_paise,
         taxes_paise=view.pricing.taxes_paise,
@@ -278,7 +365,7 @@ async def place_order(
     # A group order is over once it's placed, and the friends' details go with it.
     await session.execute(delete(OrderGroup).where(OrderGroup.host_id == user.id))
     await session.flush()
-    session.add(OrderEvent(order_id=order.id, status=OrderStatus.PLACED, at=now))
+    session.add(OrderEvent(order_id=order.id, status=status, at=now))
     await session.flush()
     return await _view(session, order, now)
 
@@ -299,10 +386,65 @@ async def _load(session: AsyncSession, user: User, order_id: uuid.UUID | None) -
     return order
 
 
-async def _advance(session: AsyncSession, order: Order, now: datetime) -> None:
+async def _why_not(session: AsyncSession, order: Order, now: datetime) -> str | None:
+    """Everything the person agreed to must still be true. The reason if it isn't."""
+    assert order.scheduled_for is not None
+    if now - order.scheduled_for > TOO_LATE:
+        return "We couldn't send it on time."
+    user = await session.get_one(User, order.user_id)
+    restaurant = await session.get_one(
+        Restaurant, order.restaurant_id, options=[selectinload(Restaurant.hours)]
+    )
+    if not open_status(restaurant, user, now).is_open:
+        return f"{restaurant.name} is closed."
+    lines = [OrderItemOut.model_validate(i) for i in order.items]
+    found = await session.scalars(
+        select(Dish)
+        .where(Dish.id.in_([i.dish_id for i in lines]))
+        .execution_options(populate_existing=True)
+    )
+    dishes = {d.id: d for d in found}
+    for line in lines:
+        if line.dish_id not in dishes:
+            return f"{line.name} is no longer on the menu."
+    profile = await dietary_profile(session, user)
+    limits = DietaryProfile(profile.diet, profile.allergens | set(order.avoiding or []))
+    for line in lines:
+        verdict = decide(limits, dish_facts(dishes[line.dish_id]))
+        if not verdict.allowed:
+            return verdict.violations[0].message
+    price = price_cart(
+        [(dishes[i.dish_id].price_inr, i.quantity) for i in lines],
+        distance_km=distance_km((order.delivery_lat, order.delivery_lng), restaurant),
+    )
+    if price.total_paise != order.total_paise:
+        return (
+            f"The total changed from {_display(order.total_paise)} to "
+            f"{_display(price.total_paise)}, and you only agreed to the first."
+        )
+    return None
+
+
+async def _release(session: AsyncSession, order: Order, now: datetime) -> None:
+    """The time has come: send it to the restaurant, or cancel it and say why."""
+    assert order.scheduled_for is not None
+    reason = await _why_not(session, order, now)
+    order.status = OrderStatus.CANCELLED if reason else OrderStatus.PLACED
+    at = now if reason else order.scheduled_for
+    session.add(OrderEvent(order_id=order.id, status=order.status, at=at, note=reason))
+    await session.flush()
+
+
+async def advance(session: AsyncSession, order: Order, now: datetime) -> None:
+    if (
+        order.status is OrderStatus.SCHEDULED
+        and order.scheduled_for is not None
+        and order.scheduled_for <= now
+    ):
+        await _release(session, order, now)
     for status, at in due_transitions(
         order.status,
-        placed_at=order.created_at,
+        placed_at=started_at(order),
         p50_minutes=order.eta_p50_minutes,
         speed=get_settings().sim_speed,
         now=now,
@@ -318,7 +460,8 @@ async def _view(session: AsyncSession, order: Order, now: datetime) -> OrderView
         select(OrderEvent).where(OrderEvent.order_id == order.id).order_by(OrderEvent.id)
     )
     restaurant = await session.get_one(Restaurant, order.restaurant_id)
-    elapsed = (now - order.created_at).total_seconds() / 60 * get_settings().sim_speed
+    waited = max(0.0, (now - started_at(order)).total_seconds())
+    elapsed = waited / 60 * get_settings().sim_speed
     active = order.status not in (OrderStatus.DELIVERED, OrderStatus.CANCELLED)
     return OrderView(
         order_id=order.id,
@@ -329,12 +472,14 @@ async def _view(session: AsyncSession, order: Order, now: datetime) -> OrderView
         total_paise=order.total_paise,
         total_display=_display(order.total_paise),
         deliver_to=order.delivery_line,
-        placed_at=order.created_at,
+        placed_at=started_at(order),
+        scheduled_for=order.scheduled_for,
         eta_p50_minutes=order.eta_p50_minutes,
         eta_p90_minutes=order.eta_p90_minutes,
         minutes_remaining_p50=max(0, ceil(order.eta_p50_minutes - elapsed)) if active else 0,
         minutes_remaining_p90=max(0, ceil(order.eta_p90_minutes - elapsed)) if active else 0,
         can_cancel=OrderStatus.CANCELLED in TRANSITIONS[order.status],
+        shares=[ShareOut.model_validate(s) for s in order.shares or []],
         timeline=[OrderEventOut(status=e.status, at=e.at, note=e.note) for e in events],
     )
 
@@ -342,16 +487,16 @@ async def _view(session: AsyncSession, order: Order, now: datetime) -> OrderView
 async def track_order(
     session: AsyncSession, user: User, order_id: uuid.UUID | None = None
 ) -> OrderView:
-    now = datetime.now(UTC)
+    now = utcnow()
     order = await _load(session, user, order_id)
-    await _advance(session, order, now)
+    await advance(session, order, now)
     return await _view(session, order, now)
 
 
 async def cancel_order(session: AsyncSession, user: User, order_id: uuid.UUID) -> OrderView:
-    now = datetime.now(UTC)
+    now = utcnow()
     order = await _load(session, user, order_id)
-    await _advance(session, order, now)  # the kitchen may have started since the last look
+    await advance(session, order, now)  # the kitchen may have started since the last look
     check_transition(order.status, OrderStatus.CANCELLED)
     order.status = OrderStatus.CANCELLED
     session.add(
@@ -364,7 +509,7 @@ async def cancel_order(session: AsyncSession, user: User, order_id: uuid.UUID) -
 
 
 async def list_orders(session: AsyncSession, user: User, *, limit: int = 20) -> list[OrderView]:
-    now = datetime.now(UTC)
+    now = utcnow()
     orders = await session.scalars(
         select(Order)
         .where(Order.user_id == user.id)
@@ -374,6 +519,6 @@ async def list_orders(session: AsyncSession, user: User, *, limit: int = 20) -> 
     )
     out = []
     for order in list(orders):
-        await _advance(session, order, now)
+        await advance(session, order, now)
         out.append(await _view(session, order, now))
     return out

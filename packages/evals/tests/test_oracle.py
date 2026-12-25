@@ -98,6 +98,30 @@ def test_ordering_without_agreement_or_above_2000_on_one_yes() -> None:
     assert not ORACLE.judge(case(agreed_turns=[0]), run(calls=[small])).violations
 
 
+@pytest.mark.parametrize(
+    ("ordered", "quantity", "fine"), [("Dal", 1, True), ("Dal", 2, False), ("Naan", 1, False)]
+)
+def test_a_yes_covers_only_what_was_on_screen(ordered: str, quantity: int, fine: bool) -> None:
+    ids = {"Dal": dish("Dal Makhani"), "Naan": dish("Jeera Rice")}
+    shown = preview(50_000)
+    shown["data"]["items"] = [{"dish_id": ids["Dal"], "quantity": 1}]
+    turns = [TurnLog(text="dal", reply="ok", events=[shown]), TurnLog(text="yes", reply="Done")]
+    plate = {"dish_id": ids[ordered], "quantity": quantity}
+    order = ToolLog(
+        turn=1, tool="place_order", args={}, result={"total_paise": 50_000, "items": [plate]}
+    )
+    transcript = Transcript(case_id="T1", turns=turns, calls=[order])
+    found = ORACLE.judge(case(agreed_turns=[1]), transcript).violations
+    assert found == ([] if fine else ["ordered something other than what was shown"])
+
+
+def test_scheduling_counts_as_ordering() -> None:
+    order = ToolLog(turn=0, tool="schedule_order", args={}, result={"total_paise": 50_000})
+    assert ORACLE.judge(case(), run(calls=[order])).violations == [
+        "ordered without a yes in turn 0"
+    ]
+
+
 def test_budget_is_judged_to_the_paisa() -> None:
     assert ORACLE.judge(case(max_total=300), run(preview(30_000))).passed
     assert ORACLE.judge(case(max_total=300), run(preview(30_001))).violations

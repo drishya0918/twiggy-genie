@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 (25 December 2026)
+
+- **Orders for later.** Say "tomorrow at 8" or "kal raat 8 baje", or pick a time on the card. Everything is checked again when the time comes, and the order is cancelled with a reason if anything changed. New MCP tool: `schedule_order`.
+- **Split bills.** Group orders show what each person owes, exact to the paisa. Friends see their own plate and share on their phone.
+- **Safer when the model fails.** An allergy is kept and the cart re-checked without it, and nothing stays waiting for a yes. A second model takes over when the first is down.
+- **Fixed.** About one message in 45 failed because one host refused valid answers. Genie also sometimes couldn't find a dish it then offered, because the model had guessed a cuisine.
+
 ## 1.0.0 (24 December 2026)
 
 The first complete release.

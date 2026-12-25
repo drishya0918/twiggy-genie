@@ -37,6 +37,7 @@ from twiggy_api.db.models import Diet, OrderStatus, VegType  # noqa: E402
 from twiggy_api.genie_api.ledger import Meter  # noqa: E402
 from twiggy_api.genie_api.router import frame  # noqa: E402
 from twiggy_api.groups.planner import Member, Option, Place, plan  # noqa: E402
+from twiggy_api.groups.shares import Claim, split_bill  # noqa: E402
 from twiggy_api.orders.state import TRANSITIONS, due_transitions  # noqa: E402
 from twiggy_api.policy.kernel import DishFacts  # noqa: E402
 from twiggy_api.policy.ontology import dish_allergens  # noqa: E402
@@ -49,6 +50,13 @@ SPEED = float(os.environ.get("SIM_SPEED", "20"))
 
 class FullShop(Shop):
     """Fills in the fields the UI reads that the agent itself doesn't need."""
+
+    def shares(self) -> list[dict[str, Any]]:
+        return next((shares_of(p) for p in people.values() if p.shop is self), [])
+
+    def close_group(self) -> None:
+        for code in [code for code, (host, *_) in groups.items() if host.shop is self]:
+            del groups[code]
 
     def view_cart(self) -> dict[str, Any]:
         cart = super().view_cart()
@@ -75,15 +83,19 @@ class FullShop(Shop):
         return preview | {
             "eta": {"p50_minutes": p50, "p90_minutes": round(p50 * 1.35)},
             "restaurant_id": rid,
+            "shares": self.shares(),
             "restaurant_name": self.places[rid]["name"],
             "deliver_to": {"line": f"{self.city} city centre", "city": self.city},
         }
 
     def place_order(self, confirmation_id: str, step_up_ack: str | None = None) -> dict[str, Any]:
+        shares = self.shares()
         order = super().place_order(confirmation_id, step_up_ack)
+        self.close_group()
         now = datetime.now(UTC)
         order |= {
             "placed_at": now,
+            "shares": shares,
             "eta_p50_minutes": 30,
             "eta_p90_minutes": 42,
             "deliver_to": f"{self.city} city centre",
@@ -92,8 +104,17 @@ class FullShop(Shop):
         }
         return self._now(order)
 
+    def schedule_order(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
+        order = super().schedule_order(*args, **kwargs)
+        order["placed_at"] = datetime.fromisoformat(order["scheduled_for"])
+        order["timeline"][0]["status"] = "SCHEDULED"
+        return self._now(order)
+
     def _now(self, order: dict[str, Any]) -> dict[str, Any]:
         now = datetime.now(UTC)
+        if order["status"] == "SCHEDULED" and now >= order["placed_at"]:
+            order["status"] = "PLACED"
+            order["timeline"].append({"status": "PLACED", "at": order["placed_at"], "note": None})
         for status, at in due_transitions(
             OrderStatus(order["status"]),
             placed_at=order["placed_at"],
@@ -103,7 +124,7 @@ class FullShop(Shop):
         ):
             order["status"] = status.value
             order["timeline"].append({"status": status.value, "at": at, "note": None})
-        elapsed = (now - order["placed_at"]).total_seconds() / 60 * SPEED
+        elapsed = max(0.0, (now - order["placed_at"]).total_seconds()) / 60 * SPEED
         order["minutes_remaining_p50"] = max(0, round(30 - elapsed))
         order["minutes_remaining_p90"] = max(0, round(42 - elapsed))
         moves = TRANSITIONS[OrderStatus(order["status"])]
@@ -203,11 +224,11 @@ async def suggestions(request: Request) -> dict[str, Any]:
     return {"part_of_day": part, "weather": None, "headline": "Good right now", "chips": chips}
 
 
-groups: dict[str, tuple[Person, list[dict[str, Any]]]] = {}
+groups: dict[str, tuple[Person, list[dict[str, Any]], dict[str, str]]] = {}
 
 
 def group_of(person: Person) -> str | None:
-    return next((code for code, (host, _) in groups.items() if host is person), None)
+    return next((code for code, (host, *_) in groups.items() if host is person), None)
 
 
 def show_group(person: Person) -> dict[str, Any] | None:
@@ -228,7 +249,7 @@ def show_group(person: Person) -> dict[str, Any] | None:
 async def start_group(request: Request) -> dict[str, Any] | None:
     person = who(request)
     if group_of(person) is None:
-        groups[secrets.token_urlsafe(10)] = (person, [])
+        groups[secrets.token_urlsafe(10)] = (person, [], {})
     return show_group(person)
 
 
@@ -252,8 +273,33 @@ async def join_group(request: Request, code: str) -> Any:
     members = groups[code][1]
     if request.method == "GET":
         return {"host": "A friend", "names": [m["name"] for m in members]}
-    members.append({"id": secrets.token_hex(4), **await request.json()})
-    return None
+    member = {"id": secrets.token_hex(4), **await request.json()}
+    members.append(member)
+    return {"member_id": member["id"]}
+
+
+def shares_of(person: Person) -> list[dict[str, Any]]:
+    code = group_of(person)
+    if code is None or "dish_id" not in groups[code][2]:
+        return []
+    shop, cart = person.shop, person.shop.view_cart()
+    claims = [Claim("You", groups[code][2]["dish_id"])]
+    claims += [Claim(m["name"], m.get("dish_id")) for m in groups[code][1]]
+    lines = [(d, q, shop.dishes[d]["price"]) for d, q in shop.cart.items()]
+    return [
+        {"name": s.name, "total_paise": s.total_paise,
+         "dish": shop.dishes[s.dish_id]["name"] if s.dish_id else None}
+        for s in split_bill(claims, lines, cart["pricing"]["total_paise"])
+    ]  # fmt: skip
+
+
+@app.get("/api/groups/join/{code}/share/{member_id}")
+async def my_share(code: str, member_id: str) -> dict[str, Any]:
+    host, members, _ = groups[code]
+    shares = shares_of(host)
+    place = next(i for i, m in enumerate(members, 1) if m["id"] == member_id)
+    name = (host.shop.view_cart()["restaurant"] or {}).get("name")
+    return {"restaurant": name, **shares[place]} if shares else {"dish": None}
 
 
 @app.post("/api/groups/mine/plan")
@@ -274,6 +320,9 @@ async def plan_group(request: Request) -> Any:
     shop.cart = {}
     for choice in found.picks:
         shop.add_to_cart(choice.dish_id)
+    groups[code][2]["dish_id"] = found.picks[0].dish_id
+    for member, choice in zip(groups[code][1], found.picks[1:], strict=True):
+        member["dish_id"] = choice.dish_id
     return found
 
 
@@ -333,6 +382,10 @@ async def conversation(request: Request) -> dict[str, Any]:
     return {"messages": [m.model_dump() for m in person.state.messages]}
 
 
+def parse_time(raw: str | None) -> Any:
+    return raw if raw in (None, "now") else datetime.fromisoformat(str(raw))
+
+
 @app.post("/api/genie/chat")
 async def chat(request: Request) -> StreamingResponse:
     person = who(request)
@@ -346,7 +399,12 @@ async def chat(request: Request) -> StreamingResponse:
     async def stream() -> AsyncIterator[str]:
         deps = Deps(llm, person.shop, Quarantine(llm))
         async for event in run_turn(
-            deps, person.state, text, confirm=body.get("confirm"), review=body.get("review", False)
+            deps,
+            person.state,
+            text,
+            confirm=body.get("confirm"),
+            review=body.get("review", False),
+            place_at=parse_time(body.get("place_at")),
         ):
             event.data = jsonable_encoder(event.data)
             yield frame(meter.observe(event))

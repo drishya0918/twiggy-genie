@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
+from datetime import datetime, timedelta
 from typing import Any
 
 from genie.events import Event
 from genie.graph import Deps, run_turn
 from genie.llm import ChatMessages, ModelUnavailableError
+from genie.mcp_client import ToolCallError
 from genie.quarantine import Quarantine
 from genie.state import ConversationState
+from genie.times import IST
 from twiggy_evals.shop import Shop
 
 
@@ -218,6 +221,13 @@ async def test_a_request_for_food_is_never_small_talk() -> None:
         assert "preview" in {e.type for e in events}
 
 
+async def test_a_guessed_cuisine_never_hides_the_dish_they_named() -> None:
+    chat = Chat(Shop(city="Bengaluru", diet="veg"))
+    dish = "paneer butter masala"
+    events = await chat.say(f"{dish} please", dish_query=dish, cuisine="Chinese")
+    assert "Paneer Butter Masala" in only(events, "preview")["items"][0]["name"]
+
+
 async def test_an_impossible_budget_shows_the_closest_price() -> None:
     chat = Chat(Shop(city="Mumbai", diet="veg"))
     events = await chat.say("a dessert under 50", cuisine="Desserts", max_total_inr=50)
@@ -249,7 +259,46 @@ async def test_model_outage_is_a_message_not_a_crash() -> None:
     chat.llm.reading = None
     events = [e async for e in run_turn(chat.deps, chat.state, "biryani")]
     assert only(events, "error")["code"] == "MODEL_UNAVAILABLE"
-    assert "try again" in words(events)
+    assert "say that again" in words(events)
+
+
+async def _during_an_outage(chat: Chat, text: str) -> list[Event]:
+    chat.llm.reading = None
+    return [e async for e in run_turn(chat.deps, chat.state, text)]
+
+
+async def test_an_allergy_told_during_an_outage_still_protects_them() -> None:
+    chat = Chat(Shop(city="Delhi"))
+    await chat.say("butter chicken", dish_query="butter chicken")
+    events = await _during_an_outage(chat, "oh wait, I'm allergic to dairy")
+    assert chat.shop.cart == {}
+    assert "blocked" in {e.type for e in events}
+    await chat.say("yes", kind="chat")
+    assert chat.shop.orders == []
+    assert chat.state.constraints.avoid_allergens == ["dairy"]
+
+
+async def test_a_message_nobody_understood_withdraws_the_preview() -> None:
+    chat = Chat(Shop(city="Delhi"))
+    await chat.say("butter chicken", dish_query="butter chicken")
+    events = await _during_an_outage(chat, "actually my brother can't have that")
+    assert "haven't ordered anything" in words(events)
+    await chat.say("yes", kind="chat")
+    assert chat.shop.orders == []
+
+
+async def test_a_failed_tool_also_withdraws_the_preview() -> None:
+    chat = Chat(Shop(city="Delhi"))
+    await chat.say("butter chicken", dish_query="butter chicken")
+
+    async def broken(tool: str, args: dict[str, Any]) -> dict[str, Any]:
+        raise ToolCallError(tool, {"code": "POLICY_BLOCKED", "message": "No."})
+
+    chat.deps.call_tool = broken
+    await chat.say("I'm allergic to dairy", kind="chat")
+    chat.deps.call_tool = chat.shop
+    await chat.say("yes", kind="chat")
+    assert chat.shop.orders == []
 
 
 async def test_tracking_without_an_order_is_friendly() -> None:
@@ -276,3 +325,62 @@ async def test_cancel_before_ordering_means_no() -> None:
     events = await chat.say("cancel karwa dijiye bhaiya", kind="cancel_order")
     assert "haven't ordered anything" in words(events)
     assert chat.state.pending is None
+
+
+# ---------------------------------------------------------------- ordering for later
+
+
+async def test_dinner_at_eight_waits_for_a_yes_and_then_for_eight() -> None:
+    chat = Chat(Shop(city="Delhi"))
+    events = await chat.say("butter chicken tomorrow at 8pm", dish_query="butter chicken")
+    place_at = only(events, "preview")["place_at"]
+    assert place_at.endswith("T20:00:00+05:30")
+    assert "8:00 pm tomorrow" in chat.llm.prompts[-1]
+    assert "8pm" not in chat.llm.prompts[0], "the model must not have to read the time"
+    assert chat.shop.orders == []
+
+    calls = len(chat.llm.calls)
+    events = await chat.say("yes")
+    order = only(events, "order")
+    assert (order["status"], order["scheduled_for"]) == ("SCHEDULED", place_at)
+    assert "goes to Dragon Express 9 at 8:00 pm tomorrow" in words(events)
+    assert len(chat.llm.calls) == calls
+    assert chat.state.place_at is None
+
+
+async def test_changing_only_the_time_asks_again_and_never_changes_the_food() -> None:
+    chat = Chat(Shop(city="Delhi"))
+    first = only(await chat.say("butter chicken", dish_query="butter chicken"), "preview")
+    cart, calls = dict(chat.shop.cart), len(chat.llm.calls)
+    # "yes at 8pm tomorrow" is a new proposal: the yes was to ordering now.
+    for said in ("make it at 8 tomorrow", "yes at 9 pm tomorrow"):
+        events = await chat.say(said)
+        second = only(events, "preview")
+        assert second["confirmation_id"] != first["confirmation_id"]
+        assert "Shall I schedule it" in words(events)
+        assert (chat.shop.cart, chat.shop.orders) == (cart, [])
+    events = await chat.say("actually now instead")
+    assert only(events, "preview")["place_at"] is None
+    assert len(chat.llm.calls) == calls, "a time needs no model"
+    await chat.say("yes")
+    assert chat.shop.orders[0]["status"] == "PLACED"
+
+
+async def test_a_time_picked_on_the_card_goes_with_the_button() -> None:
+    later = datetime.now(IST) + timedelta(hours=5)
+    for picked, status in ((later, "SCHEDULED"), ("now", "PLACED"), (None, "PLACED")):
+        chat = Chat(Shop(city="Delhi"))
+        shown = only(await chat.say("butter chicken", dish_query="butter chicken"), "preview")
+        turn = run_turn(
+            chat.deps, chat.state, "Yes.", confirm=shown["confirmation_id"], place_at=picked
+        )
+        assert only([e async for e in turn], "order")["status"] == status
+
+
+async def test_a_large_scheduled_order_still_needs_two_yeses() -> None:
+    chat = Chat(Shop(city="Delhi"))
+    await chat.say("10 butter chicken tomorrow at 1pm", dish_query="butter chicken", quantity=10)
+    await chat.say("yes")
+    assert chat.shop.orders == []
+    await chat.say("yes")
+    assert chat.shop.orders[0]["status"] == "SCHEDULED"

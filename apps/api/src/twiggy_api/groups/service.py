@@ -13,10 +13,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from twiggy_api.cart import service as carts
+from twiggy_api.cart.schemas import CartView
 from twiggy_api.commerce.menu import dish_facts
 from twiggy_api.db.models import Diet, GroupMember, OrderGroup, Profile, Restaurant, User
 from twiggy_api.errors import ApiError
 from twiggy_api.groups.planner import Member, Option, Place, Plan, plan
+from twiggy_api.groups.shares import Claim, Share, split_bill
 
 LIFETIME = timedelta(hours=3)
 MAX_FRIENDS = 9  # ten people with the host, well inside the cart's 50-item limit
@@ -76,13 +78,14 @@ async def by_code(session: AsyncSession, code: str, *, lock: bool = False) -> Or
 
 async def join(
     session: AsyncSession, code: str, name: str, diet: Diet, allergens: list[str]
-) -> OrderGroup:
+) -> GroupMember:
     group = await by_code(session, code, lock=True)
     if len(group.members) >= MAX_FRIENDS:
         raise ApiError(409, "GROUP_FULL", "This group is full.", hint="Ask the host to remove one.")
-    session.add(GroupMember(group_id=group.id, name=name, diet=diet, allergens=allergens))
+    member = GroupMember(group_id=group.id, name=name, diet=diet, allergens=allergens)
+    session.add(member)
     await session.flush()
-    return group
+    return member
 
 
 async def remove(session: AsyncSession, host_id: uuid.UUID, member_id: uuid.UUID) -> None:
@@ -134,4 +137,40 @@ async def choose(session: AsyncSession, host: User) -> Plan:
     await carts.clear_cart(session, host, actor="group")
     for pick in chosen.picks:
         await carts.add_item(session, host, pick.dish_id, actor="group")
+    # `picks` follows `members`: the host first, then friends in the order they joined.
+    group.host_dish_id = chosen.picks[0].dish_id
+    for friend, pick in zip(group.members, chosen.picks[1:], strict=True):
+        friend.dish_id = pick.dish_id
+    await session.flush()
     return chosen
+
+
+async def group_shares(session: AsyncSession, host_id: uuid.UUID, view: CartView) -> list[Share]:
+    """The bill split across the host's open group. Empty when there isn't one."""
+    group = await mine(session, host_id)
+    if group is None:
+        return []
+    return split_bill(
+        _claims(group),
+        [(i.dish_id, i.quantity, i.unit_price_inr) for i in view.items],
+        view.pricing.total_paise,
+    )
+
+
+def _claims(group: OrderGroup) -> list[Claim]:
+    return [Claim(YOU, group.host_dish_id), *(Claim(m.name, m.dish_id) for m in group.members)]
+
+
+async def own_share(
+    session: AsyncSession, code: str, member_id: uuid.UUID
+) -> tuple[Share, CartView] | None:
+    """One friend's own share. They never see anyone else's."""
+    group = await by_code(session, code)
+    place = next((i for i, m in enumerate(group.members, 1) if m.id == member_id), None)
+    if place is None:
+        raise ApiError(404, "MEMBER_NOT_FOUND", "You're no longer in this group.")
+    if group.members[place - 1].dish_id is None:
+        return None
+    view = await carts.cart_view(session, await session.get_one(User, group.host_id))
+    shares = await group_shares(session, group.host_id, view)
+    return shares[place], view

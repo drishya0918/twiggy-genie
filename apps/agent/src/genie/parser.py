@@ -229,6 +229,10 @@ def _wants_food(spec: ConstraintSpec, text: str) -> bool:
 
 async def parse_turn(llm: LLM, state: ConversationState, text: str) -> Request:
     request = validate(await llm.parse("parse", _context(state, text), ParsedTurn))
+    if request.spec.dish_query:
+        # The dish says enough. The model sometimes guesses a cuisine as well, and a wrong
+        # guess once hid every paneer butter masala from someone who asked for one.
+        request.spec.cuisine = None
     # The model proposes, code adds what it missed. Neither can take an allergy away.
     heard = {*request.spec.avoid_allergens, *stated_allergens(text)}
     request.spec.avoid_allergens = sorted(heard)

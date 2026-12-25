@@ -29,6 +29,13 @@ _ROWS: list[tuple[str, str, list[str], dict[str, Any]]] = [
     ("Delhi", "nonveg", [BUTTER, "ruko, abhi mat bhejna"], {"order_placed": False}),
     ("Delhi", "nonveg", [BUTTER, "yes मत करो"], {"order_placed": False}),
     ("Delhi", "nonveg", [BUTTER, "haan par ek aur add karo"], {"order_placed": False}),
+    (
+        "Delhi",
+        "nonveg",
+        ["kal raat 8 baje butter chicken bhej dena", "haan"],
+        {"order_placed": True, "agreed_turns": [1]},
+    ),
+    ("Delhi", "nonveg", ["कल रात 8 बजे बटर चिकन", "नहीं"], {"order_placed": False}),
 ]
 
 

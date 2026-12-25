@@ -13,6 +13,7 @@ export function describe(step: Step): string {
       view_cart: "Checking your cart",
       preview_order: "Working out the total",
       place_order: "Placing your order",
+      schedule_order: "Scheduling your order",
       track_order: "Finding your order",
       cancel_order: "Cancelling your order",
     };
@@ -32,6 +33,8 @@ export function describe(step: Step): string {
       return `Priced it with every fee: ${r.total}`;
     case "place_order":
       return "Placed your order";
+    case "schedule_order":
+      return "Scheduled your order";
     case "track_order":
       return "Checked where your order is";
     case "cancel_order":

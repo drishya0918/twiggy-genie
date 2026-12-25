@@ -14,4 +14,4 @@ Numbers refer to commits in the build plan.
 | 3 | #1–11 LangGraph state, ask-vs-act, CP-SAT, gate, quarantine, firewall, prompt · #14–18 web shell, chat, trace, cart, confirmation card (design system) · #23 blocked-item explanations · #26 deploy | #12 SSE event stream · #13 cost/latency ledger · #19–20 tracking push and timeline · #21–22 preference memory, "the usual" · #24 recorded-fixture tests · #25 bounded retries |
 | 4 | #2 oracle · #6 red-team generator · #9 top-failure fix · #11 Hinglish · #13 group orders · #19 ARCHITECTURE.md · #25 release | #1 intent loader · #3–5 runner, report, bootstrap CIs · #7 two-model compare · #8 eval CI · #10 results docs · #12 voice · #14 weather · #15 perf · #16 security headers, gitleaks · #17 OTel · #18 coverage · #20–24 docs, demo accounts, uptime, Playwright |
 
-Day 5 is decided after the Day 4 exit check.
+Day 5 was cut down on purpose. Claude built split bills and scheduled orders. Taste training was dropped because the dataset has no orders to learn from, and ordering from a photo because a photo can't show allergens.
