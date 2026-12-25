@@ -6,6 +6,7 @@ import { type Order, type OrderStatus, rupees } from "@/lib/genie";
 import { isActive } from "@/lib/use-order";
 import { Notice } from "./notice";
 import { Plate } from "./plate";
+import { Split } from "./split";
 import { StatusIcon } from "./status-icon";
 
 const JOURNEY: OrderStatus[] = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
@@ -116,6 +117,7 @@ export function OrderCard({ order, onOrder }: { order: Order; onOrder: (order: O
         ))}
         <li className="mt-1 text-cloud">{rupees(order.total_paise)}</li>
       </ul>
+      <Split shares={order.shares ?? []} />
       {error && (
         <div className="mt-4">
           <Notice title={error.message} detail={error.hint} />

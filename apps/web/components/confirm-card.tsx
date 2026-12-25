@@ -3,6 +3,7 @@
 import { Clock, MapPin, ShieldAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { type Preview, rupees } from "@/lib/genie";
+import { Split } from "./split";
 
 const clock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
@@ -71,6 +72,7 @@ export function ConfirmCard({
           </dd>
         </div>
       </dl>
+      <Split shares={preview.shares ?? []} />
       {preview.step_up_required && (
         <div className="mt-4 flex gap-3 rounded-2xl bg-turmeric/12 px-4 py-3 text-[0.95rem]">
           <ShieldAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-turmeric" />

@@ -25,6 +25,7 @@ export type Cart = {
   over_budget: boolean;
   blocked_items: string[];
 };
+export type Share = { name: string; dish: string | null; total_paise: number };
 export type Preview = {
   confirmation_id: string;
   expires_at: string;
@@ -35,6 +36,7 @@ export type Preview = {
   eta: { p50_minutes: number; p90_minutes: number };
   step_up_required: boolean;
   step_up_reasons: { code: string; message: string }[];
+  shares?: Share[];
 };
 export type OrderStatus =
   "PLACED" | "ACCEPTED" | "PREPARING" | "OUT_FOR_DELIVERY" | "DELIVERED" | "CANCELLED";
@@ -49,6 +51,7 @@ export type Order = {
   minutes_remaining_p90: number;
   can_cancel: boolean;
   timeline: { status: OrderStatus; at: string }[];
+  shares?: Share[];
 };
 export type Option = {
   dish_id: string;

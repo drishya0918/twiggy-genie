@@ -17,8 +17,15 @@ export const removeMember = (id: string) =>
 export const planGroup = () => api<Plan>("/api/groups/mine/plan", { method: "POST" });
 export const getInvite = (code: string) =>
   api<Invite>(`/api/groups/join/${encodeURIComponent(code)}`);
+export type MyShare = {
+  restaurant: string | null;
+  dish: string | null;
+  total_paise: number | null;
+};
+export const getMyShare = (code: string, member: string) =>
+  api<MyShare>(`/api/groups/join/${encodeURIComponent(code)}/share/${member}`);
 export const joinGroup = (code: string, me: { name: string; diet: Diet; allergens: string[] }) =>
-  api<void>(`/api/groups/join/${encodeURIComponent(code)}`, {
+  api<{ member_id: string }>(`/api/groups/join/${encodeURIComponent(code)}`, {
     method: "POST",
     body: JSON.stringify(me),
   });
