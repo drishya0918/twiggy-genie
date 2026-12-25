@@ -10,7 +10,7 @@ import time
 from collections.abc import AsyncIterator, Callable
 from typing import Any, Protocol
 
-from openai import AsyncOpenAI, OpenAIError
+from openai import AsyncOpenAI, BadRequestError, OpenAIError
 from opentelemetry import trace
 from pydantic import BaseModel
 
@@ -56,9 +56,13 @@ class OpenAICompatible:
         self._model = model
         self._on_usage = on_usage
         self._extra: dict[str, Any] = {"reasoning": {"effort": "low"}}
-        if backup and "openrouter.ai" in str(client.base_url):
-            # OpenRouter moves on to the next model by itself when one is down or limited.
-            self._extra["models"] = [model, backup]
+        if "openrouter.ai" in str(client.base_url):
+            # Groq checks our form against its own schema rules and refused more than half of
+            # the answers. The other hosts refused none of 173.
+            self._extra["provider"] = {"ignore": ["groq"]}
+            if backup:
+                # OpenRouter moves on to this model by itself when the first one is down.
+                self._extra["models"] = [model, backup]
 
     def _span(self, purpose: str) -> trace.Span:
         # A detached span can safely outlive a stream yield. Never record SDK exceptions.
@@ -111,7 +115,10 @@ class OpenAICompatible:
             # About one answer in a hundred is cut off or malformed. Asking again fixes it.
             # (Connection errors are already retried by the SDK.)
             for _ in range(2):
-                done = await self._client.chat.completions.create(**request)
+                try:
+                    done = await self._client.chat.completions.create(**request)
+                except BadRequestError:  # a host refused the model's answer, not our question
+                    continue
                 self._report(purpose, done.usage, started, span)
                 if (parsed := _json_object(done)) is not None:
                     return parsed
