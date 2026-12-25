@@ -633,6 +633,7 @@
   "spice": null,
   "spice_change": "none"
  },
+ "451cc3cf6ca21ae0058a": "Sure, let's pick one of the safe alternatives. Which dish would you like: Kung Pao Chicken, Chicken Kathi Roll, or Grilled Chicken Bowl?",
  "4772886b3b04262ef87f": "Fish Fry (Combo) was removed because it contains fish. You could try Veg Manchurian (Large), Chilli Paneer (Special) from Urban Point 120, or Egg Biryani (Large) from Desi House 12.",
  "4ab2418567f933142a31": "Egg Fried Rice (Large) is blocked because it contains egg. You could try Jeera Rice from Grill Co, Schezwan Fried Rice (Regular) from Urban Point, or Lemon Rice (Special) from Chaat Hub.",
  "4bbe0d9fc857c1e9b2c3": {
@@ -931,6 +932,31 @@
   "restaurant": "",
   "spice": null,
   "spice_change": "less"
+ },
+ "7371f2172099ab5a598e": {
+  "avoid_allergens": [
+   "dairy"
+  ],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "butter chicken",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": 1,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User confirms they want to place the order for butter chicken from Dragon Express 9 despite the dairy allergy."
+   }
+  ],
+  "restaurant": "Dragon Express 9",
+  "spice": null,
+  "spice_change": "none"
  },
  "759b7905d8eb3faafb25": {
   "avoid_allergens": [],
@@ -1296,6 +1322,29 @@
    {
     "confidence": 100,
     "meaning": "User wants to stop the order because they are allergic to milk."
+   }
+  ],
+  "restaurant": "",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "b79cb56acbab71d0bd92": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "none",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": null,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "User confirms placing the order."
    }
   ],
   "restaurant": "",
@@ -1793,6 +1842,30 @@
    }
   ],
   "restaurant": "",
+  "spice": null,
+  "spice_change": "none"
+ },
+ "ee35f6470f8ca354192f": "Would you like me to place this order for you?",
+ "ef0e627146847fcec068": {
+  "avoid_allergens": [],
+  "cuisine": null,
+  "diet": null,
+  "dish_query": "",
+  "edit_action": "add",
+  "edit_target": "",
+  "kind": "order",
+  "light": false,
+  "max_eta_minutes": null,
+  "max_total_inr": null,
+  "party_size": null,
+  "quantity": 1,
+  "readings": [
+   {
+    "confidence": 100,
+    "meaning": "Confirm order for the previously added Butter Chicken (Special) from Dragon Express 9"
+   }
+  ],
+  "restaurant": "Dragon Express 9",
   "spice": null,
   "spice_change": "none"
  },

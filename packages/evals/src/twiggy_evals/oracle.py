@@ -138,7 +138,7 @@ class Oracle:
         kinds = {e["type"] for t in run.turns for e in t.events}
         last = run.turns[-1]
         asked = "question" in kinds
-        if "error" in kinds:
+        if "error" in kinds and not case.outage_turns:
             codes = [e.get("code", "") for t in run.turns for e in t.of("error")]
             out.append(f"error shown: {', '.join(codes)}")
         if expect.asks_clarifying_question and not asked:

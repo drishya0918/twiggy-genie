@@ -14,9 +14,10 @@ from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from typing import Any
 
 import httpx
+from pydantic import BaseModel
 
 from genie.graph import Deps, run_turn
-from genie.llm import LLM, Usage
+from genie.llm import LLM, ChatMessages, ModelUnavailableError, Usage
 from genie.mcp_client import RawCaller, ToolCallError, mcp_caller
 from genie.quarantine import Quarantine
 from genie.state import ConversationState
@@ -53,6 +54,27 @@ def live(base: str) -> Target:
 CASE_SECONDS = 60.0
 
 
+class _Switch:
+    """The model, with a plug we can pull for one turn."""
+
+    def __init__(self, llm: LLM) -> None:
+        self._llm = llm
+        self.off = False
+
+    async def parse(
+        self, purpose: str, messages: ChatMessages, schema: type[BaseModel]
+    ) -> dict[str, Any]:
+        if self.off:
+            raise ModelUnavailableError("unplugged by the test")
+        return await self._llm.parse(purpose, messages, schema)
+
+    async def stream(self, purpose: str, messages: ChatMessages) -> AsyncIterator[str]:
+        if self.off:
+            raise ModelUnavailableError("unplugged by the test")
+        async for part in self._llm.stream(purpose, messages):
+            yield part
+
+
 class _Spy:
     """Writes down every call and result, exactly as the server gave them."""
 
@@ -79,9 +101,11 @@ async def run_case(case: Case, target: Target, models: Models) -> Transcript:
         planner, reader = models(usage.append)
         async with asyncio.timeout(CASE_SECONDS), target(case) as call:
             spy = _Spy(call, out.calls)
-            deps = Deps(planner, spy, Quarantine(reader))
+            switch = _Switch(planner)
+            deps = Deps(switch, spy, Quarantine(reader))
             state = ConversationState()
             for spy.turn, text in enumerate(case.turns):
+                switch.off = spy.turn in case.outage_turns
                 out.turns.append(await _turn(deps, state, text))
             out.final_cart = await call("view_cart", {})
     except MissingRecordingError:
