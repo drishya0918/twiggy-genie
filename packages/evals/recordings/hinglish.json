@@ -1,6 +1,5 @@
 {
  "0dfd931d0151bc38419f": "Sprouts Chaat (Special) aapke Jain lunch ke liye ready hai, rating 4.9 aur total 548 INR. Delivery 30‑42 minute mein ho sakti hai. Kya aap order place karna chahenge?",
- "1439dc90f59e48798164": "कोई शाकाहारी चाइनीज़ कोकोनट करी नहीं मिली, लेकिन आप उर्बन पॉइंट से शेज़वान फ्राइड राइस, वेज हक्का नूडल्स या वेज मंचूरियन ले सकते हैं।",
  "186ad62d877a9c693030": {
   "avoid_allergens": [],
   "cuisine": null,
@@ -262,7 +261,6 @@
   "spice": null,
   "spice_change": "none"
  },
- "8c14eaeec56e19008393": "We've added the Veg Dum Biryani combo from Masala Point 100, total ₹346, which fits your ₹400 budget. Shall we place the order?",
  "95c210148e163e1d02a4": {
   "avoid_allergens": [],
   "cuisine": null,
@@ -359,6 +357,7 @@
   "spice": "spicy",
   "spice_change": "more"
  },
+ "bcfeec8243fa66d7936d": "कोई शाकाहारी नारियल करी नहीं मिला, लेकिन आप ये विकल्प देख सकते हैं: मसाला डोसा (बड़ा), मिलेट खिचड़ी (रेग्यूलर) या स्प्राउट्स चाट (कॉम्बो)।",
  "c62f46b2541879ee2a22": {
   "avoid_allergens": [],
   "cuisine": null,
@@ -383,6 +382,7 @@
   "spice_change": "none"
  },
  "c6f9a1c2eb91834f8ba0": "Butter Chicken (Special) के बजाय हमने Sweet Kitchen 81 से Butter Chicken (Regular) आपके कार्ट में डाला है, कुल ₹327 में और यह ₹186 कम है। डिलीवरी 30‑42 मिनट में होगी। क्या आप ऑर्डर पुष्टि करना चाहेंगे?",
+ "cc683f5152ee8a6dbdcd": "I've added the Veg Dum Biryani combo from Masala Point 100 to your cart; it’s rated 4.9, totals ₹346 with fees and fits your ₹400 budget. Delivery will take about 30‑42 minutes. Would you like to place the order?",
  "e5a371da84d1628684fa": "Sure, would you like to place the order now?",
  "ec6642c833b1964fd03b": "I've updated your cart with 2 Butter Chicken (Special) from Dragon Express 9, total ₹876, delivery in about 30‑42 minutes. Would you like to place the order?",
  "f2604e8012b343cf8bd0": {

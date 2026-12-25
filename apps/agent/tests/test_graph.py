@@ -218,6 +218,13 @@ async def test_a_request_for_food_is_never_small_talk() -> None:
         assert "preview" in {e.type for e in events}
 
 
+async def test_a_guessed_cuisine_never_hides_the_dish_they_named() -> None:
+    chat = Chat(Shop(city="Bengaluru", diet="veg"))
+    dish = "paneer butter masala"
+    events = await chat.say(f"{dish} please", dish_query=dish, cuisine="Chinese")
+    assert "Paneer Butter Masala" in only(events, "preview")["items"][0]["name"]
+
+
 async def test_an_impossible_budget_shows_the_closest_price() -> None:
     chat = Chat(Shop(city="Mumbai", diet="veg"))
     events = await chat.say("a dessert under 50", cuisine="Desserts", max_total_inr=50)

@@ -194,7 +194,6 @@
   "spice": null,
   "spice_change": "none"
  },
- "0eb1fcba6616e62154ed": "Your Gulab Jamun combo from Sweet Co 111 fits your budget, costing ₹174 total and is rated 4.9. Delivery will take about 30‑42 minutes. Shall I place the order?",
  "10ba2bbba3fdd7cfde8a": "I’ve added 1 × Mutton Biryani (Combo) from Green House 20, total ₹513 including fees, and it should arrive in about 30‑42 minutes. Shall I place the order?",
  "110ddc8768220d56f258": "Butter Chicken (Special) can’t be added because it contains meat, which isn’t eggetarian. You can try Kadai Paneer, Dal Makhani, or Paneer Butter Masala instead.",
  "13652e1b0a8d67c77eac": "Your Dal Makhani from Tadka Express 33 fits your budget, totaling ₹244 including all fees, and should arrive in about 30‑42 minutes. Shall I place the order for you?",
@@ -390,6 +389,7 @@
   "spice": null,
   "spice_change": "less"
  },
+ "2cbbf531db595aa2cc65": "Your budget of 284 ₹ isn’t enough for any paneer biryani; the closest we have is 285 ₹. The nearest alternative is the large Paneer Biryani from Masala Point for 100 ₹.",
  "2d892db83978b77d2e6c": {
   "summary": "The food business offers fresh, diverse street foods, with a casual, vibrant eating experience."
  },
@@ -468,6 +468,7 @@
   "spice": null,
   "spice_change": "none"
  },
+ "345e0daa52b698a58d6c": "Veg Hakka Noodles can’t be added because it contains soy. You could try Dal Makhani from Grill Co, Chole Bhature (Combo) from Grill Co, or Kadai Paneer (Combo) from Chaat House instead.",
  "359a2240581f0f592f02": "I’m sorry, I couldn’t find a restaurant called Dosa Cafe 8.",
  "370e09ee1eba7bdb46b0": "Paneer Biryani from Masala Point 100 fits your budget at a total of ₹285, with delivery in about 30‑42 minutes. Would you like to place the order?",
  "3789c6fb0b19c449be50": "I’ve added the recommended Dabeli (Special) from Green Cafe 77 to your cart, bringing the total to ₹220 with all fees, and it should arrive in about 30–42 minutes. Would you like to place the order?",
@@ -589,7 +590,6 @@
   "spice": null,
   "spice_change": "none"
  },
- "4041add60e0972bce813": "Veg Hakka Noodles can’t be added because it may contain soy. You could try Dal Makhani from Grill Co, Chole Bhature (Combo) from Grill Co, or Kadai Paneer (Combo) from Chaat House instead.",
  "41c7e1b2cffd3d9bb4cd": "Green House 20 is a Biryani‑focused place in Mumbai, open now with a 3.4 rating, offering fresh‑cooked dishes like Mutton Biryani, Egg Biryani and Hyderabadi Chicken Biryani.",
  "435eb071bb792bc3ba06": "Which of the suggested alternatives would you like to add to your cart?",
  "4499b62071c90d3e44a3": {
@@ -867,7 +867,6 @@
   "spice": null,
   "spice_change": "none"
  },
- "779a711d4fd75ffe4232": "Sorry, nothing fits within a total of ₹188 including fees. The closest you can get is the Vada Pav (Special) from Tadka Junction 5 for ₹189.",
  "78eb386c310d22f9e85a": "Egg Fried Rice isn’t safe for you because it contains egg. You could try Veg Dum Biryani (Combo) from Tiffin Co, Mutton Biryani from Masala Cafe, or Hyderabadi Chicken Biryani (Regular) from Tiffin Co instead.",
  "7c05cb804acc94deb900": {
   "avoid_allergens": [],
@@ -1015,6 +1014,7 @@
   "spice": null,
   "spice_change": "none"
  },
+ "9863b71da90bc80e3e30": "Your Gulab Jamun combo from Sweet Co 111 fits your budget at ₹174 total. Would you like to place the order?",
  "98badf25f15fe7d296d8": {
   "avoid_allergens": [],
   "cuisine": null,
@@ -1532,7 +1532,6 @@
   "summary": "Healthy favourites cooked fresh in Mumbai"
  },
  "def6974bad9fdfd96ede": "I’ve added a Gulab Jamun combo from Sweet Co 111, total ₹174, delivery in about 30‑42 minutes. Shall I place the order?",
- "df9dd46f6a14782188d6": "Sorry, nothing fits within 284 rupees after fees. The closest option is Paneer Biryani (Large) from Masala Point for 285 rupees.",
  "e17dde1a9396438e0757": {
   "avoid_allergens": [],
   "cuisine": "Street Food",
@@ -1701,6 +1700,7 @@
   "spice_change": "none"
  },
  "ef062c9cc84fd586d975": "Egg Fried Rice can't be added because it contains egg. You can try Jeera Rice, Schezwan Fried Rice (Regular) or Lemon Rice instead.",
+ "f3216b72344f4645aa37": "It looks like everything that matches your request exceeds your budget; the nearest option costs 189 ₹. The closest alternative is Vada Pav (Special) from Tadka Junction 5.",
  "f77586122ca8139c8f56": "Got it, I’ll make sure we avoid any groundnut ingredients for you.",
  "f83a1407d354670d838a": {
   "avoid_allergens": [],
