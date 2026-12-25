@@ -58,6 +58,10 @@ class PlaceOrderIn(BaseModel):
     step_up_ack: str | None = Field(default=None, max_length=32)
 
 
+class ScheduleOrderIn(PlaceOrderIn):
+    place_at: datetime
+
+
 class OrderEventOut(BaseModel):
     status: OrderStatus
     at: datetime
@@ -81,6 +85,7 @@ class OrderView(BaseModel):
     total_display: str
     deliver_to: str
     placed_at: datetime
+    scheduled_for: datetime | None = None
     eta_p50_minutes: int
     eta_p90_minutes: int
     minutes_remaining_p50: int

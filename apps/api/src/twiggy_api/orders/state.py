@@ -13,6 +13,7 @@ from twiggy_api.db.models import OrderStatus as S
 from twiggy_api.errors import ApiError
 
 TRANSITIONS: Final[dict[S, frozenset[S]]] = {
+    S.SCHEDULED: frozenset({S.PLACED, S.CANCELLED}),
     S.PLACED: frozenset({S.ACCEPTED, S.CANCELLED}),
     S.ACCEPTED: frozenset({S.PREPARING, S.CANCELLED}),
     S.PREPARING: frozenset({S.OUT_FOR_DELIVERY}),

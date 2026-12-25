@@ -7,7 +7,7 @@ from fastapi.responses import StreamingResponse
 
 from twiggy_api.auth.deps import CurrentUser, SessionDep
 from twiggy_api.orders import service
-from twiggy_api.orders.schemas import OrderPreview, OrderView, PlaceOrderIn
+from twiggy_api.orders.schemas import OrderPreview, OrderView, PlaceOrderIn, ScheduleOrderIn
 from twiggy_api.orders.stream import POLL_SECONDS, order_events, reader
 
 router = APIRouter(prefix="/api/orders", tags=["orders"])
@@ -22,6 +22,13 @@ async def preview(user: CurrentUser, session: SessionDep) -> OrderPreview:
 async def place(body: PlaceOrderIn, user: CurrentUser, session: SessionDep) -> OrderView:
     return await service.place_order(
         session, user, body.confirmation_id, step_up_ack=body.step_up_ack
+    )
+
+
+@router.post("/schedule", status_code=status.HTTP_201_CREATED)
+async def schedule(body: ScheduleOrderIn, user: CurrentUser, session: SessionDep) -> OrderView:
+    return await service.place_order(
+        session, user, body.confirmation_id, step_up_ack=body.step_up_ack, place_at=body.place_at
     )
 
 

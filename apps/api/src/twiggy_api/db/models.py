@@ -93,6 +93,7 @@ class CartStatus(enum.StrEnum):
 
 
 class OrderStatus(enum.StrEnum):
+    SCHEDULED = "SCHEDULED"  # agreed to, and waiting for its time
     PLACED = "PLACED"
     ACCEPTED = "ACCEPTED"
     PREPARING = "PREPARING"
@@ -527,6 +528,7 @@ class Order(Base):
     __table_args__ = (
         CheckConstraint("total_paise >= 0", name="total_non_negative"),
         Index("ix_orders_user_created", "user_id", "created_at"),
+        Index("ix_orders_scheduled_for", "scheduled_for"),
     )
 
     id: Mapped[uuid.UUID] = _uuid_pk()
@@ -547,6 +549,10 @@ class Order(Base):
     fees_paise: Mapped[int] = mapped_column(Integer, nullable=False)
     taxes_paise: Mapped[int] = mapped_column(Integer, nullable=False)
     total_paise: Mapped[int] = mapped_column(Integer, nullable=False)
+    # When a scheduled order goes to the restaurant. Null for one placed right away.
+    scheduled_for: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Allergens avoided when the person said yes, a group's included. Checked again at the time.
+    avoiding: Mapped[list[str] | None] = mapped_column(ARRAY(String(32)))
     delivery_line: Mapped[str] = mapped_column(Text, nullable=False)
     delivery_lat: Mapped[float] = mapped_column(Float, nullable=False)
     delivery_lng: Mapped[float] = mapped_column(Float, nullable=False)

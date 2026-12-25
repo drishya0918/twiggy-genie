@@ -17,6 +17,7 @@ from twiggy_api.orders import service
 from twiggy_api.orders.schemas import OrderView
 
 POLL_SECONDS = 2.0
+SCHEDULED_POLL_SECONDS = 10.0
 KEEP_ALIVE_EVERY = 5  # polls without news
 FINAL = (OrderStatus.DELIVERED, OrderStatus.CANCELLED)
 
@@ -44,5 +45,7 @@ async def order_events(first: OrderView, read: Read, *, wait: float) -> AsyncIte
                 yield ": keep-alive\n\n"
         if order.status in FINAL:
             return
-        await asyncio.sleep(wait)
+        # An order for tomorrow needs no close watching.
+        resting = order.status is OrderStatus.SCHEDULED
+        await asyncio.sleep(max(wait, SCHEDULED_POLL_SECONDS) if resting else wait)
         order = await read()
