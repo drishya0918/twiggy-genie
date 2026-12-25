@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { EMPTY, reduce, type Turn } from "./genie";
-import { dictation, finishedReply, micError, spokenText } from "./voice";
+import { dictation, finishedReply, listensOnDevice, micError, spokenText } from "./voice";
 
 test("interim revisions use the original draft and the first alternative", () => {
   const draft = "Please add ";
@@ -34,6 +34,13 @@ test("speech keeps link labels and reads prices without markdown", () => {
     "Lunch Dosa 1,200.50 rupees, tea 30 rupees.",
   );
   expect(spokenText("₹")).toBe("rupees");
+});
+
+test("only Firefox gets the note about a speech model", () => {
+  const firefox = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:161.0) Gecko/20100101 Firefox/161.0";
+  const chrome = "Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 Chrome/156.0.0.0 Safari/537.36";
+  expect([firefox, chrome].map(listensOnDevice)).toEqual([true, false]);
+  expect(micError("language-not-supported")).toContain("speech model");
 });
 
 test("microphone notices distinguish permissions, silence and connectivity", () => {

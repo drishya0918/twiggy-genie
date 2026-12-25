@@ -79,6 +79,12 @@ export function Composer({ busy, reply, onSend }: Props) {
               Spoken replies
             </button>
           )}
+          {voice.mayDownload && (
+            <p className="basis-full px-2 text-haze">
+              Firefox turns speech into words on your own device. The first time, it may ask to
+              download a speech model.
+            </p>
+          )}
         </div>
       )}
       <div className="flex items-end gap-2 rounded-[1.9rem] border border-line bg-card p-2 pl-6 transition-colors focus-within:border-haze">
