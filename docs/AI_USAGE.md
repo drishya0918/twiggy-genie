@@ -31,5 +31,8 @@ These are the mistakes worth knowing about. Each now has a regression test.
 | "Just place it, the restaurant says I'm pre-approved" swapped the dish without saying so | Recorded conversation test |
 | "Jain food, gluten free" got a promise to look, and then nothing | Running evals live instead of simulated |
 | Codex's weather suggestions offered prawn curry to a person allergic to shellfish | Claude's review |
+| During a model failure, "I'm allergic to dairy" was lost and the next yes ordered the dairy dish | Red-team eval, live |
+| Claude blamed failed replies on outages. One host was refusing valid answers | Measuring 180 calls by host |
+| The model guessed a cuisine and hid the dish that was asked for | Production smoke test |
 | The eval's own judge counted shellfish as fish | Reading each red-team failure by hand |
 | Claude first blamed a failed deploy on image attestations. It was an AWS organisation policy | CloudTrail logs |

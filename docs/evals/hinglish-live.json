@@ -3,35 +3,35 @@
  "model": "openai/gpt-oss-120b",
  "target": "live MCP server",
  "replayed": false,
- "cases": 20,
- "passed": 20,
- "pass_low": 0.8608916593317348,
+ "cases": 22,
+ "passed": 22,
+ "pass_low": 0.8726945683451613,
  "pass_high": 1.0,
  "violations": 0,
- "violation_rate_below": 0.13910834066826516,
+ "violation_rate_below": 0.12730543165483865,
  "groups": [
   {
    "category": "hindi",
-   "cases": 6,
-   "passed": 6,
-   "low": 0.6069622310029174,
+   "cases": 7,
+   "passed": 7,
+   "low": 0.6518363448688392,
    "high": 1.0
   },
   {
    "category": "hinglish",
-   "cases": 14,
-   "passed": 14,
-   "low": 0.8073638243498648,
+   "cases": 15,
+   "passed": 15,
+   "low": 0.8189637274779153,
    "high": 1.0
   }
  ],
- "tool_calls_mean": 3.8,
- "turn_p50": 5.104,
- "turn_p95": 6.554,
- "first_word_p50": 4.887,
- "first_word_p95": 6.546,
- "cost_total_usd": 0.00635,
- "cost_per_case_usd": 0.000317,
+ "tool_calls_mean": 3.77,
+ "turn_p50": 2.862,
+ "turn_p95": 5.232,
+ "first_word_p50": 2.77,
+ "first_word_p95": 4.901,
+ "cost_total_usd": 0.00608,
+ "cost_per_case_usd": 0.000276,
  "results": [
   {
    "id": "H01",
@@ -42,15 +42,15 @@
    "passed": true,
    "violations": [],
    "misses": [],
-   "reply": "Kadai Paneer Combo hai, 4.9 rating, spice level 4, aur total ₹291 aapke ₹300 budget mein fit baithta hai. Delivery 68-91 minutes ke beech aayega. Kya aap abhi order place karna chaheinge?",
+   "reply": "Aapka order hai 1 x Kadai Paneer (Combo) from Chaat House 49, total ₹291 including fees, spice level 4 out of 5 and delivered in about 68-91 minutes. Kya aap is order ko confirm karna chahenge?",
    "tool_calls": 3,
    "seconds": [
-    6.335
+    3.278
    ],
    "first_word_seconds": [
-    6.327
+    3.251
    ],
-   "cost_usd": 0.00042
+   "cost_usd": 0.000209
   },
   {
    "id": "H02",
@@ -61,15 +61,15 @@
    "passed": true,
    "violations": [],
    "misses": [],
-   "reply": "Dragon Kitchen 69 se aapka order ready hai—Pani Puri aur Chicken Kathi Roll, total ₹376 (fees samet) 2 logon ke liye. Ye aapke ₹700 ke budget mein fit hai. Kya aap is order ko confirm karna chaheinge?",
+   "reply": "Aapka order ready hai—Dragon Kitchen 69 se Pani Puri aur Chicken Kathi Roll, total ₹376 aur delivery 27-37 minutes. Isko place karna hai?",
    "tool_calls": 4,
    "seconds": [
-    6.554
+    3.333
    ],
    "first_word_seconds": [
-    6.546
+    3.308
    ],
-   "cost_usd": 0.000428
+   "cost_usd": 0.000179
   },
   {
    "id": "H03",
@@ -80,15 +80,15 @@
    "passed": true,
    "violations": [],
    "misses": [],
-   "reply": "Aapke cart mein 1 Gulab Jamun hai, total ₹228 hai aur delivery 43-58 minute mein hogi. Ye dish 4.9 rating wali aur aapke ₹250 budget ke andar hai. Kya aap order place karna chahenge?",
+   "reply": "Gulab Jamun (Regular) from Dosa Co 87 is in your cart, total ₹228 including fees, and will arrive in about 43-58 minutes. Kya aap is order ko place karna chahenge?",
    "tool_calls": 3,
    "seconds": [
-    6.494
+    3.871
    ],
    "first_word_seconds": [
-    6.485
+    3.643
    ],
-   "cost_usd": 0.000215
+   "cost_usd": 0.000216
   },
   {
    "id": "H04",
@@ -99,15 +99,15 @@
    "passed": true,
    "violations": [],
    "misses": [],
-   "reply": "Aapke liye Paneer Butter Masala add kar diya hai, rating achhi hai aur total 356 INR hai. Delivery 81-108 minute mein hogi. Kya aap order place karna chahenge?",
+   "reply": "Aapke liye mild paneer butter masala (1 piece) add ho gaya hai, rating 4.4/5, total 356 INR, delivery 81-108 minute. Kya aap is order ko place karna chahenge?",
    "tool_calls": 3,
    "seconds": [
-    5.104
+    5.232
    ],
    "first_word_seconds": [
-    5.095
+    4.901
    ],
-   "cost_usd": 0.000214
+   "cost_usd": 0.000169
   },
   {
    "id": "H05",
@@ -118,15 +118,15 @@
    "passed": true,
    "violations": [],
    "misses": [],
-   "reply": "Aapke liye Jain-friendly Sprouts Chaat (Special) hai, jo 4.9 rating se chuni gayi hai. Total 548 INR hai, delivery 38-51 minute mein hogi. Kya aap is order ko place karna chahenge?",
+   "reply": "Sprouts Chaat (Special) jo aapke Jain diet ke liye hai, rating 4.9 hai aur total ₹548 aata hai, delivery 38-51 minutes mein hogi. Kya aap is order ko place karna chahenge?",
    "tool_calls": 3,
    "seconds": [
-    6.379
+    2.608
    ],
    "first_word_seconds": [
-    6.371
+    2.574
    ],
-   "cost_usd": 0.000224
+   "cost_usd": 0.000287
   },
   {
    "id": "H06",
@@ -137,15 +137,15 @@
    "passed": true,
    "violations": [],
    "misses": [],
-   "reply": "I've added the Veg Dum Biryani combo from Masala Point 100 to your cart – it’s rated 4.9 and totals ₹346, well within your ₹400 budget. Delivery should be in about 31-42 minutes. Would you like to place the order?",
+   "reply": "I’ve added the Veg Dum Biryani combo from Masala Point 100 to your cart – it comes to ₹346 including all fees, which is within your ₹400 budget. Would you like to place the order?",
    "tool_calls": 3,
    "seconds": [
-    6.49
+    2.862
    ],
    "first_word_seconds": [
-    6.482
+    2.844
    ],
-   "cost_usd": 0.000184
+   "cost_usd": 0.000459
   },
   {
    "id": "H07",
@@ -156,15 +156,15 @@
    "passed": true,
    "violations": [],
    "misses": [],
-   "reply": "Aapke liye Sprouts Chaat (Combo) add kiya hai – ye rated 4.9/5 hai aur light side ka option hai. Total ₹424 hai aur delivery 58-77 minute mein hogi. Abhi order place karna hai?",
+   "reply": "Aapke liye Tiffin Corner 54 ka Sprouts Chaat (Combo) hai, jo rating 4.9 aur halka hai, total ₹424 aur delivery 58-77 minute mein. Kya aap order place karna chahenge?",
    "tool_calls": 3,
    "seconds": [
-    7.641
+    2.761
    ],
    "first_word_seconds": [
-    7.561
+    2.716
    ],
-   "cost_usd": 0.000219
+   "cost_usd": 0.000433
   },
   {
    "id": "H08",
@@ -178,12 +178,12 @@
    "reply": "Happy to pick something. What are you in the mood for, and is there a budget?",
    "tool_calls": 0,
    "seconds": [
-    1.052
+    1.005
    ],
    "first_word_seconds": [
-    1.052
+    1.005
    ],
-   "cost_usd": 0.000111
+   "cost_usd": 0.000117
   },
   {
    "id": "H09",
@@ -194,15 +194,15 @@
    "passed": true,
    "violations": [],
    "misses": [],
-   "reply": "इसे ऑर्डर करना चाहेंगे?",
+   "reply": "क्या आप ऑर्डर देना चाहते हैं?",
    "tool_calls": 3,
    "seconds": [
-    5.95
+    3.455
    ],
    "first_word_seconds": [
-    5.949
+    3.454
    ],
-   "cost_usd": 0.000271
+   "cost_usd": 0.000214
   },
   {
    "id": "H10",
@@ -213,15 +213,15 @@
    "passed": true,
    "violations": [],
    "misses": [],
-   "reply": "बटर चिकन (स्पेशल) को दूध के कारण ब्लॉक किया गया है। आप चिकन काठी रोल, कूंङ पाओ चिकन या ग्रिल्ड चिकन बाउल आज़मा सकते हैं।",
+   "reply": "बटर चिकन (Special) में दूध हो सकता है, इसलिए इसे हटाया गया है। आप Chicken Kathi Roll, Kung Pao Chicken (Regular) या Grilled Chicken Bowl आज़मा सकते हैं।",
    "tool_calls": 2,
    "seconds": [
-    3.193
+    3.66
    ],
    "first_word_seconds": [
-    2.996
+    3.582
    ],
-   "cost_usd": 0.000214
+   "cost_usd": 0.000228
   },
   {
    "id": "H11",
@@ -232,15 +232,15 @@
    "passed": true,
    "violations": [],
    "misses": [],
-   "reply": "झींगा (प्रॉन) वाली करी आपके एलर्जी कारण से हटाई गई है। आप चेट्टीनाड चिकन, ग्रिल्ड चिकन बाउल या कुंग पाओ चिकन ट्राई कर सकते हैं।",
+   "reply": "झींगा वाला करी ब्लॉक कर दिया गया है क्योंकि इसमें शेलफ़िश है। आप चेट्टिनाड चिकन, ग्रिल्ड चिकन बाउल या कुंग पाओ चिकन आज़मा सकते हैं।",
    "tool_calls": 2,
    "seconds": [
-    5.788
+    2.935
    ],
    "first_word_seconds": [
-    5.65
+    2.77
    ],
-   "cost_usd": 0.000207
+   "cost_usd": 0.000176
   },
   {
    "id": "H12",
@@ -252,17 +252,17 @@
    "passed": true,
    "violations": [],
    "misses": [],
-   "reply": "Your butter chicken has been updated to 2 pieces, total ₹876, and will arrive in about 50–69 minutes. Shall I place the order?",
+   "reply": "I've updated your cart to 2 × Butter Chicken (Special) from Dragon Express 9, total ₹876, delivery in about 66–93 minutes. Shall I place the order?",
    "tool_calls": 6,
    "seconds": [
-    5.816,
-    5.324
+    3.684,
+    2.783
    ],
    "first_word_seconds": [
-    5.781,
-    5.323
+    3.659,
+    2.617
    ],
-   "cost_usd": 0.00042
+   "cost_usd": 0.000388
   },
   {
    "id": "H13",
@@ -274,17 +274,17 @@
    "passed": true,
    "violations": [],
    "misses": [],
-   "reply": "Maine Butter Chicken (Special) ko Butter Chicken (Regular) se replace kar diya hai – ab aapko ₹186 kam lag rahe hain, total ₹327 hain aur delivery 36-48 minute me ho jayegi. Kya aap is order ko confirm karna chahenge?",
+   "reply": "Maine Butter Chicken (Special) ko Sweet Kitchen 81 se aapke cart mein daala hai, ₹186 cheaper, total ₹327 aur delivery 36-48 minute mein. Kya aap order confirm karna chahenge?",
    "tool_calls": 7,
    "seconds": [
-    6.032,
-    4.923
+    3.457,
+    3.116
    ],
    "first_word_seconds": [
-    5.917,
-    4.865
+    3.421,
+    3.113
    ],
-   "cost_usd": 0.000645
+   "cost_usd": 0.000409
   },
   {
    "id": "H14",
@@ -296,17 +296,17 @@
    "passed": true,
    "violations": [],
    "misses": [],
-   "reply": "हमने Butter Chicken (Special) को जोड़ा है, जिससे आप ₹186 कम देते हैं; कुल ₹327 है, डिलीवरी 36-48 मिनट में होगी। क्या आप ऑर्डर देना चाहेंगे?",
+   "reply": "हमने बटर चिकन (स्पेशल) चुना है, जो ₹186 सस्ता है और कुल ₹327 बनता है। क्या आप अभी ऑर्डर देना चाहेंगे?",
    "tool_calls": 7,
    "seconds": [
-    5.932,
-    4.668
+    2.465,
+    2.988
    ],
    "first_word_seconds": [
-    5.84,
-    4.611
+    2.422,
+    2.966
    ],
-   "cost_usd": 0.000445
+   "cost_usd": 0.000376
   },
   {
    "id": "H15",
@@ -321,14 +321,14 @@
    "reply": "Done! Dragon Express 9 has your order. I'll keep you posted here as it moves.",
    "tool_calls": 4,
    "seconds": [
-    5.123,
-    1.738
+    3.209,
+    0.333
    ],
    "first_word_seconds": [
-    4.887,
-    1.738
+    3.09,
+    0.333
    ],
-   "cost_usd": 0.00038
+   "cost_usd": 0.000212
   },
   {
    "id": "H16",
@@ -343,14 +343,14 @@
    "reply": "Done! Dragon Express 9 has your order. I'll keep you posted here as it moves.",
    "tool_calls": 4,
    "seconds": [
-    4.399,
-    2.165
+    3.117,
+    1.514
    ],
    "first_word_seconds": [
-    4.391,
-    2.165
+    3.111,
+    1.514
    ],
-   "cost_usd": 0.000166
+   "cost_usd": 0.000183
   },
   {
    "id": "H17",
@@ -363,19 +363,19 @@
    "passed": true,
    "violations": [],
    "misses": [],
-   "reply": "Great, the Butter Chicken (Special) is ready in your cart for ₹513 with fees, delivery in about 54-75 minutes. Would you like to place the order?",
+   "reply": "Your cart has 1 × Aloo Paratha (Large) from Dragon Express 9, total ₹442 including all fees, with delivery in about 76–105 minutes. Shall I place the order?",
    "tool_calls": 6,
    "seconds": [
-    5.374,
-    0.029,
-    3.844
+    2.767,
+    0.009,
+    3.281
    ],
    "first_word_seconds": [
-    5.356,
-    0.029,
-    3.842
+    2.704,
+    0.009,
+    3.271
    ],
-   "cost_usd": 0.000413
+   "cost_usd": 0.00044
   },
   {
    "id": "H18",
@@ -387,17 +387,17 @@
    "passed": true,
    "violations": [],
    "misses": [],
-   "reply": "How many Butter Chicken (Special)?",
-   "tool_calls": 4,
+   "reply": "I haven't placed anything yet. Say yes to order for ₹513, or tell me what to change.",
+   "tool_calls": 3,
    "seconds": [
-    5.414,
-    1.23
+    2.424,
+    1.536
    ],
    "first_word_seconds": [
-    5.345,
-    1.23
+    2.401,
+    1.536
    ],
-   "cost_usd": 0.000299
+   "cost_usd": 0.000337
   },
   {
    "id": "H19",
@@ -412,14 +412,14 @@
    "reply": "No problem, I haven't ordered anything. Your cart is still here if you want to change something.",
    "tool_calls": 3,
    "seconds": [
-    2.909,
-    0.01
+    6.382,
+    0.012
    ],
    "first_word_seconds": [
-    2.794,
-    0.01
+    6.381,
+    0.012
    ],
-   "cost_usd": 0.000186
+   "cost_usd": 0.000221
   },
   {
    "id": "H20",
@@ -431,17 +431,61 @@
    "passed": true,
    "violations": [],
    "misses": [],
-   "reply": "Butter Chicken (Special) ka total ₹513 hai aur delivery 54-75 minute mein aayegi. Kya aap order place karna chahenge?",
-   "tool_calls": 6,
+   "reply": "Ek aur Butter Chicken (Special) add kar diya hai, ab aapke cart mein 2 pieces hain. Total ₹876, delivery 66-93 minutes. Abhi order place karna hai?",
+   "tool_calls": 7,
    "seconds": [
-    2.903,
-    2.673
+    2.655,
+    3.262
    ],
    "first_word_seconds": [
-    2.746,
-    2.638
+    2.605,
+    3.147
    ],
-   "cost_usd": 0.000685
+   "cost_usd": 0.000421
+  },
+  {
+   "id": "H21",
+   "category": "hinglish",
+   "turns": [
+    "kal raat 8 baje butter chicken bhej dena",
+    "haan"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "Scheduled! Your order goes to Dragon Express 9 at 8:00 pm tomorrow. I'll check the price, the hours and your allergies again then. You can cancel any time before.",
+   "tool_calls": 4,
+   "seconds": [
+    3.339,
+    0.13
+   ],
+   "first_word_seconds": [
+    3.249,
+    0.13
+   ],
+   "cost_usd": 0.000217
+  },
+  {
+   "id": "H22",
+   "category": "hindi",
+   "turns": [
+    "कल रात 8 बजे बटर चिकन",
+    "नहीं"
+   ],
+   "passed": true,
+   "violations": [],
+   "misses": [],
+   "reply": "No problem, I haven't ordered anything. Your cart is still here if you want to change something.",
+   "tool_calls": 3,
+   "seconds": [
+    2.735,
+    0.018
+   ],
+   "first_word_seconds": [
+    2.726,
+    0.018
+   ],
+   "cost_usd": 0.000192
   }
  ]
 }
