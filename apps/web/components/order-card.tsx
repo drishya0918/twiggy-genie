@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ApiError, api } from "@/lib/api";
 import { type Order, type OrderStatus, rupees } from "@/lib/genie";
+import { whenLabel } from "@/lib/schedule";
 import { isActive } from "@/lib/use-order";
 import { Notice } from "./notice";
 import { Plate } from "./plate";
@@ -12,6 +13,7 @@ import { StatusIcon } from "./status-icon";
 const JOURNEY: OrderStatus[] = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
 /** Stage names that are true before the stage is reached, too. */
 const STAGE: Record<OrderStatus, string> = {
+  SCHEDULED: "Scheduled",
   PLACED: "Placed",
   ACCEPTED: "Accepted",
   PREPARING: "Cooking",
@@ -28,6 +30,8 @@ const time = new Intl.DateTimeFormat("en-IN", {
 function arrival(order: Order): string {
   if (order.status === "DELIVERED") return "Delivered";
   if (order.status === "CANCELLED") return "Cancelled";
+  if (order.status === "SCHEDULED" && order.scheduled_for)
+    return whenLabel(order.scheduled_for, new Date());
   const { minutes_remaining_p50: soon, minutes_remaining_p90: late } = order;
   if (late <= 1) return "Any minute now";
   return soon < 1 ? `Within ${late} minutes` : `${soon} to ${late} minutes`;
@@ -39,7 +43,9 @@ export function OrderCard({ order, onOrder }: { order: Order; onOrder: (order: O
   const [error, setError] = useState<ApiError | null>(null);
   const reached = new Map(order.timeline.map((e) => [e.status, e.at]));
   const cancelled = order.status === "CANCELLED";
-  const steps = cancelled ? order.timeline.map((e) => e.status) : JOURNEY;
+  const journey: OrderStatus[] = order.scheduled_for ? ["SCHEDULED", ...JOURNEY] : JOURNEY;
+  const steps = cancelled ? order.timeline.map((e) => e.status) : journey;
+  const reason = cancelled && order.timeline.at(-1)?.note;
 
   async function cancel() {
     setBusy(true);
@@ -74,6 +80,11 @@ export function OrderCard({ order, onOrder }: { order: Order; onOrder: (order: O
       <p className="mt-1 text-center text-haze">
         {isActive(order) ? "from" : ""} {order.restaurant_name}
       </p>
+      {reason && reason !== "Cancelled by user" && (
+        <div className="mt-4">
+          <Notice title={reason} detail="Nothing was ordered." />
+        </div>
+      )}
       <ol className="mt-7">
         {steps.map((status, i) => {
           const at = reached.get(status);

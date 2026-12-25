@@ -55,7 +55,9 @@ export function Room() {
               preview={state.preview}
               stepUp={state.awaiting === "step_up"}
               disabled={state.busy}
-              onYes={() => send("Yes, place it.", { confirm: state.preview?.confirmation_id })}
+              onYes={(place_at) =>
+                send(place_at === "now" ? "Yes, place it." : "Yes, schedule it.", { confirm: state.preview?.confirmation_id, place_at })
+              }
               onNo={() => send("No, not now.")}
               onReview={review}
             />

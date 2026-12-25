@@ -104,8 +104,17 @@ class FullShop(Shop):
         }
         return self._now(order)
 
+    def schedule_order(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
+        order = super().schedule_order(*args, **kwargs)
+        order["placed_at"] = datetime.fromisoformat(order["scheduled_for"])
+        order["timeline"][0]["status"] = "SCHEDULED"
+        return self._now(order)
+
     def _now(self, order: dict[str, Any]) -> dict[str, Any]:
         now = datetime.now(UTC)
+        if order["status"] == "SCHEDULED" and now >= order["placed_at"]:
+            order["status"] = "PLACED"
+            order["timeline"].append({"status": "PLACED", "at": order["placed_at"], "note": None})
         for status, at in due_transitions(
             OrderStatus(order["status"]),
             placed_at=order["placed_at"],
@@ -115,7 +124,7 @@ class FullShop(Shop):
         ):
             order["status"] = status.value
             order["timeline"].append({"status": status.value, "at": at, "note": None})
-        elapsed = (now - order["placed_at"]).total_seconds() / 60 * SPEED
+        elapsed = max(0.0, (now - order["placed_at"]).total_seconds()) / 60 * SPEED
         order["minutes_remaining_p50"] = max(0, round(30 - elapsed))
         order["minutes_remaining_p90"] = max(0, round(42 - elapsed))
         moves = TRANSITIONS[OrderStatus(order["status"])]
@@ -373,6 +382,10 @@ async def conversation(request: Request) -> dict[str, Any]:
     return {"messages": [m.model_dump() for m in person.state.messages]}
 
 
+def parse_time(raw: str | None) -> Any:
+    return raw if raw in (None, "now") else datetime.fromisoformat(str(raw))
+
+
 @app.post("/api/genie/chat")
 async def chat(request: Request) -> StreamingResponse:
     person = who(request)
@@ -386,7 +399,12 @@ async def chat(request: Request) -> StreamingResponse:
     async def stream() -> AsyncIterator[str]:
         deps = Deps(llm, person.shop, Quarantine(llm))
         async for event in run_turn(
-            deps, person.state, text, confirm=body.get("confirm"), review=body.get("review", False)
+            deps,
+            person.state,
+            text,
+            confirm=body.get("confirm"),
+            review=body.get("review", False),
+            place_at=parse_time(body.get("place_at")),
         ):
             event.data = jsonable_encoder(event.data)
             yield frame(meter.observe(event))

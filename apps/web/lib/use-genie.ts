@@ -41,7 +41,7 @@ export function useGenie(ready: boolean) {
 
   /** One turn. `extra` carries the button presses that are more than words. */
   const send = useCallback(
-    async (text: string, extra: { confirm?: string; review?: boolean } = {}) => {
+    async (text: string, extra: { confirm?: string; place_at?: string; review?: boolean } = {}) => {
       if (running.current) return;
       running.current = true;
       dispatch({ type: "ask", text });

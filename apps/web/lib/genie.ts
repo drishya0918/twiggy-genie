@@ -37,9 +37,12 @@ export type Preview = {
   step_up_required: boolean;
   step_up_reasons: { code: string; message: string }[];
   shares?: Share[];
+  /** When Genie was asked to send it later. */
+  place_at?: string | null;
 };
 export type OrderStatus =
-  "PLACED" | "ACCEPTED" | "PREPARING" | "OUT_FOR_DELIVERY" | "DELIVERED" | "CANCELLED";
+  | "SCHEDULED"
+  | "PLACED" | "ACCEPTED" | "PREPARING" | "OUT_FOR_DELIVERY" | "DELIVERED" | "CANCELLED";
 export type Order = {
   order_id: string;
   status: OrderStatus;
@@ -50,7 +53,8 @@ export type Order = {
   minutes_remaining_p50: number;
   minutes_remaining_p90: number;
   can_cancel: boolean;
-  timeline: { status: OrderStatus; at: string }[];
+  scheduled_for?: string | null;
+  timeline: { status: OrderStatus; at: string; note?: string | null }[];
   shares?: Share[];
 };
 export type Option = {
@@ -125,7 +129,8 @@ function patchLast(state: Conversation, patch: (turn: GenieTurn) => Partial<Geni
 }
 
 export const NEWS: Record<OrderStatus, string> = {
-  PLACED: "Order placed",
+  SCHEDULED: "Scheduled",
+  PLACED: "It's time. Your order went to the restaurant",
   ACCEPTED: "The restaurant said yes",
   PREPARING: "Your food is being cooked",
   OUT_FOR_DELIVERY: "It's on the way",
@@ -155,7 +160,11 @@ export function reduce(state: Conversation, action: Action): Conversation {
       const { order } = action;
       const moved = order && state.order?.order_id === order.order_id;
       if (!moved || state.order?.status === order.status) return { ...state, order };
-      const note: NoteTurn = { role: "note", status: order.status, text: NEWS[order.status] };
+      // The server says why when it had to cancel a scheduled order.
+      const said = order.timeline.at(-1)?.note;
+      const reason = said === "Cancelled by user" ? null : said;
+      const text = reason ? `${NEWS[order.status]}. ${reason}` : NEWS[order.status];
+      const note: NoteTurn = { role: "note", status: order.status, text };
       return { ...state, order, turns: [...state.turns, note] };
     }
     case "reset":

@@ -69,7 +69,7 @@ test("a preview never outlives a change to the cart", () => {
 });
 
 test("order news joins the conversation once per change, even in the middle of a reply", () => {
-  const order = (status: string) => ({ order_id: "o1", status }) as Order;
+  const order = (status: string) => ({ order_id: "o1", status, timeline: [] as unknown }) as Order;
   let state = reduce(EMPTY, { type: "order", order: order("PLACED") });
   expect(state.turns).toEqual([]); // already on screen when it was placed
   state = reduce(state, { type: "ask", text: "add a lassi" });
@@ -81,6 +81,18 @@ test("order news joins the conversation once per change, even in the middle of a
     ["genie", "Sure."],
     ["note", "The restaurant said yes"],
   ]);
+});
+
+test("a scheduled order that had to be cancelled says why, once", () => {
+  const order = (status: string, note?: string) =>
+    ({ order_id: "o1", status, timeline: [{ status, at: "", note }] }) as Order;
+  const waiting = reduce(EMPTY, { type: "order", order: order("SCHEDULED") });
+  const last = (next: Order) => reduce(waiting, { type: "order", order: next }).turns.at(-1)?.text;
+  expect(last(order("CANCELLED", "Dosa Co 25 is closed."))).toBe(
+    "Order cancelled. Dosa Co 25 is closed.",
+  );
+  expect(last(order("CANCELLED", "Cancelled by user"))).toBe("Order cancelled");
+  expect(last(order("PLACED"))).toContain("went to the restaurant");
 });
 
 test("rupees use Indian grouping and drop empty paise", () => {

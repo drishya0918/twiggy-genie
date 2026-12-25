@@ -75,7 +75,9 @@ export function OrderList() {
                 <div className="min-w-0 grow">
                   <p>{order.items.map((i) => `${i.quantity} × ${i.name}`).join(", ")}</p>
                   <p className="text-[0.95rem] text-haze">
-                    {order.restaurant_name}, {day.format(new Date(order.placed_at))}
+                    {order.restaurant_name},{" "}
+                    {order.status === "SCHEDULED" ? "goes out" : ""}{" "}
+                    {day.format(new Date(order.placed_at))}
                     {order.status === "CANCELLED" && ", cancelled"}
                   </p>
                 </div>

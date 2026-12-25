@@ -1,7 +1,8 @@
-import { Check, ChefHat, CookingPot, House, Bike, X, type LucideIcon } from "lucide-react";
+import { CalendarClock, Check, ChefHat, CookingPot, House, Bike, X, type LucideIcon } from "lucide-react";
 import type { OrderStatus } from "@/lib/genie";
 
 const ICONS: Record<OrderStatus, LucideIcon> = {
+  SCHEDULED: CalendarClock,
   PLACED: Check,
   ACCEPTED: ChefHat,
   PREPARING: CookingPot,
