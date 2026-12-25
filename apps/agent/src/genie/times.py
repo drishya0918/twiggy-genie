@@ -63,8 +63,9 @@ def _hours(hour: int, half: str, text: str) -> list[int]:
     return [am, pm]
 
 
-def stated_time(message: str, now: datetime) -> Stated | None:
-    """When the person wants it ordered, or None if they gave no time."""
+def stated_time(message: str, now: datetime, near: datetime | None = None) -> Stated | None:
+    """When the person wants it ordered, or None if they gave no time. `near` is the time
+    already chosen: after "tomorrow at 8", "make it 9 o'clock" still means tomorrow night."""
     text = romanise(message).lower().replace("’", "'")
     here = now.astimezone(IST)
     if hit := _AFTER.search(text):
@@ -78,7 +79,8 @@ def stated_time(message: str, now: datetime) -> Stated | None:
     if hour > 23 or minute > 59:
         return None
     day = _DAY.search(text)
-    first = here.date() + timedelta(days=1 if day and day["next"] else 0)
+    keep = near.astimezone(IST) if near and not day else None
+    first = keep.date() if keep else here.date() + timedelta(days=1 if day and day["next"] else 0)
     options = []
     for h in _hours(hour, hit["half"] or "", text):
         at = datetime.combine(first, datetime.min.time(), IST) + timedelta(hours=h, minutes=minute)
@@ -89,6 +91,9 @@ def stated_time(message: str, now: datetime) -> Stated | None:
             options.append(at)
     if not options:
         return None  # "today at 9" when it's already ten: better to ask than to guess
+    if keep:
+        chosen = min(options, key=lambda o: abs(o - keep))
+        return Stated(chosen, _without(text, None, hit.group()))
     # Between 8 in the morning and 8 at night, prefer the one when people are awake.
     awake = [o for o in options if 8 <= o.hour <= 23]
     return Stated(min(awake or options), _without(_DAY.sub(" ", text), None, hit.group()))

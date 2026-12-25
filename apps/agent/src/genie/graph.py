@@ -115,7 +115,7 @@ class Turn:
         now = self.deps.now()
         if self.conv.place_at and self.conv.place_at < now + LEAD:
             self.conv.place_at = None  # that time has gone
-        if stated := stated_time(self.text, now):
+        if stated := stated_time(self.text, now, near=self.conv.place_at):
             self.conv.place_at = stated.at
             self.said = stated.rest
             return self.conv.pending is not None and only_about_time(stated.rest)

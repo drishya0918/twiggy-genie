@@ -56,6 +56,18 @@ def test_the_next_eight_oclock_depends_on_the_clock() -> None:
     assert _at("at 8 pm", datetime(2026, 12, 25, 21, 0, tzinfo=IST)) == "26 20:00"
 
 
+def test_a_new_hour_keeps_the_day_already_chosen() -> None:
+    tomorrow_night = datetime(2026, 12, 26, 20, 0, tzinfo=IST)
+    for said, at in (
+        ("make it at 9", "26 21:00"),
+        ("at 1pm", "26 13:00"),
+        ("today at 9", "25 21:00"),
+    ):
+        found = stated_time(said, NOW, near=tomorrow_night)
+        assert found is not None
+        assert f"{found.at:%d %H:%M}" == at
+
+
 @pytest.mark.parametrize(
     ("said", "rest"),
     [
